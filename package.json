@@ -1,0 +1,17 @@
+{
+  "name": "rushpaca",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Rushpaca · Çöl Kaçışı. Dokunmatik 3D kaçış oyunu.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.js",
+    "mesh": "python3 tools/mesh.py"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "three": "^0.171.0",
+    "esbuild": "^0.25.5"
+  }
+}
