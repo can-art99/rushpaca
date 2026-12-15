@@ -218,6 +218,8 @@ def verify_round_trip(name):
 
 report = {"mode":None,"blender":bpy.app.version_string,"numpy":np.__version__,"assets":{},"renders":{}}
 character()
+from vfx import generate
+generate(reset,output_glb,bind_track,material,studio,render,report)
 for asset in report["assets"]:
     verify_round_trip(asset)
 (OUT/"report.json").write_text(json.dumps(report,indent=2))
