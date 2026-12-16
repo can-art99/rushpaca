@@ -1,7 +1,7 @@
 name: Rushpaca iPhone
 on:
   push:
-    branches: [main]
+    branches: [test/rushpaca-fox-escape-20261216]
     paths: ['index.html', 'ios/**', '.github/workflows/rushpaca-ios.yml']
   workflow_dispatch:
     inputs:
@@ -37,9 +37,9 @@ jobs:
           test -s "$app/Assets.car"
           plutil -lint "$app/Info.plist"
       - name: Sign and upload to TestFlight
-        if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/test/rushpaca-fox-escape-20261216' && github.event.before == '0e8d43e2cf788bcaf9154855b132c02ecb124916'
         env:
-          BUNDLE_ID: ${{ inputs.bundle_id }}
+          BUNDLE_ID: com.canart99.rushpaca
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
