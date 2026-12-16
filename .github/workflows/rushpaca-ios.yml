@@ -1,0 +1,67 @@
+name: Rushpaca iPhone
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'ios/**', '.github/workflows/rushpaca-ios.yml']
+  workflow_dispatch:
+    inputs:
+      upload:
+        type: boolean
+        description: 'TestFlight’a imzalı sürüm yükle'
+        default: false
+      bundle_id:
+        description: 'App Store Connect Bundle ID'
+        default: com.canart99.rushpaca
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate project
+        run: |
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+          cd ios
+          xcodegen generate
+      - name: Check iPhone release and offline game
+        run: |
+          xcodebuild -quiet -project ios/Rushpaca.xcodeproj -scheme Rushpaca -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/check" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/check/Build/Products/Release-iphoneos/Rushpaca.app"
+          cmp index.html "$app/index.html"
+          test -s "$app/Assets.car"
+          plutil -lint "$app/Info.plist"
+      - name: Sign and upload to TestFlight
+        if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
+        env:
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          : "${TEAM:?APPLE_TEAM_ID missing}" "${KEY:?ASC_KEY_ID missing}" "${ISSUER:?ASC_ISSUER_ID missing}" "${P8:?ASC_KEY_P8 missing}"
+          [[ "$BUNDLE_ID" =~ ^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$ ]]
+          [[ "$KEY" =~ ^[A-Za-z0-9]+$ ]]
+          umask 077
+          file="$RUNNER_TEMP/AuthKey_$KEY.p8"
+          trap 'rm -f "$file"' EXIT
+          printf '%s\n' "$P8" > "$file"
+          unset P8
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$file" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER")
+          archive="$RUNNER_TEMP/Rushpaca.xcarchive"
+          xcodebuild -quiet -project ios/Rushpaca.xcodeproj -scheme Rushpaca -configuration Release -destination 'generic/platform=iOS' -archivePath "$archive" "${auth[@]}" DEVELOPMENT_TEAM="$TEAM" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" archive
+          opts="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$opts"
+          plutil -insert method -string app-store-connect "$opts"
+          plutil -insert destination -string upload "$opts"
+          plutil -insert signingStyle -string automatic "$opts"
+          plutil -insert teamID -string "$TEAM" "$opts"
+          plutil -insert manageAppVersionAndBuildNumber -bool YES "$opts"
+          xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
