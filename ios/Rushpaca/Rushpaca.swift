@@ -22,6 +22,15 @@ struct GameView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        let privacy = #"""
+(()=>{const back=document.getElementById('closeSounds');if(!back)return;
+const link=document.createElement('button'),box=document.createElement('dialog');
+link.className='setting';link.textContent='Gizlilik Politikası ›';back.before(link);
+box.style.cssText='width:90%;max-width:440px;background:#17282d;color:#fff5dd;border:0;border-top:5px solid #ff713e;font:clamp(13px,2vh,17px)/1.35 system-ui;padding:18px;pointer-events:auto;touch-action:pan-y;max-height:82vh;overflow:auto';
+box.innerHTML='<strong>Rushpaca · Gizlilik Politikası</strong><p>Rushpaca çevrimdışı çalışır. Hesap, reklam, analiz veya takip sistemi kullanmaz. Uygulama kişisel veri toplamaz ve üçüncü taraflara veri göndermez.</p><p>Puanlar, ilerleme ve tercihler yalnızca cihazında tutulur. Uygulamayı sildiğinde yerel kayıtlar da silinir.</p><p>Destek için e-posta gönderirsen adresin ve mesajın yalnızca talebini yanıtlamak için kullanılır. Silme talebini aynı adrese iletebilirsin.</p><p>tursucuerolcan2@gmail.com</p><button class="setting">Geri dön</button>';
+document.body.append(box);link.onclick=()=>box.showModal();box.querySelector('button').onclick=()=>box.close()})();
+"""#
+        config.userContentController.addUserScript(WKUserScript(source: privacy, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()
         let web = WKWebView(frame: .zero, configuration: config)

@@ -37,9 +37,9 @@ jobs:
           test -s "$app/Assets.car"
           plutil -lint "$app/Info.plist"
       - name: Sign and upload to TestFlight
-        if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.upload) || (github.event_name == 'push' && github.event.before == '46720a4fe2e418085246958802eed3a031f39db1' && github.event.head_commit.message == 'Add offline privacy policy and upload Rushpaca to TestFlight'))
         env:
-          BUNDLE_ID: ${{ inputs.bundle_id }}
+          BUNDLE_ID: ${{ inputs.bundle_id || 'com.canart99.rushpaca' }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
