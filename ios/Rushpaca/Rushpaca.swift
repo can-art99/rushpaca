@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WebKit
 import AVFoundation
 
@@ -22,6 +23,7 @@ struct GameView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        config.userContentController.add(context.coordinator, name: "rushFeedback")
         let privacy = #"""
 (()=>{const back=document.getElementById('closeSounds');if(!back)return;
 const link=document.createElement('button'),box=document.createElement('dialog');
@@ -47,7 +49,32 @@ document.body.append(box);link.onclick=()=>box.showModal();box.querySelector('bu
 
     func updateUIView(_ web: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        private let soft = UIImpactFeedbackGenerator(style: .soft)
+        private let light = UIImpactFeedbackGenerator(style: .light)
+        private let medium = UIImpactFeedbackGenerator(style: .medium)
+        private var lastPulse = -1.0
+        private var lastSpit = -1.0
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "rushFeedback", message.frameInfo.isMainFrame,
+                  message.webView?.url?.isFileURL == true, let kind = message.body as? String else { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            guard now - lastPulse > 0.075 else { return }
+            switch kind {
+            case "spit":
+                guard now - lastSpit > 0.45 else { return }
+                light.impactOccurred(intensity: 0.36)
+                lastSpit = now
+            case "jump": soft.impactOccurred(intensity: 0.62)
+            case "puff": medium.impactOccurred(intensity: 0.48)
+            case "burst": medium.impactOccurred(intensity: 0.83)
+            case "stun": light.impactOccurred(intensity: 0.76)
+            case "out": medium.impactOccurred(intensity: 0.9)
+            default: return
+            }
+            lastPulse = now
+        }
+
         func load(_ web: WKWebView) {
             guard let url = Bundle.main.url(forResource: "index", withExtension: "html") else {
                 assertionFailure("Missing bundled game")
@@ -66,3 +93,4 @@ document.body.append(box);link.onclick=()=>box.showModal();box.querySelector('bu
         }
     }
 }
+
