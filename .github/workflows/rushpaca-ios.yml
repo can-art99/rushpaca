@@ -37,7 +37,7 @@ jobs:
           test -s "$app/Assets.car"
           plutil -lint "$app/Info.plist"
       - name: Sign and upload to TestFlight
-        if: github.event_name == 'push' && github.ref == 'refs/heads/test/rushpaca-fox-escape-20261216' && github.event.before == '0e8d43e2cf788bcaf9154855b132c02ecb124916'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/test/rushpaca-fox-escape-20261216' && github.event.before == 'b2ca8a459bd52862a60c123279c24cd1b4bb7ba5'
         env:
           BUNDLE_ID: com.canart99.rushpaca
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
