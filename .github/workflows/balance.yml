@@ -1,0 +1,43 @@
+name: Balance
+on: push
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          npm install --prefix "$RUNNER_TEMP" playwright-core@1.56.1 --ignore-scripts
+          cat > "$RUNNER_TEMP/test.cjs" <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs');
+          (async()=>{
+          const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+          try{
+          const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+          p.on('pageerror',e=>console.error('ERROR',e.message));
+          const path='test/can-dengesi/index.html';
+          fs.writeFileSync('probe.html',fs.readFileSync(path,'utf8').replace('function dg(X){','window.verifyBalance='+verify.toString()+';function dg(X){'));
+          function verify(){
+           function check(v,l){if(!v)throw Error(l)}
+           for(let chapter of [1,2,3]){
+            gA(true,chapter);I.started=true;
+            I.immune=0;I.pursuers.forEach(e=>{e.live=false;e.again=Infinity});
+            const e=I.pursuers[0],hit=()=>{Object.assign(e,{x:I.x+.45,z:I.z,live:true,stun:0,appear:1,wolf:chapter>1});qE(I,{x:0,z:0},.01,[],FA)};
+            I.shield=1;hit();check(I.life===3,'shield');
+            I.shield=0;hit();check(I.life===2&&I.immune===(chapter===1?3.5:4),'damage');
+            hit();check(I.life===2,'immune');e.live=false;
+            rpFood(true,[]);I.t+=6;rpFood(true,[]);check(rpFruit.visible,'spawn');
+            I.x=rpFruit.position.x;I.z=rpFruit.position.z;rpFood(true,[]);check(I.life===3&&!rpFruit.visible,'heal');
+            I.t+=90;rpFood(true,[]);check(!rpFruit.visible,'full');I.life=2;rpFood(true,[]);check(rpFruit.visible===(chapter===1),'limit');
+            I.t+=100;rpFood(true,[]);rpFood(true,[]);check(!rpFruit.visible,'expired');
+           }
+           return 'all three chapters OK'
+          }
+          await p.goto('file://'+process.cwd()+'/probe.html');await p.waitForSelector('#loading',{state:'hidden',timeout:15000});console.log(await p.evaluate(()=>window.verifyBalance()));
+          }finally{await browser.close()}
+          })();
+          JS
+          node "$RUNNER_TEMP/test.cjs"
