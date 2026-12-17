@@ -156,12 +156,6 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #story .plain,#how .plain{min-height:44px;color:#94e2d6;margin:.25em 0 0}
 #how .primary{margin-top:.6em}
 @media(max-height:650px){#how{font-size:2.32cqh}#how .step{margin-bottom:.48em}}
-#foxAlert{position:absolute;width:7.7cqw;height:7.7cqw;pointer-events:none;color:#ffbf3f;filter:drop-shadow(0 1px 2px #42210a88)}
-#foxAlert svg{width:100%;height:100%}
-#foxAlert .echo{display:none}
-#foxAlert.near{color:#ff5635}
-#foxAlert.near .echo{display:block}
-@media(prefers-reduced-motion:no-preference){#foxAlert.near svg{animation:warning .55s ease-in-out infinite alternate}}
 @keyframes warning{to{transform:scale(1.15)}}
 #chapters{position:absolute;left:50%;translate:-50% 0;bottom:calc(max(var(--bottom),4.2cqh) + max(6.9cqh,43px) + 2px);font:italic 700 4.5cqw Barlow;padding:2cqw 5cqw;letter-spacing:.08em;color:#a7f6e6}
 #home:has(#chapters:not([hidden])) #skill{bottom:calc(max(var(--bottom),4.2cqh) + max(6.9cqh,43px) + 11cqw)}
@@ -246,6 +240,24 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #spit.refill{animation:rpRefill .7s ease-in-out infinite}
 #spit.refill #spitTank{background:linear-gradient(#8ff6f055,#2cc3bf88)}
 @keyframes rpRefill{50%{box-shadow:0 0 0 6px #6af4ec80}}
+
+/* Yaklasma uyarisi: kilim rozeti + yon ucu; bas her zaman dik durur */
+#foxAlert{position:absolute;width:13cqw;height:13cqw;pointer-events:none;--fur:#ff8a3d;--edge:#ffc243;filter:drop-shadow(0 2px 2px #321c2999)}
+#foxAlert .ptr,#foxAlert .badge{position:absolute;inset:0;width:100%;height:100%}
+#foxAlert .badge{transform:rotate(var(--a,0rad))}
+#foxAlert .disc{fill:#14282d;stroke:var(--edge);stroke-width:2.4;stroke-linejoin:round}
+#foxAlert .tip{fill:var(--edge);stroke:#321c29;stroke-width:1.2;stroke-linejoin:round}
+#foxAlert .tip2{display:none;fill:#fff1d2}
+#foxAlert .head{position:absolute;left:31%;top:31%;width:38%;height:38%;transform:rotate(var(--a,0rad))}
+#foxAlert .fur{fill:var(--fur);stroke:#321c29;stroke-width:1.3;stroke-linejoin:round}
+#foxAlert .cheek{fill:#fff1d2}
+#foxAlert .ear{fill:#321c29}
+#foxAlert .eye,#foxAlert .nose{fill:#321c29}
+#foxAlert.wolf{--fur:#9fb2c4}
+#foxAlert.near{--edge:#ff5635}
+#foxAlert.near .tip2{display:block}
+@media(prefers-reduced-motion:no-preference){#foxAlert.near .ptr,#foxAlert.near .badge,#foxAlert.near .head{animation:rpWarn .5s ease-in-out infinite alternate}}
+@keyframes rpWarn{to{scale:1.13}}
 </style>
 </head>
 <body>
@@ -288,7 +300,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
   <button id="pause" class="orb" aria-label="Duraklat"><svg class="ico"><use href="#pauseIcon"/></svg></button>
  </div>
  <div id="zone"></div><div id="powers"><b id="shield" hidden></b><b id="haste" hidden></b><b id="triple" hidden></b></div><div id="toast" hidden></div><div id="tip">Kaçmak için sürükle</div>
- <div id="foxAlert" hidden aria-hidden="true"><svg viewBox="0 0 36 36"><g stroke-linejoin="round" stroke="#14292c" stroke-width="2.3"><path class="echo" d="M3 7L15 18 3 29 9 18Z" fill="#fff3d1"/><path d="M11 3L34 18 11 33 18 18Z" fill="currentColor"/></g></svg></div>
+ <div id="foxAlert" hidden aria-hidden="true"><svg class="ptr" viewBox="0 0 36 36"><path class="tip2" d="M31.5 13.5L36 18L31.5 22.5Z"/><path class="tip" d="M30 11L35.5 18L30 25Z"/></svg><svg class="badge" viewBox="0 0 36 36"><path class="disc" d="M18 5.5L30.5 18L18 30.5L5.5 18Z"/></svg><svg class="head" viewBox="0 0 24 24"><path class="fur" d="M3 2.5L8.5 8H15.5L21 2.5V12.5L12 21.5L3 12.5Z"/><path class="cheek" d="M6.5 13.2L12 18.8L17.5 13.2L12 15.6Z"/><path class="ear" d="M5 6L7.3 8.3H5Z M19 6L16.7 8.3H19Z"/><path class="eye" d="M8 10.6L10 11.3L8.4 12.3Z M16 10.6L14 11.3L15.6 12.3Z"/><path class="nose" d="M10.8 18.2H13.2L12 19.7Z"/></svg></div>
  <div id="impact" class="layer"></div>
  <div id="driving"><i><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M4 20 19 5 M6 5h13v13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3" fill="none"/></svg></i><span>YÖN VER</span></div><div id="pad"><svg viewBox="0 0 100 100"><g fill="#fff8de"><path d="M43 16 L50 9 L57 16Z M43 84 L50 91 L57 84Z M16 43 L9 50 L16 57Z M84 43 L91 50 L84 57Z"/></g></svg><div id="nub"></div></div>
  <button id="sonar" hidden class="ability" aria-label="Yankı"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="21"/></svg><strong id="echoTime">YANKI</strong></button>
@@ -18282,13 +18294,17 @@ void main() {
         if (E === 1 || E === 2) relic.rotation.x = -.49;
         return sw(J), J;
       }),
-      F = pw(A, "91fff2", 0, .16, 0, 1, .024, 44, 4);
-    F.rotation.x = Math.PI / 2;
+      F = rpEchoRing(A);
     let B = Array.from({
         length: 6
       }, () => {
-        let G = pw(A, "ff956e", 0, .12, 0, 1.36, .095, 16, 4);
-        return G.rotation.x = Math.PI / 2, G;
+        let G = hA(A);
+        rpRhombus(G, RP_K.ink, 0, 0, 2.05, .2, .1), rpRhombus(G, RP_K.red, 0, 0, 1.95, .11, .13);
+        for (let i = 0; i < 4; i++) {
+          let a = i * Math.PI / 2;
+          rpDiamond(G, RP_K.gold, Math.sin(a) * 1.38, .14, Math.cos(a) * 1.38, .22, .05);
+        }
+        return sw(G), G;
       }),
       I = pw(A, "ffdf83", Mg.x, .26, Mg.z, 2, .12);
     I.rotation.x = Math.PI / 2;
@@ -18296,7 +18312,7 @@ void main() {
     return {
       reset: s.reset,
       update(G, T, E) {
-        forest(G), K.visible = Math.abs(G.z + 77) < 52, !G.complete && s.update(G, T, E), I.visible = G.found === 31, F.visible = G.echo > 0, F.visible && (F.position.set(G.x, .16, G.z), F.scale.setScalar(1 + (4 - G.echo) % 2 * 10));
+        forest(G), K.visible = Math.abs(G.z + 77) < 52, !G.complete && s.update(G, T, E), I.visible = G.found === 31, F(G, T);
         for (let J = 0; J < M.length; J++) {
           let C = M[J],
             U = (G.x - C.position.x) ** 2 + (G.z - C.position.z) ** 2;
@@ -18305,7 +18321,7 @@ void main() {
         for (let J = 0; J < B.length; J++) {
           let C = G.pursuers[J],
             U = B[J];
-          U.visible = !!(G.echo && C.live && !C.daze), U.visible && U.position.set(C.x, .17, C.z);
+          U.visible = !!(G.echo && C.live && !C.daze), U.visible && (U.position.set(C.x, .02, C.z), U.rotation.y = T * 1.2 + J, U.scale.setScalar(1 + .08 * EA(T * 6 + J)));
         }
       },
       around(G) {
@@ -19166,15 +19182,61 @@ void main() {
       tail: () => w.localToWorld(A.socket(2))
     };
   }
+  // ---- Kilim dili: YANKI dalgasi, nisangah, uyari isaretleri icin ortak parcalar ----
+  var RP_K = {
+    teal: "2fc3bb",
+    gold: "ffc243",
+    cream: "fff1d2",
+    red: "ef472d",
+    wine: "7d2026",
+    ink: "321c29"
+  };
+  function rpDiamond(g, color, x, y, z, s, h = .05) {
+    let m = mA(g, color, x, y, z, s, h, s, 0);
+    return m.rotation.y = Math.PI / 4, m;
+  }
+  function rpRhombus(g, color, x, z, r, t = .11, y = .2) {
+    for (let i = 0; i < 4; i++) {
+      let a = i * Math.PI / 2 + Math.PI / 4,
+        b = mA(g, color, x + Math.sin(a) * r * .5, y, z + Math.cos(a) * r * .5, t, .06, r * 1.414, 0);
+      b.rotation.y = a + Math.PI / 2;
+    }
+  }
+  function rpChevron(g, color, z, w, t = .16, y = .2) {
+    for (let d of [-1, 1]) mA(g, color, d * w * .36, y, z, t, .06, w * .72, 0).rotation.y = -d * .79;
+  }
+  // YANKI dalgasi: donerek genisleyen baklava halkasi (dis: turkuaz/altin, ic: krem)
+  function rpEchoRing(parent) {
+    let root = hA(parent),
+      outer = [],
+      inner = [];
+    for (let i = 0; i < 20; i++) outer.push(rpDiamond(root, i % 2 ? RP_K.gold : RP_K.teal, 0, .17, 0, .42, .06));
+    for (let i = 0; i < 12; i++) inner.push(rpDiamond(root, RP_K.cream, 0, .16, 0, .24, .05));
+    root.visible = !1;
+    return (s, t) => {
+      if (root.visible = s.echo > 0 && !s.complete, !root.visible) return;
+      let p = (4 - s.echo) % 2 / 2,
+        R = 1.2 + p * 19,
+        k = Math.max(.25, 1 - p * .75),
+        spin = t * .6;
+      root.position.set(s.x, 0, s.z);
+      outer.forEach((m, i) => {
+        let a = spin + i * Math.PI / 10;
+        m.position.set(Math.sin(a) * R, .17, Math.cos(a) * R), m.scale.setScalar(k * (1 + R * .03)), m.rotation.y = a + Math.PI / 4;
+      });
+      inner.forEach((m, i) => {
+        let a = -spin + i * Math.PI / 6,
+          r = R * .72;
+        m.position.set(Math.sin(a) * r, .16, Math.cos(a) * r), m.scale.setScalar(k), m.rotation.y = a + Math.PI / 4;
+      });
+    };
+  }
   function fM(L, A, w = A === 2) {
     let Q = PM(L, "fox", w ? ["f5bb61", "ffecbf", "5b3d3a", "261e25", "fff3cc", "ffd698", "ef9839", "ffddad", "6c3234", "fffbed", "57291e", "ffe8c2"] : sL.fox.palette),
       g = w ? hA(L) : null;
     if (g) {
-      for (let I = 0; I < 11; I++) {
-        let s = .15 + .08 * I / 10;
-        mA(g, I % 2 ? "7d2026" : "ff6741", 0, .21, 1 + I * 1.07, s, .065, .76, 0);
-      }
-      for (let I of [-1, 1]) mA(g, "ff493a", .45 * I, .21, 11.8, .24, .07, 1.4, 0).rotation.y = -I * .71;
+      for (let I = 0; I < 9; I++) rpChevron(g, I % 2 ? RP_K.wine : RP_K.red, 1.3 + I * 1.2, .7 + I * .05, .15, .21);
+      rpChevron(g, RP_K.ink, 11.9, 1.9, .34, .2), rpChevron(g, RP_K.red, 11.9, 1.75, .22, .22), rpChevron(g, RP_K.gold, 11.55, 1.05, .12, .23);
       sw(g);
     }
     let P = Q.root,
@@ -20251,8 +20313,10 @@ void main() {
       };
     });
     const beam = hA(parent);
-    for (let k = 0; k < 6; k++) for (let d of [-1, 1]) mA(beam, 'fff69c', d * .275, .09, k * 1.72, .24, .065, .87, 0).rotation.y = -d * .79;
+    for (let k = 0; k < 6; k++) rpChevron(beam, RP_K.ink, k * 1.72, 1.08, .26, .07), rpChevron(beam, k % 2 ? RP_K.cream : RP_K.gold, k * 1.72, 1, .15, .1);
+    rpDiamond(beam, RP_K.teal, 0, .1, 6 * 1.72 + .2, .5, .06);
     sw(beam);
+    const echoRing = rpEchoRing(parent);
     const loot = mf(parent, reserve, rpMarkers);
     return {
       reset: loot.reset,
@@ -20281,6 +20345,7 @@ void main() {
             chime.position.y = 1.88 + .19 * Math.cos(t * 3);
           } else chime.rotation.z = .13 * Math.sin(2 * t + j) + (s.bells === j + 1 && s.echo > 0 ? .29 * Math.sin(t * 10) : 0);
         }
+        echoRing(s, t);
         beam.visible = s.echo > 0 && !!point && !s.complete;
         if (beam.visible) {
           const ang = Math.atan2(point.x - s.x, point.z - s.z);
@@ -20597,8 +20662,13 @@ void main() {
       n = 0,
       Y = 0,
       e = hA(Q);
-    for (let X = 0; X < 6; X++) mA(e, "91fff3", 0, .18, 2 + X * 1.28, .17, .075, .84, 0);
-    for (let X of [-1, 1]) mA(e, "fffaca", X * .49, .18, 9.4, .24, .09, 1.62, 0).rotation.y = -X * .7;
+    for (let X = 0; X < 6; X++) {
+      let sz = .2 + X * .04;
+      rpDiamond(e, RP_K.ink, 0, .16, 2 + X * 1.25, sz + .1, .04), rpDiamond(e, X % 2 ? RP_K.cream : RP_K.teal, 0, .18, 2 + X * 1.25, sz, .06);
+    }
+    rpRhombus(e, RP_K.ink, 0, 9.6, 1.7, .22, .16), rpRhombus(e, RP_K.gold, 0, 9.6, 1.62, .12, .19);
+    rpDiamond(e, RP_K.ink, 0, .16, 9.6, .5, .04), rpDiamond(e, RP_K.red, 0, .19, 9.6, .36, .06);
+    for (let X of [-1, 1]) rpDiamond(e, RP_K.teal, X * .95, .18, 9.6, .16, .05), rpDiamond(e, RP_K.teal, 0, .18, 9.6 + X * .95, .16, .05);
     sw(e), e.visible = !1;
     let o = .091,
       D = null,
@@ -20871,7 +20941,7 @@ void main() {
         Fw = .136,
         PQ = (.5 + .5 * tw.x + Math.cos(ZA) * Fw) * 100,
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
-      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
+      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf || I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
     function jP() {
       SQ(), iA("timer", _f(I.t));
