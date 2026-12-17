@@ -20540,10 +20540,10 @@ void main() {
       } = X;
       wQ = vA.idx, tw.set(I.x, .8, I.z).project(A), Qw.set(vA.x, .6, vA.z).project(A);
       let ZA = Math.atan2(tw.y - Qw.y, (Qw.x - tw.x) * A.aspect),
-        Fw = .136,
+        Fw = .17,
         PQ = (.5 + .5 * tw.x + Math.cos(ZA) * Fw) * 100,
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
-      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = Math.cos(ZA) < 0 ? "translate(-37%,-22%) scaleX(-1)" : "translate(-63%,-22%)", vw.classList.toggle("flip", Math.cos(ZA) < 0), vw.classList.toggle("wolf", !!vA.wolf && I.chapter !== 3), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
+      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter !== 3), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
     function rpAimHud() {
       let box = BA("spitArc"),
@@ -20569,7 +20569,7 @@ void main() {
       let g = svg.querySelector("linearGradient");
       g.setAttribute("x1", mx.toFixed(1)), g.setAttribute("y1", my.toFixed(1)), g.setAttribute("x2", ex.toFixed(1)), g.setAttribute("y2", ey.toFixed(1));
       svg.querySelector(".arc").setAttribute("d", "M" + mx.toFixed(1) + " " + my.toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + ex.toFixed(1) + " " + (ey - 6).toFixed(1));
-      let k = Math.min(1.25, Math.max(.75, W / 430));
+      let k = Math.min(.9, Math.max(.55, W / 600));
       svg.querySelector(".land").setAttribute("transform", "translate(" + ex.toFixed(1) + " " + ey.toFixed(1) + ") scale(" + k.toFixed(2) + ")");
     }
     function jP() {
