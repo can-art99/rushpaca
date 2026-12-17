@@ -25,6 +25,7 @@ jobs:
           persist-credentials: false
       - name: Generate project
         run: |
+          test "$(git hash-object ios/Rushpaca/Assets.xcassets/AppIcon.appiconset/Icon.png)" = "938aac0db65abf7555e0e7ca049262258df00648"
           xcodebuild -version
           command -v xcodegen || brew install xcodegen
           cd ios
@@ -35,11 +36,12 @@ jobs:
           app="$RUNNER_TEMP/check/Build/Products/Release-iphoneos/Rushpaca.app"
           cmp index.html "$app/index.html"
           test -s "$app/Assets.car"
+          test -s "$app/AppIcon60x60@2x.png"
           plutil -lint "$app/Info.plist"
       - name: Sign and upload to TestFlight
-        if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.upload) || (github.event_name == 'push' && github.event.before == '55ab94893423e8487109e351a976179058e48c1d' && github.event.head_commit.message == 'Restore approved alpaca and fox icon on main and upload to TestFlight'))
         env:
-          BUNDLE_ID: ${{ inputs.bundle_id }}
+          BUNDLE_ID: ${{ inputs.bundle_id || 'com.canart99.rushpaca' }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
