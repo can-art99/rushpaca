@@ -250,3 +250,10 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #foxAlert.near .tip2{display:block}
 @media(prefers-reduced-motion:no-preference){#foxAlert.near .ptr,#foxAlert.near .badge,#foxAlert.near .head{animation:rpWarn .5s ease-in-out infinite alternate}}
 @keyframes rpWarn{to{scale:1.13}}
+
+#foxAlert .bearhead{display:none;position:absolute;left:30%;top:30%;width:40%;height:40%;transform:rotate(var(--a,0rad))}
+#foxAlert.bear{--fur:#f4e6cc}
+#foxAlert.bear .head{display:none}
+#foxAlert.bear .bearhead{display:block}
+#foxAlert .bearhead .brow{stroke:#34465e;stroke-width:1.4;stroke-linecap:round;fill:none}
+@media(prefers-reduced-motion:no-preference){#foxAlert.near .bearhead{animation:rpWarn .5s ease-in-out infinite alternate}}
