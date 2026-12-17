@@ -1,0 +1,42 @@
+name: Rushpaca WebGL check
+on: push
+permissions:
+  contents: read
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          npm test
+          npm run build
+          npm install --prefix "$RUNNER_TEMP" playwright-core@1.56.1 --ignore-scripts
+          cat > "$RUNNER_TEMP/check.cjs" <<'JS'
+          const {chromium}=require("playwright-core");
+          (async()=>{
+            const browser=await chromium.launch({channel:"chrome",args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
+            try {
+              const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+              const errors=[];
+              p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});
+              p.on("console",m=>{if(m.type()==="error")console.error(m.text().slice(0,300))});
+              await p.goto('file://'+process.cwd()+'/index.html');
+              await p.waitForSelector('#loading',{state:'hidden',timeout:20000});
+              console.log('WebGL ready');
+              await p.tap('#openAlbum');
+              await p.waitForSelector('#album');
+              await p.tap('#albClose');
+              await p.tap('#play');
+              await p.tap('#skipStory');
+              await p.waitForSelector('#spit');
+              await p.tap('#spit');
+              await p.waitForTimeout(2000);
+              console.log('Game running',await p.locator('#distance').innerText());
+              if(errors.length)throw Error('Game errors');
+            }finally{await browser.close()}
+          })();
+          JS
+          node "$RUNNER_TEMP/check.cjs"
