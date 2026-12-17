@@ -235,16 +235,19 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 
 
 
-/* Yaklasma uyarisi: yuvarlak rozet + yonu gosteren kivrik iz ve kirmizi ucgen (rozet ve bas hep dik) */
-#foxAlert{position:absolute;width:15cqw;height:15cqw;pointer-events:none;--fur:#ff7a2f;--ring:#ff8a3d;filter:drop-shadow(0 2px 2px #14282d99)}
-#foxAlert .ptr,#foxAlert .badge{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#foxAlert .sw{fill:none;stroke:url(#rpSwoosh);stroke-width:4.2;stroke-linecap:round}
-#foxAlert .sw2{fill:none;stroke:#fff1d2;stroke-width:1.1;stroke-linecap:round;opacity:.75}
-#foxAlert .tip{fill:#ff4b2b;stroke:#14282d;stroke-width:1.3;stroke-linejoin:round}
-#foxAlert .disc{fill:#14282d;stroke:var(--ring);stroke-width:2.6}
-#foxAlert .inner{fill:none;stroke:#fff1d2;stroke-width:.7;opacity:.55}
-#foxAlert .head,#foxAlert .bearhead{position:absolute;left:28.5%;top:28%;width:43%;height:43%;transform:rotate(var(--a,0rad))}
+/* Yaklasma uyarisi: rozet + alpakaya inen kivrim + dik kirmizi uyari ucgeni (donmez, tehlike solda ise aynalanir) */
+#foxAlert{position:absolute;width:21cqw;height:28cqw;pointer-events:none;--fur:#ff7a2f;--ring:#ff6a3d;filter:drop-shadow(0 2px 2px #14282d99)}
+#foxAlert .art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#foxAlert .sw{fill:url(#rpSwoosh);stroke:#14282d;stroke-width:1.3;stroke-linejoin:round}
+#foxAlert .sw2{fill:none;stroke:#fff6e8;stroke-width:1;stroke-linecap:round;opacity:.7}
+#foxAlert .tip{fill:#ff4b2b;stroke:#14282d;stroke-width:1.5;stroke-linejoin:round}
+#foxAlert .mark{stroke:#fff6e8;stroke-width:1.8;stroke-linecap:round}
+#foxAlert .markdot{fill:#fff6e8}
+#foxAlert .disc{fill:#14282d;stroke:var(--ring);stroke-width:3}
+#foxAlert .inner{fill:none;stroke:#fff1d2;stroke-width:.7;opacity:.5}
+#foxAlert .head,#foxAlert .bearhead{position:absolute;left:45.5%;top:13.5%;width:36%;height:27%}
 #foxAlert .bearhead{display:none}
+#foxAlert.flip .head,#foxAlert.flip .bearhead{transform:scaleX(-1)}
 #foxAlert .fur{fill:var(--fur);stroke:#14282d;stroke-width:1.2;stroke-linejoin:round}
 #foxAlert .cheek{fill:#fff6e8}
 #foxAlert .ear,#foxAlert .eye,#foxAlert .nose{fill:#14282d}
@@ -253,18 +256,12 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #foxAlert.bear{--fur:#f7f9fb}
 #foxAlert.bear .head{display:none}
 #foxAlert.bear .bearhead{display:block}
-#foxAlert.near{--ring:#ff4b2b}
-@media(prefers-reduced-motion:no-preference){#foxAlert.near .badge,#foxAlert.near .head,#foxAlert.near .bearhead{animation:rpWarn .5s ease-in-out infinite alternate}#foxAlert.near .tip{animation:rpTip .5s ease-in-out infinite alternate}}
-@keyframes rpWarn{to{scale:1.1}}
-@keyframes rpTip{to{translate:1.6px 0}}
-/* Tukuruk nisangahi (C - Sicrama): dusecegi yerde su tacı, agizda ince damla izi */
-#spitMark,#spitTrail{position:absolute;pointer-events:none;filter:drop-shadow(0 1.5px 1.5px #14282d88)}
-#spitMark{width:15cqw;height:10.6cqw}
-#spitMark svg,#spitTrail svg{width:100%;height:100%;overflow:visible}
-#spitMark .pool{fill:#2fc3bb;stroke:#14373a;stroke-width:1.4;opacity:.92}
-#spitMark .drop{fill:#5fe3dc;stroke:#14373a;stroke-width:1.5;stroke-linejoin:round}
-#spitMark .shine,#spitTrail .shine{fill:none;stroke:#e9fffd;stroke-width:1.3;stroke-linecap:round}
-#spitTrail{width:2.6cqw;height:9.5cqw}
-#spitTrail .streak{fill:#5fe3dc;stroke:#14373a;stroke-width:1.3;stroke-linejoin:round}
-@media(prefers-reduced-motion:no-preference){#spitMark .crown{transform-origin:24px 28px;animation:rpCrown .7s ease-in-out infinite alternate}}
-@keyframes rpCrown{from{scale:.9 .82}to{scale:1 1.06}}
+#foxAlert.near{--ring:#ff3d24}
+@media(prefers-reduced-motion:no-preference){#foxAlert.near .art{animation:rpWarn .5s ease-in-out infinite alternate;transform-origin:63% 22%}}
+@keyframes rpWarn{to{scale:1.07}}
+/* Tukuruk nisangahi (A - Ince iz): agizdan hedefe hafif kavisli ince cizgi, hedefte iki kavis */
+#spitArc{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 1px 1.2px #14282d80)}
+#spitArc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#spitArc .arc{fill:none;stroke:url(#rpArcFade);stroke-width:2.4;stroke-linecap:round}
+#spitArc .r1{fill:none;stroke:#fff6e8;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#spitArc .r2{fill:none;stroke:#2fc3bb;stroke-width:3.4;stroke-linecap:round}

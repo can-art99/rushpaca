@@ -20543,25 +20543,34 @@ void main() {
         Fw = .136,
         PQ = (.5 + .5 * tw.x + Math.cos(ZA) * Fw) * 100,
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
-      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter !== 3), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
+      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = Math.cos(ZA) < 0 ? "translate(-37%,-22%) scaleX(-1)" : "translate(-63%,-22%)", vw.classList.toggle("flip", Math.cos(ZA) < 0), vw.classList.toggle("wolf", !!vA.wolf && I.chapter !== 3), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
     function rpAimHud() {
-      let mk = BA("spitMark"),
-        tr = BA("spitTrail");
+      let box = BA("spitArc"),
+        svg = box.firstElementChild;
       if (rpAimAng === null) {
-        mk.hidden = tr.hidden = !0;
+        box.hidden = !0;
         return;
       }
-      let sx = Math.sin(rpAimAng),
+      box.hidden = !1;
+      let W = box.clientWidth,
+        H = box.clientHeight,
+        sx = Math.sin(rpAimAng),
         sz = Math.cos(rpAimAng);
-      tw.set(I.x + sx * 9.4, .1, I.z + sz * 9.4).project(A), Qw.set(I.x + sx * 1.9, 1.9, I.z + sz * 1.9).project(A);
-      let mx = (.5 + .5 * tw.x) * 100,
-        my = (.5 - .5 * tw.y) * 100,
-        qx = (.5 + .5 * Qw.x) * 100,
-        qy = (.5 - .5 * Qw.y) * 100,
-        an = Math.atan2((my - qy) / A.aspect, mx - qx);
-      mk.hidden = !1, mk.style.left = mx.toFixed(2) + "%", mk.style.top = my.toFixed(2) + "%", mk.style.transform = "translate(-50%,-72%)";
-      tr.hidden = !1, tr.style.left = (qx + Math.cos(an) * 4).toFixed(2) + "%", tr.style.top = (qy + Math.sin(an) * 4 * A.aspect).toFixed(2) + "%", tr.style.transform = "translate(-50%,-50%) rotate(" + (an - Math.PI / 2).toFixed(3) + "rad)";
+      tw.set(I.x + sx * 9.4, .1, I.z + sz * 9.4).project(A), Qw.set(I.x + sx * 1.5, 2, I.z + sz * 1.5).project(A);
+      let ex = (.5 + .5 * tw.x) * W,
+        ey = (.5 - .5 * tw.y) * H,
+        mx = (.5 + .5 * Qw.x) * W,
+        my = (.5 - .5 * Qw.y) * H,
+        d = Math.hypot(ex - mx, ey - my),
+        cx = (mx + ex) / 2,
+        cy = (my + ey) / 2 - d * .22;
+      svg.setAttribute("viewBox", "0 0 " + W.toFixed(0) + " " + H.toFixed(0));
+      let g = svg.querySelector("linearGradient");
+      g.setAttribute("x1", mx.toFixed(1)), g.setAttribute("y1", my.toFixed(1)), g.setAttribute("x2", ex.toFixed(1)), g.setAttribute("y2", ey.toFixed(1));
+      svg.querySelector(".arc").setAttribute("d", "M" + mx.toFixed(1) + " " + my.toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + ex.toFixed(1) + " " + (ey - 6).toFixed(1));
+      let k = Math.min(1.25, Math.max(.75, W / 430));
+      svg.querySelector(".land").setAttribute("transform", "translate(" + ex.toFixed(1) + " " + ey.toFixed(1) + ") scale(" + k.toFixed(2) + ")");
     }
     function jP() {
       SQ(), rpAimHud(), iA("timer", _f(I.t));
