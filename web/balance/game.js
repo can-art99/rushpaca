@@ -17198,7 +17198,8 @@ void main() {
       }
     }
   }
-  var rpCh = 1;
+  var rpCh = 1,
+    rpAimAng = null;
   // Tukuruk seviyesi: her tukuruk 1 yudum harcar. Su kenarinda hizla, baska yerde yavasca dolar.
   // Kendiliginden dolum bolume gore: col 3,5 sn, vadi 2,4 sn, karli daglar 1,8 sn'de 1 yudum (dagda su yok).
   // 360 derece donus kendi bekleme suresiyle calisir, seviyeyi harcamaz.
@@ -20544,8 +20545,26 @@ void main() {
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
       vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter !== 3), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
+    function rpAimHud() {
+      let mk = BA("spitMark"),
+        tr = BA("spitTrail");
+      if (rpAimAng === null) {
+        mk.hidden = tr.hidden = !0;
+        return;
+      }
+      let sx = Math.sin(rpAimAng),
+        sz = Math.cos(rpAimAng);
+      tw.set(I.x + sx * 9.4, .1, I.z + sz * 9.4).project(A), Qw.set(I.x + sx * 1.9, 1.9, I.z + sz * 1.9).project(A);
+      let mx = (.5 + .5 * tw.x) * 100,
+        my = (.5 - .5 * tw.y) * 100,
+        qx = (.5 + .5 * Qw.x) * 100,
+        qy = (.5 - .5 * Qw.y) * 100,
+        an = Math.atan2((my - qy) / A.aspect, mx - qx);
+      mk.hidden = !1, mk.style.left = mx.toFixed(2) + "%", mk.style.top = my.toFixed(2) + "%", mk.style.transform = "translate(-50%,-72%)";
+      tr.hidden = !1, tr.style.left = (qx + Math.cos(an) * 4).toFixed(2) + "%", tr.style.top = (qy + Math.sin(an) * 4 * A.aspect).toFixed(2) + "%", tr.style.transform = "translate(-50%,-50%) rotate(" + (an - Math.PI / 2).toFixed(3) + "rad)";
+    }
     function jP() {
-      SQ(), iA("timer", _f(I.t));
+      SQ(), rpAimHud(), iA("timer", _f(I.t));
       let X = BA("driving");
       if (!X.hidden) {
         let ZA = "S\xDCR\xDCKLE",
@@ -20652,7 +20671,7 @@ void main() {
         WP === "clue" && (aA.play("unlock", .65), rpTrace()), WP === "finish" && rpFinishBridge(), I.chapter === 3 && rpRoute(), I.ended && (W = .79, rA());
       }
       rpFood(false, []);
-      k === null && !U && (c = null), e.visible = c !== null && !_ && !I.ended, e.visible && (e.position.set(I.x, 0, I.z), e.rotation.y = c, rpAim(m)), rpDust(I.chapter === 3 && vA > .43, m, N()), L.mist(I.chapter >= 2 && vA > .43 ? I.echo ? .082 : I.chapter === 3 ? .36 : .55 : 0), GA(X, vA), w.visible && g(m), Q.visible && (v.visible && v.scale.setScalar(1 + .045 * EA(m * 4)), F.update(I, m, q), s.forEach((hw, FQ) => hw(I.pursuers[FQ], m, WA ? X : 0)));
+      k === null && !U && (c = null), rpAimAng = c !== null && !_ && !I.ended ? c : null, e.visible = !1, rpDust(I.chapter === 3 && vA > .43, m, N()), L.mist(I.chapter >= 2 && vA > .43 ? I.echo ? .082 : I.chapter === 3 ? .36 : .55 : 0), GA(X, vA), w.visible && g(m), Q.visible && (v.visible && v.scale.setScalar(1 + .045 * EA(m * 4)), F.update(I, m, q), s.forEach((hw, FQ) => hw(I.pursuers[FQ], m, WA ? X : 0)));
       let Aw = w.visible,
         ZA = WA && !I.ended ? uw(Math.hypot(I.vx, I.vz) / 8.2) : 0;
       WA && !_ && k !== null && Iw();
