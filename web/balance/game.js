@@ -3,7 +3,7 @@
   function AK(L, A) {
     if (!(!L.started || L.ended)) {
       if (!L.canBomb && aL(L) >= 100) return L.canBomb = !0, L.toast = "360\xB0 A\xC7ILDI", L.notice = 1.6, "unlock";
-      if (!(L.chapter >= 2 || L.kills < 50 || L.t < 180)) {
+      if (!(L.chapter >= 2 || L.kills < 30 || L.t < 90)) {
         if (!L.gate) {
           for (let w = 0; w < 96; w++) {
             let Q = L.angle + w * 2.4,
@@ -17055,7 +17055,7 @@ void main() {
     rI = 15,
     YI = .42,
     kI = 3.6,
-    iI = .275,
+    iI = .45,
     Ws = 2.4,
     XQ = 3,
     df = .78,
@@ -17143,7 +17143,7 @@ void main() {
         daze: 0,
         blind: 0,
         flee: 0,
-        again: Q * 10,
+        again: Q < 4 ? Q * 8 : 1 / 0,
         avoidance: 0
       }))
     };
@@ -17201,10 +17201,10 @@ void main() {
   var rpCh = 1,
     rpAimAng = null;
   // Tukuruk seviyesi: her tukuruk 1 yudum harcar. Su kenarinda hizla, baska yerde yavasca dolar.
-  // Kendiliginden dolum bolume gore: col 3,5 sn, vadi 2,4 sn, karli daglar 1,8 sn'de 1 yudum (dagda su yok).
+  // 16 yudum. Kendiliginden dolum bolume gore: col 2,6 sn, vadi 2 sn, karli daglar 1,5 sn'de 1 yudum (dagda su yok).
   // 360 derece donus kendi bekleme suresiyle calisir, seviyeyi harcamaz.
-  var RP_WATER_MAX = 12,
-    RP_WATER_REGEN = [0, 1 / 3.5, 1 / 2.4, 1 / 1.8],
+  var RP_WATER_MAX = 16,
+    RP_WATER_REGEN = [0, 1 / 2.6, 1 / 2, 1 / 1.5],
     RP_WATER_FILL = 6,
     RP_SHORE = 2.6,
     rpPonds = [];
@@ -20582,7 +20582,7 @@ void main() {
       }
       iA("pack", I.pursuers.reduce((ZA, Fw) => ZA + (Fw.live ? 1 : 0), 0)), iA("kills", I.kills);
       let vA = I.z > 39 ? "KIZIL KANYON" : I.x < -42 ? "TUZ D\xDCZL\xDC\u011E\xDC" : I.z < -50 ? "KUZEY VAHALARI" : I.x > 22 ? "TA\u015E GE\xC7\u0130T" : "G\xDCNE\u015E VAD\u0130S\u0130";
-      BA("sonar").hidden = I.chapter < 2, I.chapter >= 2 && iA("echoTime", I.echoCD > 0 ? String(Math.ceil(I.echoCD)) : "YANKI"), iA("animal", I.chapter === 3 ? "AYI" : I.chapter === 2 ? "TAK\u0130P\xC7\u0130" : "T\u0130LK\u0130"), iA("points", aL(I) + " P"), iA("zone", I.chapter === 3 ? rpBrief() : I.gate ? mP(I) : I.chapter === 2 ? bI(I) : I.kills >= 10 ? "GE\xC7\u0130T \xB7 " + Math.min(I.kills, 50) + "/50 T\u0130LK\u0130 \xB7 " + (I.t >= 180 ? "S\xDCRE TAMAM" : "03:00") : vA);
+      BA("sonar").hidden = I.chapter < 2, I.chapter >= 2 && iA("echoTime", I.echoCD > 0 ? String(Math.ceil(I.echoCD)) : "YANKI"), iA("animal", I.chapter === 3 ? "AYI" : I.chapter === 2 ? "TAK\u0130P\xC7\u0130" : "T\u0130LK\u0130"), iA("points", aL(I) + " P"), iA("zone", I.chapter === 3 ? rpBrief() : I.gate ? mP(I) : I.chapter === 2 ? bI(I) : I.kills >= 10 ? "GE\xC7\u0130T \xB7 " + Math.min(I.kills, 30) + "/30 T\u0130LK\u0130 \xB7 " + (I.t >= 90 ? "S\xDCRE TAMAM" : "01:30") : vA);
       for (let [ZA, Fw] of [["shield", "KALKAN"], ["triple", "\xDC\xC7L\xDC"], ["haste", "DEPAR"]]) BA(ZA).hidden = !I[ZA], I[ZA] && iA(ZA, Fw + " " + Math.ceil(I[ZA]) + "s");
       BA("toast").hidden = !I.notice, iA("toast", I.toast), iA("count", I.coins);
       let WA = BA("bomb");
