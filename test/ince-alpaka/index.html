@@ -241,30 +241,41 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #spit.refill #spitTank{background:linear-gradient(#8ff6f055,#2cc3bf88)}
 @keyframes rpRefill{50%{box-shadow:0 0 0 6px #6af4ec80}}
 
-/* Yaklasma uyarisi: kilim rozeti + yon ucu; bas her zaman dik durur */
-#foxAlert{position:absolute;width:13cqw;height:13cqw;pointer-events:none;--fur:#ff8a3d;--edge:#ffc243;filter:drop-shadow(0 2px 2px #321c2999)}
-#foxAlert .ptr,#foxAlert .badge{position:absolute;inset:0;width:100%;height:100%}
-#foxAlert .badge{transform:rotate(var(--a,0rad))}
-#foxAlert .disc{fill:#14282d;stroke:var(--edge);stroke-width:2.4;stroke-linejoin:round}
-#foxAlert .tip{fill:var(--edge);stroke:#321c29;stroke-width:1.2;stroke-linejoin:round}
-#foxAlert .tip2{display:none;fill:#fff1d2}
-#foxAlert .head{position:absolute;left:31%;top:31%;width:38%;height:38%;transform:rotate(var(--a,0rad))}
-#foxAlert .fur{fill:var(--fur);stroke:#321c29;stroke-width:1.3;stroke-linejoin:round}
-#foxAlert .cheek{fill:#fff1d2}
-#foxAlert .ear{fill:#321c29}
-#foxAlert .eye,#foxAlert .nose{fill:#321c29}
-#foxAlert.wolf{--fur:#9fb2c4}
-#foxAlert.near{--edge:#ff5635}
-#foxAlert.near .tip2{display:block}
-@media(prefers-reduced-motion:no-preference){#foxAlert.near .ptr,#foxAlert.near .badge,#foxAlert.near .head{animation:rpWarn .5s ease-in-out infinite alternate}}
-@keyframes rpWarn{to{scale:1.13}}
 
-#foxAlert .bearhead{display:none;position:absolute;left:30%;top:30%;width:40%;height:40%;transform:rotate(var(--a,0rad))}
-#foxAlert.bear{--fur:#f4e6cc}
+
+/* Yaklasma uyarisi: yuvarlak rozet + yonu gosteren kivrik iz ve kirmizi ucgen (rozet ve bas hep dik) */
+#foxAlert{position:absolute;width:15cqw;height:15cqw;pointer-events:none;--fur:#ff7a2f;--ring:#ff8a3d;filter:drop-shadow(0 2px 2px #14282d99)}
+#foxAlert .ptr,#foxAlert .badge{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#foxAlert .sw{fill:none;stroke:url(#rpSwoosh);stroke-width:4.2;stroke-linecap:round}
+#foxAlert .sw2{fill:none;stroke:#fff1d2;stroke-width:1.1;stroke-linecap:round;opacity:.75}
+#foxAlert .tip{fill:#ff4b2b;stroke:#14282d;stroke-width:1.3;stroke-linejoin:round}
+#foxAlert .disc{fill:#14282d;stroke:var(--ring);stroke-width:2.6}
+#foxAlert .inner{fill:none;stroke:#fff1d2;stroke-width:.7;opacity:.55}
+#foxAlert .head,#foxAlert .bearhead{position:absolute;left:28.5%;top:28%;width:43%;height:43%;transform:rotate(var(--a,0rad))}
+#foxAlert .bearhead{display:none}
+#foxAlert .fur{fill:var(--fur);stroke:#14282d;stroke-width:1.2;stroke-linejoin:round}
+#foxAlert .cheek{fill:#fff6e8}
+#foxAlert .ear,#foxAlert .eye,#foxAlert .nose{fill:#14282d}
+#foxAlert .bearhead .brow{stroke:#2c3c52;stroke-width:1.4;stroke-linecap:round;fill:none}
+#foxAlert.wolf{--fur:#9fb2c4}
+#foxAlert.bear{--fur:#f7f9fb}
 #foxAlert.bear .head{display:none}
 #foxAlert.bear .bearhead{display:block}
-#foxAlert .bearhead .brow{stroke:#34465e;stroke-width:1.4;stroke-linecap:round;fill:none}
-@media(prefers-reduced-motion:no-preference){#foxAlert.near .bearhead{animation:rpWarn .5s ease-in-out infinite alternate}}
+#foxAlert.near{--ring:#ff4b2b}
+@media(prefers-reduced-motion:no-preference){#foxAlert.near .badge,#foxAlert.near .head,#foxAlert.near .bearhead{animation:rpWarn .5s ease-in-out infinite alternate}#foxAlert.near .tip{animation:rpTip .5s ease-in-out infinite alternate}}
+@keyframes rpWarn{to{scale:1.1}}
+@keyframes rpTip{to{translate:1.6px 0}}
+/* Tukuruk nisangahi (C - Sicrama): dusecegi yerde su tacı, agizda ince damla izi */
+#spitMark,#spitTrail{position:absolute;pointer-events:none;filter:drop-shadow(0 1.5px 1.5px #14282d88)}
+#spitMark{width:15cqw;height:10.6cqw}
+#spitMark svg,#spitTrail svg{width:100%;height:100%;overflow:visible}
+#spitMark .pool{fill:#2fc3bb;stroke:#14373a;stroke-width:1.4;opacity:.92}
+#spitMark .drop{fill:#5fe3dc;stroke:#14373a;stroke-width:1.5;stroke-linejoin:round}
+#spitMark .shine,#spitTrail .shine{fill:none;stroke:#e9fffd;stroke-width:1.3;stroke-linecap:round}
+#spitTrail{width:2.6cqw;height:9.5cqw}
+#spitTrail .streak{fill:#5fe3dc;stroke:#14373a;stroke-width:1.3;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){#spitMark .crown{transform-origin:24px 28px;animation:rpCrown .7s ease-in-out infinite alternate}}
+@keyframes rpCrown{from{scale:.9 .82}to{scale:1 1.06}}
 </style>
 </head>
 <body>
@@ -307,7 +318,9 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
   <button id="pause" class="orb" aria-label="Duraklat"><svg class="ico"><use href="#pauseIcon"/></svg></button>
  </div>
  <div id="zone"></div><div id="powers"><b id="shield" hidden></b><b id="haste" hidden></b><b id="triple" hidden></b></div><div id="toast" hidden></div><div id="tip">Kaçmak için sürükle</div>
- <div id="foxAlert" hidden aria-hidden="true"><svg class="ptr" viewBox="0 0 36 36"><path class="tip2" d="M31.5 13.5L36 18L31.5 22.5Z"/><path class="tip" d="M30 11L35.5 18L30 25Z"/></svg><svg class="badge" viewBox="0 0 36 36"><path class="disc" d="M18 5.5L30.5 18L18 30.5L5.5 18Z"/></svg><svg class="head" viewBox="0 0 24 24"><path class="fur" d="M3 2.5L8.5 8H15.5L21 2.5V12.5L12 21.5L3 12.5Z"/><path class="cheek" d="M6.5 13.2L12 18.8L17.5 13.2L12 15.6Z"/><path class="ear" d="M5 6L7.3 8.3H5Z M19 6L16.7 8.3H19Z"/><path class="eye" d="M8 10.6L10 11.3L8.4 12.3Z M16 10.6L14 11.3L15.6 12.3Z"/><path class="nose" d="M10.8 18.2H13.2L12 19.7Z"/></svg><svg class="bearhead" viewBox="0 0 24 24"><circle class="fur" cx="5.2" cy="5.6" r="2.7"/><circle class="fur" cx="18.8" cy="5.6" r="2.7"/><path class="fur" d="M4 8.5L8 4.8H16L20 8.5L20.5 14L16.5 19.8H7.5L3.5 14Z"/><path class="cheek" d="M8.6 14.2L12 12.6L15.4 14.2L14.2 18.3H9.8Z"/><path class="eye" d="M7.4 10.4L9.9 11.1L7.9 12.1Z M16.6 10.4L14.1 11.1L16.1 12.1Z"/><path class="nose" d="M10.5 14.2H13.5L12 16Z"/><path class="brow" d="M7 9.3L10.3 10.2 M17 9.3L13.7 10.2"/></svg></div>
+ <div id="foxAlert" hidden aria-hidden="true"><svg class="ptr" viewBox="0 0 48 48"><defs><linearGradient id="rpSwoosh" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff1d2" stop-opacity=".25"/><stop offset=".55" stop-color="#ffb07a"/><stop offset="1" stop-color="var(--ring)"/></linearGradient></defs><path class="sw" d="M9.3 32.5A17 17 0 0 0 40.4 19.6"/><path class="sw2" d="M12.2 34.6A17 17 0 0 0 39.2 22.4"/><path class="tip" d="M38.5 17.5L46.5 23.2L38.9 29.3Z"/></svg><svg class="badge" viewBox="0 0 48 48"><circle class="disc" cx="24" cy="24" r="12.6"/><circle class="inner" cx="24" cy="24" r="10.2"/></svg><svg class="head" viewBox="0 0 24 24"><path class="fur" d="M3.5 2.8L9 8.2H15L20.5 2.8L20.2 12.2L12 20.6L3.8 12.2Z"/><path class="ear" d="M5.3 5.3L7.9 8H5.5Z M18.7 5.3L16.1 8H18.5Z"/><path class="cheek" d="M5 12.4L10 13.9L12 16.2L14 13.9L19 12.4L12 19.6Z"/><ellipse class="eye" cx="9" cy="11.2" rx="1" ry="1.25"/><ellipse class="eye" cx="15" cy="11.2" rx="1" ry="1.25"/><path class="nose" d="M10.6 17H13.4L12 18.7Z"/></svg><svg class="bearhead" viewBox="0 0 24 24"><circle class="fur" cx="5.2" cy="5.6" r="2.7"/><circle class="fur" cx="18.8" cy="5.6" r="2.7"/><path class="fur" d="M4 8.5L8 4.8H16L20 8.5L20.5 14L16.5 19.8H7.5L3.5 14Z"/><path class="cheek" d="M8.6 14.2L12 12.6L15.4 14.2L14.2 18.3H9.8Z"/><path class="eye" d="M7.4 10.4L9.9 11.1L7.9 12.1Z M16.6 10.4L14.1 11.1L16.1 12.1Z"/><path class="nose" d="M10.5 14.2H13.5L12 16Z"/><path class="brow" d="M7 9.3L10.3 10.2 M17 9.3L13.7 10.2"/></svg></div>
+ <div id="spitMark" hidden aria-hidden="true"><svg viewBox="0 0 48 34"><ellipse class="pool" cx="24" cy="27.5" rx="15" ry="4"/><g class="crown"><path class="drop" transform="translate(24 15) scale(1.15)" d="M0-10C3-5 5-1.5 5 1.6A5 5 0 0 1-5 1.6C-5-1.5-3-5 0-10Z"/><path class="drop" transform="translate(14.5 18.5) rotate(-34) scale(.9)" d="M0-10C3-5 5-1.5 5 1.6A5 5 0 0 1-5 1.6C-5-1.5-3-5 0-10Z"/><path class="drop" transform="translate(33.5 18.5) rotate(34) scale(.9)" d="M0-10C3-5 5-1.5 5 1.6A5 5 0 0 1-5 1.6C-5-1.5-3-5 0-10Z"/><path class="drop" transform="translate(7.5 23.5) rotate(-62) scale(.68)" d="M0-10C3-5 5-1.5 5 1.6A5 5 0 0 1-5 1.6C-5-1.5-3-5 0-10Z"/><path class="drop" transform="translate(40.5 23.5) rotate(62) scale(.68)" d="M0-10C3-5 5-1.5 5 1.6A5 5 0 0 1-5 1.6C-5-1.5-3-5 0-10Z"/></g><path class="shine" d="M22.2 9.2C21.6 11 21.4 12.6 21.6 14"/></svg></div>
+ <div id="spitTrail" hidden aria-hidden="true"><svg viewBox="0 0 12 44"><path class="streak" d="M6 2C8 13 9.2 27 9.2 34.5A3.2 3.2 0 0 1 2.8 34.5C2.8 27 4 13 6 2Z"/><path class="shine" d="M5.2 14C4.8 20 4.7 26 4.8 31"/></svg></div>
  <div id="impact" class="layer"></div>
  <div id="driving"><i><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M4 20 19 5 M6 5h13v13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3" fill="none"/></svg></i><span>YÖN VER</span></div><div id="pad"><svg viewBox="0 0 100 100"><g fill="#fff8de"><path d="M43 16 L50 9 L57 16Z M43 84 L50 91 L57 84Z M16 43 L9 50 L16 57Z M84 43 L91 50 L84 57Z"/></g></svg><div id="nub"></div></div>
  <button id="sonar" hidden class="ability" aria-label="Yankı"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="21"/></svg><strong id="echoTime">YANKI</strong></button>
@@ -17644,7 +17657,8 @@ void main() {
       }
     }
   }
-  var rpCh = 1;
+  var rpCh = 1,
+    rpAimAng = null;
   // Tukuruk seviyesi: her tukuruk 1 yudum harcar. Su kenarinda hizla, baska yerde yavasca dolar.
   // Kendiliginden dolum bolume gore: col 3,5 sn, vadi 2,4 sn, karli daglar 1,8 sn'de 1 yudum (dagda su yok).
   // 360 derece donus kendi bekleme suresiyle calisir, seviyeyi harcamaz.
@@ -20990,8 +21004,26 @@ void main() {
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
       vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter !== 3), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
+    function rpAimHud() {
+      let mk = BA("spitMark"),
+        tr = BA("spitTrail");
+      if (rpAimAng === null) {
+        mk.hidden = tr.hidden = !0;
+        return;
+      }
+      let sx = Math.sin(rpAimAng),
+        sz = Math.cos(rpAimAng);
+      tw.set(I.x + sx * 9.4, .1, I.z + sz * 9.4).project(A), Qw.set(I.x + sx * 1.9, 1.9, I.z + sz * 1.9).project(A);
+      let mx = (.5 + .5 * tw.x) * 100,
+        my = (.5 - .5 * tw.y) * 100,
+        qx = (.5 + .5 * Qw.x) * 100,
+        qy = (.5 - .5 * Qw.y) * 100,
+        an = Math.atan2((my - qy) / A.aspect, mx - qx);
+      mk.hidden = !1, mk.style.left = mx.toFixed(2) + "%", mk.style.top = my.toFixed(2) + "%", mk.style.transform = "translate(-50%,-72%)";
+      tr.hidden = !1, tr.style.left = (qx + Math.cos(an) * 4).toFixed(2) + "%", tr.style.top = (qy + Math.sin(an) * 4 * A.aspect).toFixed(2) + "%", tr.style.transform = "translate(-50%,-50%) rotate(" + (an - Math.PI / 2).toFixed(3) + "rad)";
+    }
     function jP() {
-      SQ(), iA("timer", _f(I.t));
+      SQ(), rpAimHud(), iA("timer", _f(I.t));
       let X = BA("driving");
       if (!X.hidden) {
         let ZA = "S\xDCR\xDCKLE",
@@ -21098,7 +21130,7 @@ void main() {
         WP === "clue" && (aA.play("unlock", .65), rpTrace()), WP === "finish" && rpFinishBridge(), I.chapter === 3 && rpRoute(), I.ended && (W = .79, rA());
       }
       rpFood(false, []);
-      k === null && !U && (c = null), e.visible = c !== null && !_ && !I.ended, e.visible && (e.position.set(I.x, 0, I.z), e.rotation.y = c, rpAim(m)), rpDust(I.chapter === 3 && vA > .43, m, N()), L.mist(I.chapter >= 2 && vA > .43 ? I.echo ? .082 : I.chapter === 3 ? .36 : .55 : 0), GA(X, vA), w.visible && g(m), Q.visible && (v.visible && v.scale.setScalar(1 + .045 * EA(m * 4)), F.update(I, m, q), s.forEach((hw, FQ) => hw(I.pursuers[FQ], m, WA ? X : 0)));
+      k === null && !U && (c = null), rpAimAng = c !== null && !_ && !I.ended ? c : null, e.visible = !1, rpDust(I.chapter === 3 && vA > .43, m, N()), L.mist(I.chapter >= 2 && vA > .43 ? I.echo ? .082 : I.chapter === 3 ? .36 : .55 : 0), GA(X, vA), w.visible && g(m), Q.visible && (v.visible && v.scale.setScalar(1 + .045 * EA(m * 4)), F.update(I, m, q), s.forEach((hw, FQ) => hw(I.pursuers[FQ], m, WA ? X : 0)));
       let Aw = w.visible,
         ZA = WA && !I.ended ? uw(Math.hypot(I.vx, I.vz) / 8.2) : 0;
       WA && !_ && k !== null && Iw();
