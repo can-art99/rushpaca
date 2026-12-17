@@ -148,12 +148,6 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #story .plain,#how .plain{min-height:44px;color:#94e2d6;margin:.25em 0 0}
 #how .primary{margin-top:.6em}
 @media(max-height:650px){#how{font-size:2.32cqh}#how .step{margin-bottom:.48em}}
-#foxAlert{position:absolute;width:7.7cqw;height:7.7cqw;pointer-events:none;color:#ffbf3f;filter:drop-shadow(0 1px 2px #42210a88)}
-#foxAlert svg{width:100%;height:100%}
-#foxAlert .echo{display:none}
-#foxAlert.near{color:#ff5635}
-#foxAlert.near .echo{display:block}
-@media(prefers-reduced-motion:no-preference){#foxAlert.near svg{animation:warning .55s ease-in-out infinite alternate}}
 @keyframes warning{to{transform:scale(1.15)}}
 #chapters{position:absolute;left:50%;translate:-50% 0;bottom:calc(max(var(--bottom),4.2cqh) + max(6.9cqh,43px) + 2px);font:italic 700 4.5cqw Barlow;padding:2cqw 5cqw;letter-spacing:.08em;color:#a7f6e6}
 #home:has(#chapters:not([hidden])) #skill{bottom:calc(max(var(--bottom),4.2cqh) + max(6.9cqh,43px) + 11cqw)}
@@ -238,3 +232,21 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #spit.refill{animation:rpRefill .7s ease-in-out infinite}
 #spit.refill #spitTank{background:linear-gradient(#8ff6f055,#2cc3bf88)}
 @keyframes rpRefill{50%{box-shadow:0 0 0 6px #6af4ec80}}
+
+/* Yaklasma uyarisi: kilim rozeti + yon ucu; bas her zaman dik durur */
+#foxAlert{position:absolute;width:13cqw;height:13cqw;pointer-events:none;--fur:#ff8a3d;--edge:#ffc243;filter:drop-shadow(0 2px 2px #321c2999)}
+#foxAlert .ptr,#foxAlert .badge{position:absolute;inset:0;width:100%;height:100%}
+#foxAlert .badge{transform:rotate(var(--a,0rad))}
+#foxAlert .disc{fill:#14282d;stroke:var(--edge);stroke-width:2.4;stroke-linejoin:round}
+#foxAlert .tip{fill:var(--edge);stroke:#321c29;stroke-width:1.2;stroke-linejoin:round}
+#foxAlert .tip2{display:none;fill:#fff1d2}
+#foxAlert .head{position:absolute;left:31%;top:31%;width:38%;height:38%;transform:rotate(var(--a,0rad))}
+#foxAlert .fur{fill:var(--fur);stroke:#321c29;stroke-width:1.3;stroke-linejoin:round}
+#foxAlert .cheek{fill:#fff1d2}
+#foxAlert .ear{fill:#321c29}
+#foxAlert .eye,#foxAlert .nose{fill:#321c29}
+#foxAlert.wolf{--fur:#9fb2c4}
+#foxAlert.near{--edge:#ff5635}
+#foxAlert.near .tip2{display:block}
+@media(prefers-reduced-motion:no-preference){#foxAlert.near .ptr,#foxAlert.near .badge,#foxAlert.near .head{animation:rpWarn .5s ease-in-out infinite alternate}}
+@keyframes rpWarn{to{scale:1.13}}

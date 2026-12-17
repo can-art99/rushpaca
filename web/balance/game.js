@@ -17855,13 +17855,17 @@ void main() {
         if (E === 1 || E === 2) relic.rotation.x = -.49;
         return sw(J), J;
       }),
-      F = pw(A, "91fff2", 0, .16, 0, 1, .024, 44, 4);
-    F.rotation.x = Math.PI / 2;
+      F = rpEchoRing(A);
     let B = Array.from({
         length: 6
       }, () => {
-        let G = pw(A, "ff956e", 0, .12, 0, 1.36, .095, 16, 4);
-        return G.rotation.x = Math.PI / 2, G;
+        let G = hA(A);
+        rpRhombus(G, RP_K.ink, 0, 0, 2.05, .2, .1), rpRhombus(G, RP_K.red, 0, 0, 1.95, .11, .13);
+        for (let i = 0; i < 4; i++) {
+          let a = i * Math.PI / 2;
+          rpDiamond(G, RP_K.gold, Math.sin(a) * 1.38, .14, Math.cos(a) * 1.38, .22, .05);
+        }
+        return sw(G), G;
       }),
       I = pw(A, "ffdf83", Mg.x, .26, Mg.z, 2, .12);
     I.rotation.x = Math.PI / 2;
@@ -17869,7 +17873,7 @@ void main() {
     return {
       reset: s.reset,
       update(G, T, E) {
-        forest(G), K.visible = Math.abs(G.z + 77) < 52, !G.complete && s.update(G, T, E), I.visible = G.found === 31, F.visible = G.echo > 0, F.visible && (F.position.set(G.x, .16, G.z), F.scale.setScalar(1 + (4 - G.echo) % 2 * 10));
+        forest(G), K.visible = Math.abs(G.z + 77) < 52, !G.complete && s.update(G, T, E), I.visible = G.found === 31, F(G, T);
         for (let J = 0; J < M.length; J++) {
           let C = M[J],
             U = (G.x - C.position.x) ** 2 + (G.z - C.position.z) ** 2;
@@ -17878,7 +17882,7 @@ void main() {
         for (let J = 0; J < B.length; J++) {
           let C = G.pursuers[J],
             U = B[J];
-          U.visible = !!(G.echo && C.live && !C.daze), U.visible && U.position.set(C.x, .17, C.z);
+          U.visible = !!(G.echo && C.live && !C.daze), U.visible && (U.position.set(C.x, .02, C.z), U.rotation.y = T * 1.2 + J, U.scale.setScalar(1 + .08 * EA(T * 6 + J)));
         }
       },
       around(G) {
@@ -18739,15 +18743,61 @@ void main() {
       tail: () => w.localToWorld(A.socket(2))
     };
   }
+  // ---- Kilim dili: YANKI dalgasi, nisangah, uyari isaretleri icin ortak parcalar ----
+  var RP_K = {
+    teal: "2fc3bb",
+    gold: "ffc243",
+    cream: "fff1d2",
+    red: "ef472d",
+    wine: "7d2026",
+    ink: "321c29"
+  };
+  function rpDiamond(g, color, x, y, z, s, h = .05) {
+    let m = mA(g, color, x, y, z, s, h, s, 0);
+    return m.rotation.y = Math.PI / 4, m;
+  }
+  function rpRhombus(g, color, x, z, r, t = .11, y = .2) {
+    for (let i = 0; i < 4; i++) {
+      let a = i * Math.PI / 2 + Math.PI / 4,
+        b = mA(g, color, x + Math.sin(a) * r * .5, y, z + Math.cos(a) * r * .5, t, .06, r * 1.414, 0);
+      b.rotation.y = a + Math.PI / 2;
+    }
+  }
+  function rpChevron(g, color, z, w, t = .16, y = .2) {
+    for (let d of [-1, 1]) mA(g, color, d * w * .36, y, z, t, .06, w * .72, 0).rotation.y = -d * .79;
+  }
+  // YANKI dalgasi: donerek genisleyen baklava halkasi (dis: turkuaz/altin, ic: krem)
+  function rpEchoRing(parent) {
+    let root = hA(parent),
+      outer = [],
+      inner = [];
+    for (let i = 0; i < 20; i++) outer.push(rpDiamond(root, i % 2 ? RP_K.gold : RP_K.teal, 0, .17, 0, .42, .06));
+    for (let i = 0; i < 12; i++) inner.push(rpDiamond(root, RP_K.cream, 0, .16, 0, .24, .05));
+    root.visible = !1;
+    return (s, t) => {
+      if (root.visible = s.echo > 0 && !s.complete, !root.visible) return;
+      let p = (4 - s.echo) % 2 / 2,
+        R = 1.2 + p * 19,
+        k = Math.max(.25, 1 - p * .75),
+        spin = t * .6;
+      root.position.set(s.x, 0, s.z);
+      outer.forEach((m, i) => {
+        let a = spin + i * Math.PI / 10;
+        m.position.set(Math.sin(a) * R, .17, Math.cos(a) * R), m.scale.setScalar(k * (1 + R * .03)), m.rotation.y = a + Math.PI / 4;
+      });
+      inner.forEach((m, i) => {
+        let a = -spin + i * Math.PI / 6,
+          r = R * .72;
+        m.position.set(Math.sin(a) * r, .16, Math.cos(a) * r), m.scale.setScalar(k), m.rotation.y = a + Math.PI / 4;
+      });
+    };
+  }
   function fM(L, A, w = A === 2) {
     let Q = PM(L, "fox", w ? ["f5bb61", "ffecbf", "5b3d3a", "261e25", "fff3cc", "ffd698", "ef9839", "ffddad", "6c3234", "fffbed", "57291e", "ffe8c2"] : sL.fox.palette),
       g = w ? hA(L) : null;
     if (g) {
-      for (let I = 0; I < 11; I++) {
-        let s = .15 + .08 * I / 10;
-        mA(g, I % 2 ? "7d2026" : "ff6741", 0, .21, 1 + I * 1.07, s, .065, .76, 0);
-      }
-      for (let I of [-1, 1]) mA(g, "ff493a", .45 * I, .21, 11.8, .24, .07, 1.4, 0).rotation.y = -I * .71;
+      for (let I = 0; I < 9; I++) rpChevron(g, I % 2 ? RP_K.wine : RP_K.red, 1.3 + I * 1.2, .7 + I * .05, .15, .21);
+      rpChevron(g, RP_K.ink, 11.9, 1.9, .34, .2), rpChevron(g, RP_K.red, 11.9, 1.75, .22, .22), rpChevron(g, RP_K.gold, 11.55, 1.05, .12, .23);
       sw(g);
     }
     let P = Q.root,
@@ -19824,8 +19874,10 @@ void main() {
       };
     });
     const beam = hA(parent);
-    for (let k = 0; k < 6; k++) for (let d of [-1, 1]) mA(beam, 'fff69c', d * .275, .09, k * 1.72, .24, .065, .87, 0).rotation.y = -d * .79;
+    for (let k = 0; k < 6; k++) rpChevron(beam, RP_K.ink, k * 1.72, 1.08, .26, .07), rpChevron(beam, k % 2 ? RP_K.cream : RP_K.gold, k * 1.72, 1, .15, .1);
+    rpDiamond(beam, RP_K.teal, 0, .1, 6 * 1.72 + .2, .5, .06);
     sw(beam);
+    const echoRing = rpEchoRing(parent);
     const loot = mf(parent, reserve, rpMarkers);
     return {
       reset: loot.reset,
@@ -19854,6 +19906,7 @@ void main() {
             chime.position.y = 1.88 + .19 * Math.cos(t * 3);
           } else chime.rotation.z = .13 * Math.sin(2 * t + j) + (s.bells === j + 1 && s.echo > 0 ? .29 * Math.sin(t * 10) : 0);
         }
+        echoRing(s, t);
         beam.visible = s.echo > 0 && !!point && !s.complete;
         if (beam.visible) {
           const ang = Math.atan2(point.x - s.x, point.z - s.z);
@@ -20170,8 +20223,13 @@ void main() {
       n = 0,
       Y = 0,
       e = hA(Q);
-    for (let X = 0; X < 6; X++) mA(e, "91fff3", 0, .18, 2 + X * 1.28, .17, .075, .84, 0);
-    for (let X of [-1, 1]) mA(e, "fffaca", X * .49, .18, 9.4, .24, .09, 1.62, 0).rotation.y = -X * .7;
+    for (let X = 0; X < 6; X++) {
+      let sz = .2 + X * .04;
+      rpDiamond(e, RP_K.ink, 0, .16, 2 + X * 1.25, sz + .1, .04), rpDiamond(e, X % 2 ? RP_K.cream : RP_K.teal, 0, .18, 2 + X * 1.25, sz, .06);
+    }
+    rpRhombus(e, RP_K.ink, 0, 9.6, 1.7, .22, .16), rpRhombus(e, RP_K.gold, 0, 9.6, 1.62, .12, .19);
+    rpDiamond(e, RP_K.ink, 0, .16, 9.6, .5, .04), rpDiamond(e, RP_K.red, 0, .19, 9.6, .36, .06);
+    for (let X of [-1, 1]) rpDiamond(e, RP_K.teal, X * .95, .18, 9.6, .16, .05), rpDiamond(e, RP_K.teal, 0, .18, 9.6 + X * .95, .16, .05);
     sw(e), e.visible = !1;
     let o = .091,
       D = null,
@@ -20444,7 +20502,7 @@ void main() {
         Fw = .136,
         PQ = (.5 + .5 * tw.x + Math.cos(ZA) * Fw) * 100,
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
-      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
+      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf || I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
     function jP() {
       SQ(), iA("timer", _f(I.t));
