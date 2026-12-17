@@ -17195,6 +17195,23 @@ void main() {
       }
     }
   }
+  // Tukuruk kaya, kaktus gibi engellerin icinden gecmez; carptigi yerde dagilir.
+  // Kirilabilir kupler (urn) eskisi gibi acilir. Alcak engellerin (low) ustunden gecebilir.
+  function rpWall(P, Q) {
+    for (let f of Q) {
+      if (f.urn || f.open || f.low && P.y >= f.low) continue;
+      let dx = P.x - f.x,
+        dz = P.z - f.z,
+        lim = f.r + .1;
+      if (Math.abs(dx) >= lim || Math.abs(dz) >= lim) continue;
+      let d = Math.hypot(dx, dz);
+      if (d >= lim) continue;
+      let k = d ? (f.r + .06) / d : 0;
+      P.x = f.x + dx * k, P.z = f.z + dz * k;
+      return !0;
+    }
+    return !1;
+  }
   function mE(L, A, w = null) {
     if (L.spit > 0 || L.ended) return !1;
     L.spit = iI, L.started = !0, L.spat++;
@@ -17259,6 +17276,10 @@ void main() {
           f.open = !0, w("pot", f), P.y = 0;
           break;
         }
+      }
+      if (!H && rpWall(P, Q)) {
+        w("wall", P), L.drops.splice(g, 1);
+        continue;
       }
       for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : 1.29) || P.y > 3.24 || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
       !H && P.y <= .05 && (P.y = .047, P.pool = .82, w("splash", P)), P.pool && (P.pool -= A) <= 0 && L.drops.splice(g, 1);
@@ -20289,7 +20310,7 @@ void main() {
       (I.spinTime || c !== null) && (X.x = I.x + EA(c ?? I.angle) * 1.42, X.z = I.z + RA(c ?? I.angle) * 1.42), mE(I, X, c) && (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33));
     }
     function FA(X, vA) {
-      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89));
+      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
     }
     function q(X) {
       if (I.complete) return;
