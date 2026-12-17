@@ -37,9 +37,9 @@ jobs:
           test -s "$app/Assets.car"
           plutil -lint "$app/Info.plist"
       - name: Sign and upload to TestFlight
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.upload) || (github.event_name == 'push' && github.event.before == '2d9790577a99919314d5a192ec75d8fcab9c8f3b' && github.event.head_commit.message == 'Release Rushpaca Hatira Kilimi on web and TestFlight'))
+        if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
         env:
-          BUNDLE_ID: ${{ inputs.bundle_id || 'com.canart99.rushpaca' }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
