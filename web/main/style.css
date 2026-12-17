@@ -226,3 +226,5 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #veil #selectChapter .mini:last-of-type{color:#9dd4c8}
 @font-face{font-family:Lora;src:url(data:font/ttf;base64,@@asset:Lora-be627e59.ttf@@) format("truetype");font-style:italic;font-weight:400;}
 @font-face{font-family:Lora;src:url(data:font/ttf;base64,@@asset:Lora-7d74015e.ttf@@) format("truetype");font-style:normal;font-weight:700;}
+
+#snowDust{opacity:.38}

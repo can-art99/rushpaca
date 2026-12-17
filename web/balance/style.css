@@ -260,3 +260,5 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #spitArc .arc{fill:none;stroke:url(#rpArcFade);stroke-width:1.6;stroke-linecap:round}
 #spitArc .r1{fill:none;stroke:#fff6e8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #spitArc .r2{fill:none;stroke:#2fc3bb;stroke-width:3;stroke-linecap:round}
+
+#snowDust{opacity:.38}
