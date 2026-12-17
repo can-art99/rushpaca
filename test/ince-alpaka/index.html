@@ -268,6 +268,8 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #spitArc .arc{fill:none;stroke:url(#rpArcFade);stroke-width:1.6;stroke-linecap:round}
 #spitArc .r1{fill:none;stroke:#fff6e8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #spitArc .r2{fill:none;stroke:#2fc3bb;stroke-width:3;stroke-linecap:round}
+
+#snowDust{opacity:.38}
 </style>
 </head>
 <body>
@@ -18584,6 +18586,15 @@ void main() {
       valleyMist: {
         value: 0
       },
+      snowMode: {
+        value: 0
+      },
+      desertMode: {
+        value: 0
+      },
+      valleyMode: {
+        value: 0
+      },
       sand: {
         value: 0
       },
@@ -18612,7 +18623,7 @@ void main() {
  varying vec3 rgb,wn,w,sh;
  uniform sampler2D shadowMapTex,grit;
  uniform vec3 sun;
- uniform float px,sand,time,mapMode,valleyMist;
+ uniform float px,sand,time,mapMode,valleyMist,snowMode,desertMode,valleyMode;
  float cmp(vec2 offset,float d){
    vec2 q=texture2D(shadowMapTex,sh.xy+offset*px).rg;
    return smoothstep(-.0005,.00045,d-dot(q,vec2(1.,1./255.)));
@@ -18655,9 +18666,33 @@ void main() {
    lit+=vec3(.008,.064,.09)*sin(w.z*1.86+w.x*.64+time*1.5+foam*2.);
    lit=mix(lit,vec3(.84,1.,.98),.73*smoothstep(.75,.91,a*.8+foam*.2));
   }
+  if(snowMode>0.){
+   vec3 cool=base*(mix(vec3(.47,.56,.75),vec3(.66,.75,.90),.5+n.y*.5)+vec3(.50,.47,.41)*key*(1.-shadow));
+   cool+=vec3(.72,.87,1.)*.2*rim*(1.-.5*shadow);
+   if(sand==1.){
+    float g1=texture2D(grit,w.xz*1.9).r,g2=texture2D(grit,w.xz*2.7+eye.xz*.35).r;
+    float sp=smoothstep(.80,.93,g1*g2*1.85)*(.3+.7*key)*(1.-.7*shadow);
+    cool+=vec3(1.,.98,.9)*sp*1.25;
+   }
+   lit=mix(lit,cool,snowMode);
+  }
+  float wm=max(desertMode,valleyMode);
+  if(wm>0.){
+   float cs=texture2D(grit,w.xz*.0016+vec2(time*.0011,time*.0005)).r*.65+texture2D(grit,w.xz*.0041-vec2(time*.0015,0.)).r*.35;
+   float cloud=smoothstep(.5,.68,cs);
+   lit*=1.-.24*cloud*wm*(1.-mapMode);
+   if(desertMode>0.){
+    lit=mix(lit,lit*vec3(.9,.86,1.04),shadow*.55*desertMode);
+    if(sand==1.){
+     float g=texture2D(grit,w.xz*2.3).r*texture2D(grit,w.xz*3.1+eye.xz*.4).r;
+     lit+=vec3(1.,.9,.68)*smoothstep(.82,.94,g*1.85)*key*(1.-shadow)*(1.-cloud*.7)*.55*desertMode;
+    }
+   }
+   if(valleyMode>0.)lit=mix(lit,lit*vec3(.9,1.,1.02),shadow*.5*valleyMode);
+  }
   float d=distance(w,cameraPosition)*(1.-mapMode);
   float fog=1.-exp(-pow(max(d-6.,0.)*.027,1.6));
-  vec3 haz=mix(vec3(1.,.65,.41),vec3(.98,.809,.66),smoothstep(12.,73.,d));
+  vec3 haz=mix(vec3(1.,.65,.41),vec3(.98,.809,.66),smoothstep(12.,73.,d));haz=mix(haz,mix(vec3(.82,.88,.94),vec3(.74,.82,.91),smoothstep(12.,73.,d)),snowMode);
   if(valleyMist>0.)lit=mix(lit,vec3(.717,.868,.929),valleyMist*smoothstep(4.,26.,length(w.xz-cameraPosition.xz+vec2(0.,cameraPosition.y*.736))) * (.81+.24*sin(.48*w.z+.114*w.x+.41*time)));
   gl_FragColor=vec4(mix(lit,haz,min(fog,.96)),1.);
  }`;
@@ -18675,17 +18710,20 @@ void main() {
       }, C;
     }
     let I = new kw(new uQ(96, 36, 18), new iw({
+      uniforms: {
+        snowMode: Cw.uniforms.snowMode
+      },
       side: mw,
       depthWrite: !1,
       vertexShader: "varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec3 d;
+      fragmentShader: `varying vec3 d;uniform float snowMode;
    void main(){vec3 v=normalize(d);
     float k=smoothstep(-.035,.39,v.y);
     vec3 sky=mix(vec3(1.,.716,.507),vec3(.162,.547,.649),pow(k,.67));
     sky=mix(sky,vec3(.095,.245,.39),smoothstep(.25,.85,v.y));
     float sun=distance(v,normalize(vec3(.03,.14,-1.)));
     sky+=vec3(1.,.92,.55)*(.32*exp(-sun*6.)+.48*(1.-smoothstep(.044,.045,sun)));
-    gl_FragColor=vec4(sky,1.);}
+    vec3 ws=mix(vec3(.88,.91,.94),vec3(.47,.62,.77),smoothstep(-.03,.62,v.y));ws+=vec3(1.,.96,.88)*(.22*exp(-sun*5.)+.25*(1.-smoothstep(.04,.05,sun)));sky=mix(sky,ws,snowMode);gl_FragColor=vec4(sky,1.);}
    `
     }));
     w.add(I), I.layers.set(1), I.renderOrder = 10, Q.layers.enable(1);
@@ -20365,6 +20403,66 @@ void main() {
     rpDiamond(beam, RP_K.teal, 0, .1, 6 * 1.72 + .2, .5, .06);
     sw(beam);
     const echoRing = rpEchoRing(parent);
+    const fxCam = stage.camera,
+      fxGl = stage.renderer;
+    function fxLayer(count, box, fall, drift, size, alpha, center) {
+      const pos = new Float32Array(count * 3),
+        sz = new Float32Array(count),
+        r = MQ(count + 77);
+      for (let i = 0; i < count; i++) pos[i * 3] = r(), pos[i * 3 + 1] = r(), pos[i * 3 + 2] = r(), sz[i] = r();
+      const geo = new ow();
+      geo.setAttribute('position', new Pw(pos, 3)), geo.setAttribute('sz', new Pw(sz, 1));
+      const mat = new iw({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {t: {value: 0}, c: {value: vQ()}, px: {value: 600}, fd: {value: 20}, box: {value: vQ(...box)}, wind: {value: drift}},
+        vertexShader: `attribute float sz;uniform float t,px,wind,fd;uniform vec3 c,box;varying float a;
+    void main(){
+     vec3 p=position*box;
+     float sp=.75+sz*.6;
+     p.y=mod(p.y-t*` + fall.toFixed(3) + `*sp,box.y)` + (center ? '-.05' : '-1.') + `;
+     p.x+=t*wind*sp+sin(t*1.3+position.z*37.)*.55;p.z+=t*.35*wind;
+     p.xz=mod(p.xz-c.xz+box.xz*.5,box.xz)-box.xz*.5+c.xz;
+     vec4 mv=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+     float z=-mv.z;
+     gl_PointSize=clamp(px*` + size.toFixed(3) + `*(.6+sz*.8)/max(z,.5),1.,30.);
+     a=` + alpha.toFixed(2) + `*smoothstep(fd+14.,fd*.55,z)*smoothstep(3.,10.,z)*(.55+.45*sz);
+    }`,
+        fragmentShader: `varying float a;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;vec3 col=mix(vec3(1.),vec3(.55,.66,.82),smoothstep(.35,1.,r));gl_FragColor=vec4(col,a*(1.-r*r));}`
+      });
+      const pts = new sP(geo, mat);
+      pts.frustumCulled = false, pts.layers.set(1), pts.renderOrder = 20, parent.add(pts);
+      return mat;
+    }
+    const fxFall = fxLayer(2400, [40, 12, 46], 1.25, 1.15, .2, 1., false);
+    const fxDrift = fxLayer(700, [34, .55, 40], .08, 4.2, .07, .6, true);
+    const fxFlares = guides.map(({root}, idx) => {
+      const geo = new ow();
+      geo.setAttribute('position', new Pw([0, idx < 2 ? 3.45 : 1.95, 0], 3));
+      const mat = new iw({
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        blending: 2,
+        uniforms: {t: {value: 0}, px: {value: 600}},
+        vertexShader: `uniform float t,px;varying float k;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;k=.8+.2*sin(t*3.1);gl_PointSize=clamp(px*4.6*k/max(-mv.z,1.),4.,420.);}`,
+        fragmentShader: `varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float g=pow(1.-r,2.6);gl_FragColor=vec4(vec3(1.,.82,.45)*g*.95*k+vec3(1.,.98,.85)*pow(1.-r,10.)*.8,1.);}`
+      });
+      const pts = new sP(geo, mat);
+      pts.frustumCulled = false, pts.layers.set(1), pts.renderOrder = 25, root.add(pts);
+      return {pts, mat};
+    });
+    function rpFx(s, t) {
+      const h = fxGl.domElement.height || 800,
+        fov = fxCam.fov || 50,
+        px = h / (2 * Math.tan(fov * Math.PI / 360));
+      const fd = fxCam.position.distanceTo(vQ(s.x, 0, s.z));
+      fxFall.uniforms.box.value.y = Math.max(10, fxCam.position.y * .9);
+      for (const m of [fxFall, fxDrift]) m.uniforms.t.value = t, m.uniforms.px.value = px, m.uniforms.fd.value = fd, m.uniforms.c.value.set(s.x, 0, s.z + (fxCam.position.z - s.z) * .35);
+      fxFlares.forEach(({pts, mat}, j) => {
+        pts.visible = j === s.bells && !s.complete && Math.abs(s.z - guides[j].root.position.z) < 50, mat.uniforms.t.value = t, mat.uniforms.px.value = px;
+      });
+    }
     const loot = mf(parent, reserve, rpMarkers);
     return {
       reset: loot.reset,
@@ -20375,6 +20473,7 @@ void main() {
       },
       update(s, t, collect) {
         for (let paint of painters) paint(s);
+        rpFx(s, t);
         if (!s.complete) loot.update(s, t, collect);
         const point = rpMarkers[s.bells];
         for (let j = 0; j < 3; j++) {
@@ -21130,7 +21229,7 @@ void main() {
         WP === "clue" && (aA.play("unlock", .65), rpTrace()), WP === "finish" && rpFinishBridge(), I.chapter === 3 && rpRoute(), I.ended && (W = .79, rA());
       }
       rpFood(false, []);
-      k === null && !U && (c = null), rpAimAng = c !== null && !_ && !I.ended ? c : null, e.visible = !1, rpDust(I.chapter === 3 && vA > .43, m, N()), L.mist(I.chapter >= 2 && vA > .43 ? I.echo ? .082 : I.chapter === 3 ? .36 : .55 : 0), GA(X, vA), w.visible && g(m), Q.visible && (v.visible && v.scale.setScalar(1 + .045 * EA(m * 4)), F.update(I, m, q), s.forEach((hw, FQ) => hw(I.pursuers[FQ], m, WA ? X : 0)));
+      k === null && !U && (c = null), rpAimAng = c !== null && !_ && !I.ended ? c : null, e.visible = !1, rpDust(I.chapter === 3 && vA > .43, m, N()), rpWorld(I, m, vA > .43, N()), rpMusic(I, h), Cw.uniforms.snowMode.value += ((I.chapter === 3 && vA > .43 ? 1 : 0) - Cw.uniforms.snowMode.value) * .06, L.mist(I.chapter >= 2 && vA > .43 ? I.echo ? .082 : I.chapter === 3 ? .36 : .55 : 0), GA(X, vA), w.visible && g(m), Q.visible && (v.visible && v.scale.setScalar(1 + .045 * EA(m * 4)), F.update(I, m, q), s.forEach((hw, FQ) => hw(I.pursuers[FQ], m, WA ? X : 0)));
       let Aw = w.visible,
         ZA = WA && !I.ended ? uw(Math.hypot(I.vx, I.vz) / 8.2) : 0;
       WA && !_ && k !== null && Iw();
@@ -21377,6 +21476,206 @@ void main() {
     }
     rpButtonSetup();
     const rpDust = rpSnowDust();
+    // Bolume gore atmosfer: col kum ve altin toz, vadi sis/yaprak/polen
+    function rpWorldFx() {
+      const root = new yQ();
+      L.scene.add(root);
+      const layers = [];
+      function layer(o) {
+        const n = o.count,
+          pos = new Float32Array(n * 3),
+          sz = new Float32Array(n),
+          r = MQ(n * 3 + o.seed);
+        for (let i = 0; i < n; i++) pos[i * 3] = r(), pos[i * 3 + 1] = r(), pos[i * 3 + 2] = r(), sz[i] = r();
+        const geo = new ow();
+        geo.setAttribute('position', new Pw(pos, 3)), geo.setAttribute('sz', new Pw(sz, 1));
+        const mat = new iw({
+          transparent: true,
+          depthWrite: false,
+          blending: o.add ? 2 : 1,
+          uniforms: {t: {value: 0}, px: {value: 600}, fd: {value: 20}, c: {value: vQ()}, box: {value: vQ(...o.box)}, fade: {value: 0}, col: {value: new ww(o.col)}, col2: {value: new ww(o.col2 || o.col)}},
+          vertexShader: `attribute float sz;uniform float t,px,fd,fade;uniform vec3 c,box;varying float a,v;
+    void main(){
+     vec3 p=position*box;float sp=.7+sz*.6;
+     p.y=mod(p.y-t*` + o.fall.toFixed(3) + `*sp+sin(t*.9+sz*20.)*` + o.bob.toFixed(3) + `,box.y)+` + o.base.toFixed(2) + `;
+     p.x+=t*` + o.wind.toFixed(3) + `*sp+sin(t*` + o.sway.toFixed(2) + `+position.z*41.)*` + o.swayAmp.toFixed(2) + `;
+     p.z+=t*` + (o.wind * .3).toFixed(3) + `+cos(t*.7+position.x*29.)*` + (o.swayAmp * .6).toFixed(2) + `;
+     p.xz=mod(p.xz-c.xz+box.xz*.5,box.xz)-box.xz*.5+c.xz;
+     vec4 mv=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float z=-mv.z;
+     gl_PointSize=clamp(px*` + o.size.toFixed(3) + `*(.6+sz*.8)/max(z,.5),1.,` + o.max.toFixed(1) + `);
+     float tw=` + (o.flick ? '(.45+.55*pow(.5+.5*sin(t*(1.7+sz*2.6)+sz*40.),3.))' : '1.') + `;
+     a=fade*tw*` + o.alpha.toFixed(2) + `*smoothstep(fd+16.,fd*.5,z)*smoothstep(3.,9.,z)*(.5+.5*sz);v=sz;
+    }`,
+          fragmentShader: `uniform vec3 col,col2;varying float a,v;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;
+     float k=pow(1.-r,` + o.soft.toFixed(2) + `);vec3 cc=mix(col,col2,v);` + (o.add ? 'gl_FragColor=vec4(cc*k*a,1.);' : 'gl_FragColor=vec4(cc,a*k);') + `}`
+        });
+        const pts = new sP(geo, mat);
+        pts.frustumCulled = false, pts.layers.set(1), pts.renderOrder = 21, pts.visible = false, root.add(pts);
+        layers.push({pts, mat, ch: o.ch, n});
+      }
+      layer({ch: 1, seed: 1, count: 750, box: [34, .5, 40], base: -.05, fall: .05, bob: .05, wind: 4.6, sway: 1.3, swayAmp: .3, size: .17, max: 22, alpha: 1., soft: 1., col: '#fff0cf', col2: '#e9c48c'});
+      layer({ch: 1, seed: 2, count: 260, box: [36, 7, 44], base: .2, fall: -.06, bob: .25, wind: .7, sway: .8, swayAmp: .6, size: .2, max: 20, alpha: .9, soft: 2.2, col: '#ffd98a', add: true, flick: true});
+      layer({ch: 2, seed: 3, count: 70, box: [52, 2.4, 62], base: .1, fall: 0, bob: .15, wind: .55, sway: .3, swayAmp: 1.2, size: 7.5, max: 460, alpha: .5, soft: 1.4, col: '#f4fbf9'});
+      layer({ch: 2, seed: 4, count: 240, box: [40, 9, 46], base: -.05, fall: .7, bob: .1, wind: .9, sway: 2.4, swayAmp: .9, size: .32, max: 26, alpha: 1., soft: .6, col: '#f4ad52', col2: '#d3dd74'});
+      layer({ch: 2, seed: 5, count: 170, box: [36, 3, 44], base: .25, fall: -.03, bob: .35, wind: .25, sway: 1.1, swayAmp: .8, size: .19, max: 18, alpha: 1., soft: 2.4, col: '#fff3a0', add: true, flick: true});
+      return (st, time, shown, eco) => {
+        const ch = st.chapter || 1,
+          cam = L.camera,
+          gl = L.renderer;
+        const target = {1: ch === 1 && shown ? 1 : 0, 2: ch === 2 && shown ? 1 : 0};
+        for (const k of [1, 2]) {
+          const u = k === 1 ? Cw.uniforms.desertMode : Cw.uniforms.valleyMode;
+          u.value += (target[k] - u.value) * .06;
+        }
+        const h = gl.domElement.height || 800,
+          fov = cam.fov || 45,
+          px = h / (2 * Math.tan(fov * Math.PI / 360));
+        const fd = cam.position.distanceTo(vQ(st.x, 0, st.z));
+        for (const ly of layers) {
+          const f = ly.ch === 1 ? Cw.uniforms.desertMode.value : Cw.uniforms.valleyMode.value;
+          if (ly.pts.visible = f > .01, !ly.pts.visible) continue;
+          const u = ly.mat.uniforms;
+          u.t.value = time, u.px.value = px, u.fd.value = fd, u.fade.value = f;
+          u.c.value.set(st.x, 0, st.z + (cam.position.z - st.z) * .35);
+          ly.pts.geometry.setDrawRange(0, eco ? ly.n >> 1 : ly.n);
+        }
+      };
+    }
+    const rpWorld = rpWorldFx();
+    // ---- Arka plan muzigi (rpMusicCore: Web Audio ile uretilir, dosya yok) ----
+// Rushpaca adaptive music. Pure Web Audio synthesis, no files.
+// rpMusicCore(ctx,dest) -> {schedule(until), theme(n,t), intensity(x,t), level(x,t)}
+function rpMusicCore(ctx,dest){
+ const mtof=m=>440*Math.pow(2,(m-69)/12);
+ const master=ctx.createGain();master.gain.value=0;master.connect(dest);
+ const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.connect(master);
+ const base=ctx.createGain(),chase=ctx.createGain();chase.gain.value=0;base.connect(comp);chase.connect(comp);
+ // small generated hall
+ const rev=ctx.createConvolver(),wet=ctx.createGain();wet.gain.value=.32;
+ {const len=Math.floor(ctx.sampleRate*2.6),b=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let s=7+c*13;for(let i=0;i<len;i++){s=(s*16807)%2147483647;d[i]=((s/2147483647)*2-1)*Math.pow(1-i/len,3.2)}}
+  rev.buffer=b}
+ wet.connect(rev);rev.connect(comp);
+ const noise=(()=>{const n=ctx.sampleRate,b=ctx.createBuffer(1,n,n),d=b.getChannelData(0);let s=99;for(let i=0;i<n;i++){s=(s*16807)%2147483647;d[i]=(s/2147483647)*2-1}return b})();
+ function env(g,t,a,peak,dec,hold=0){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);if(hold)g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+dec);}
+ function vca(bus,send){const g=ctx.createGain();g.connect(bus);if(send){const s=ctx.createGain();s.gain.value=send;g.connect(s);s.connect(wet)}return g}
+ function osc(type,f,t,end,to){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(to);o.start(t);o.stop(end);return o}
+ function noiseSrc(t,end,to){const s=ctx.createBufferSource();s.buffer=noise;s.loop=true;s.connect(to);s.start(t,Math.random()*.5);s.stop(end);return s}
+ const I={
+  pluck(bus,t,m,v=.3,send=.25){ // saz / ud
+   const g=vca(bus,send),f=ctx.createBiquadFilter();f.type='lowpass';f.Q.value=3;f.connect(g);
+   f.frequency.setValueAtTime(4200,t);f.frequency.exponentialRampToValueAtTime(520,t+.32);
+   osc('sawtooth',mtof(m),t,t+1.3,f);osc('square',mtof(m)*1.004,t,t+1.3,f).detune.value=6;
+   env(g,t,.004,v*.5,1.1)},
+  doum(bus,t,v=.6){const g=vca(bus,.06),o=osc('sine',150,t,t+.45,g);o.frequency.exponentialRampToValueAtTime(52,t+.2);env(g,t,.003,v,.4)},
+  tek(bus,t,v=.35){const g=vca(bus,.1),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;f.Q.value=1.3;f.connect(g);noiseSrc(t,t+.12,f);
+   const g2=vca(bus,0);osc('sine',420,t,t+.08,g2);env(g2,t,.001,v*.35,.05);env(g,t,.001,v,.07)},
+  clap(bus,t,v=.3){const g=vca(bus,.22),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.9;f.connect(g);noiseSrc(t,t+.3,f);
+   g.gain.setValueAtTime(0,t);for(let k=0;k<3;k++){g.gain.setValueAtTime(v,t+k*.011);g.gain.exponentialRampToValueAtTime(.02,t+k*.011+.009)}g.gain.setValueAtTime(v*.8,t+.034);g.gain.exponentialRampToValueAtTime(.0001,t+.2)},
+  pad(bus,t,notes,dur,v=.12,cut=900,send=.4){
+   const g=vca(bus,send),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;f.Q.value=.6;f.connect(g);
+   for(const m of notes)for(const dt of [-8,8]){const o=osc('sawtooth',mtof(m),t,t+dur+2,f);o.detune.value=dt}
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/notes.length,t+Math.min(1.2,dur*.4));g.gain.setValueAtTime(v/notes.length,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+1.6)},
+  kalimba(bus,t,m,v=.25){const g=vca(bus,.35),g2=vca(bus,.2);osc('sine',mtof(m),t,t+1.8,g);osc('sine',mtof(m)*5.4,t,t+.4,g2);env(g,t,.002,v,1.5);env(g2,t,.001,v*.18,.22)},
+  ney(bus,t,m,dur,v=.16){
+   const g=vca(bus,.5),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;f.connect(g);
+   const o=osc('triangle',mtof(m),t,t+dur+.6,f),lfo=ctx.createOscillator(),ld=ctx.createGain();lfo.frequency.value=5.2;ld.gain.setValueAtTime(0,t);ld.gain.linearRampToValueAtTime(mtof(m)*.006,t+dur*.5);
+   lfo.connect(ld);ld.connect(o.frequency);lfo.start(t);lfo.stop(t+dur+.6);
+   const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=mtof(m)*2;b.Q.value=2;const bg=ctx.createGain();bg.gain.value=.35;b.connect(bg);bg.connect(f);noiseSrc(t,t+dur+.6,b);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.14);g.gain.setValueAtTime(v*.9,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.45)},
+  bell(bus,t,m,v=.2,len=3){const parts=[[1,1,len],[2.76,.38,len*.5],[5.4,.18,len*.25],[8.93,.07,len*.12]];
+   for(const [r,a,d] of parts){const g=vca(bus,.5);osc('sine',mtof(m)*r,t,t+d+.1,g);env(g,t,.002,v*a,d)}},
+  choir(bus,t,notes,dur,v=.1){
+   const g=vca(bus,.6),f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();f1.type='bandpass';f1.frequency.value=750;f1.Q.value=1.6;f2.type='bandpass';f2.frequency.value=1150;f2.Q.value=2.2;
+   const mix=ctx.createGain();mix.gain.value=1.4;f1.connect(mix);f2.connect(mix);mix.connect(g);
+   for(const m of notes)for(const dt of [-11,0,11]){const o=osc('sawtooth',mtof(m),t,t+dur+2.2,f1);o.detune.value=dt;o.connect(f2)}
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/notes.length,t+1.6);g.gain.setValueAtTime(v/notes.length,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+2)},
+  bass(bus,t,m,dur,v=.3){const g=vca(bus,.03),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=420;f.connect(g);osc('triangle',mtof(m),t,t+dur+.3,f);osc('sine',mtof(m),t,t+dur+.3,g);env(g,t,.006,v,dur+.2)},
+  kick(bus,t,v=.6){const g=vca(bus,0),o=osc('sine',120,t,t+.4,g);o.frequency.exponentialRampToValueAtTime(42,t+.16);env(g,t,.002,v,.32)},
+  shaker(bus,t,v=.12){const g=vca(bus,.1),f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=6500;f.connect(g);noiseSrc(t,t+.1,f);env(g,t,.008,v,.05)},
+  taiko(bus,t,v=.7){const g=vca(bus,.25),o=osc('sine',88,t,t+.7,g);o.frequency.exponentialRampToValueAtTime(46,t+.35);env(g,t,.003,v,.6);
+   const g2=vca(bus,.2),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=380;f.connect(g2);noiseSrc(t,t+.2,f);env(g2,t,.002,v*.5,.12)}
+ };
+ const _=null;
+ // ---------- 01 Çöl: Hicaz on D, saz + darbuka ----------
+ const hicaz=[62,63,66,67,69,70,72,74,75,78,79];
+ const dPh=[[0,_,2,_,3,_,4,_,3,_,2,1,2,_,_,_],[4,_,5,_,4,3,2,_,3,_,2,_,1,_,0,_],[7,_,_,6,5,_,4,_,5,4,3,_,2,_,_,_],[2,3,4,_,3,2,1,_,2,_,1,_,0,_,_,_]];
+ const dOrder=[0,1,0,3,2,1,2,3];
+ // ---------- 02 Sisli Vadi: D dorian, kalimba + ney ----------
+ const vCh=[[50,62,65,69],[48,60,64,67],[46,58,62,65],[48,60,64,67]];
+ const vNey={4:[[0,69,8],[8,67,4],[12,65,4]],5:[[0,64,12],[12,62,4]],6:[[0,65,8],[8,67,8]],7:[[0,69,14]],12:[[0,72,6],[6,74,2],[8,72,4],[12,69,4]],13:[[0,67,16]],14:[[0,65,6],[6,64,2],[8,62,8]],15:[[0,62,14]]};
+ // ---------- 03 Karlı Dağlar: A minor, bells + choir ----------
+ const sCh=[[45,57,60,64],[41,57,60,65],[48,55,60,64],[43,55,59,62]];
+ const sPent=[81,84,86,88,91,93,96];
+ const themes=[null,
+  {bpm:112,bars:8,play(bar,s,t,d){
+    const B=base,C=chase,ph=dPh[dOrder[bar%8]][s];
+    if(s===0&&bar%4===0)I.pad(B,t,[38,45,50],d*64,.09,700);
+    if(ph!==null)I.pluck(B,t,hicaz[ph],.26);
+    if(s===0)I.pluck(B,t,50,.22,.1);if(s===8&&bar%2)I.pluck(B,t,45,.18,.1);
+    if(s===0||s===8)I.doum(B,t,.5);if(s===2||s===6||s===12)I.tek(B,t,.22);
+    // chase layer
+    if(s%2===1)I.tek(C,t,.1+(s%4===3?.06:0));if(s===4||s===12)I.clap(C,t,.32);if(s===10||s===14)I.doum(C,t,.45);
+    if(s%2===0)I.pluck(C,t,[50,50,53,50,55,50,53,57][(s>>1)%8]-12,.16,.05);
+  }},
+  {bpm:94,bars:16,play(bar,s,t,d){
+    const B=base,C=chase,ch=vCh[bar%4];
+    if(s===0){I.pad(B,t,ch.slice(1),d*16,.1,1100,.5);I.bass(B,t,ch[0],d*14,.22)}
+    if(s%2===0){const arp=[1,2,3,2,1,2,3,2][(s>>1)];I.kalimba(B,t,ch[arp]+12,.16+(s===0?.06:0))}
+    const n=vNey[bar%16];if(n)for(const [st,m,len] of n)if(st===s)I.ney(B,t,m,len*d);
+    if(s===0||s===8||(s===6&&bar%2))I.kick(C,t,.5);if(s%2===0)I.shaker(C,t,.08+(s%4===2?.05:0));
+    if(s%4===2)I.bass(C,t,ch[0],d*1.5,.2);if(s===4||s===12)I.clap(C,t,.14);
+  }},
+  {bpm:76,bars:8,play(bar,s,t,d){
+    const B=base,C=chase,ch=sCh[bar%4];
+    if(s===0){I.choir(B,t,ch.slice(1),d*16,.09);I.bass(B,t,ch[0],d*15,.14)}
+    const seed=(bar*7+s*3)%11;
+    if((s===0||s===6||s===10)&&!(bar%2&&s===6))I.bell(B,t,sPent[(bar*2+s+seed)%5]+(s===0?0:12)-12,.11,3.2);
+    if(s%4===2&&bar%4===3)I.bell(B,t,sPent[(s>>2)+2]+12,.05,1.5);
+    if(s===0||s===6||(s===8&&bar%2)||s===11)I.taiko(C,t,s===0?.6:.4);
+    if(s%2===0)I.bass(C,t,ch[0]+12,d*1.2,.12);if(s%4===0)I.bell(C,t,93+(s===8?3:0),.04,.6);
+  }}
+ ];
+ let th=1,step=0,next=0,pending=0;
+ return {
+  get ctx(){return ctx},
+  schedule(until){
+   if(!next)next=ctx.currentTime+.06;
+   while(next<until){
+    const T=themes[th],d=60/T.bpm/4,bar=Math.floor(step/16)%T.bars,s=step%16;
+    if(s===0&&pending){th=pending;pending=0;step=0;master.gain.setTargetAtTime(lvl,next,.6);continue}
+    try{T.play(bar,s,next,d)}catch(e){}
+    next+=d;step++;
+   }
+  },
+  theme(n,t=ctx.currentTime){
+   n=Math.max(1,Math.min(3,n|0));if(n===(pending||th))return;
+   if(n===th){pending=0;master.gain.setTargetAtTime(lvl,t,.5);return}
+   pending=n;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.3);
+  },
+  intensity(x,t=ctx.currentTime){chase.gain.setTargetAtTime(x,t,.7)},
+  level(x,t=ctx.currentTime){lvl=x;if(!pending||pending===th)master.gain.setTargetAtTime(x,t,.5)},
+  reset(){next=0;step=0}
+ };
+ var lvl=0;
+}
+
+const rpMusic=(()=>{let core=null,li=-1,ll=-1;
+ return (st,mode)=>{
+  const bus=aA.bellBus&&aA.bellBus();if(!bus)return;
+  if(!core||core.ctx!==bus.ctx){core=rpMusicCore(bus.ctx,bus.dest);li=ll=-1}
+  if(core.ctx.state!=='running')return;
+  core.theme(st.chapter||1);
+  let near=99;for(const e of st.pursuers||[])if(e.live&&!e.daze&&!e.stun){const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<near)near=d}
+  const play=mode==='game'&&st.started&&!st.ended;
+  const it=play?Math.round(Math.max(0,Math.min(1,(19-near)/11))*20)/20:0;
+  if(it!==li){core.intensity(it);li=it}
+  const lv=mode==='game'||mode==='enter'?.5:.3;
+  if(lv!==ll){core.level(lv);ll=lv}
+  core.schedule(core.ctx.currentTime+.35);
+ }})();
+
+
     C(), eA(), dg(.016), BA("loading").hidden = !0, requestAnimationFrame(VQ);
   }
   try {
