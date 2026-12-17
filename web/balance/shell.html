@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#192a30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rushpaca · Can dengesi testi</title>
+<style>@@style.css@@</style>
+</head>
+<body>
+<noscript><style>#app{display:none}body{padding:10vh 7vw;line-height:1.5}</style>Rushpaca için JavaScript ve WebGL 2 gerekir. Bu önizleme oyunu çalıştıramıyor. Dosyayı uyumlu bir tarayıcıda aç.</noscript>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="sound" viewBox="0 0 32 32"><path d="M4 10H9L16 5Q19 3 19 7V25Q19 29 16 27L9 22H4Q2 22 2 20V12Q2 10 4 10"/><path d="M23 11Q27 16 23 21M27 7Q34 16 27 25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="mute" viewBox="0 0 32 32"><path d="M4 10H9L16 5Q19 3 19 7V25Q19 29 16 27L9 22H4Q2 22 2 20V12Q2 10 4 10"/><path d="M23 12L30 20M30 12L23 20" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="playIcon" viewBox="0 0 32 32"><path d="M4 5Q4 0 10 3L28 13Q32 16 28 19L10 29Q4 32 4 27Z"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 32 32"><rect x="5" y="4" width="9" height="24" rx="3"/><rect x="18" y="4" width="9" height="24" rx="3"/></symbol>
+<symbol id="helpIcon" viewBox="0 0 32 32"><path d="M8 11C8 1 25 1 25 10C25 16 16 15 16 21" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><circle cx="16" cy="28" r="3.1"/></symbol>
+<symbol id="aimIcon" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="16"/><path d="M24 2V12M24 36V46M2 24H12M36 24H46"/></g><circle cx="24" cy="24" r="3"/></symbol>
+<symbol id="sunIcon" viewBox="0 0 48 48"><path d="M24 1L30 10L40 8L38 18L47 24L38 30L40 40L30 38L24 47L18 38L8 40L10 30L1 24L10 18L8 8L18 10Z" fill="#ffdf45" stroke="#ff9c19" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="24" r="12.5" fill="#ffaa00" stroke="#fff6a8" stroke-width="2"/><path d="M24 15L32 24L24 33L16 24Z" fill="#fff8bf"/></symbol>
+<symbol id="homeIcon" viewBox="0 0 32 32"><path d="M3 14L14 4Q16 2 18 4L29 14Q32 18 27 18H26V28H19V20H13V28H6V18H5Q0 18 3 14"/></symbol>
+</defs>
+</svg>
+<main id="app">
+<canvas id="world" aria-label="Rushpaca 3D Çöl Kaçışı oyun alanı"></canvas>
+<canvas id="snowDust" hidden aria-hidden="true"></canvas><div class="wash"></div>
+<section id="home" class="layer">
+ <div class="bar">
+  <button class="orb" id="help" aria-label="Nasıl oynanır"><svg class="ico"><use href="#helpIcon"/></svg></button>
+  <div id="stash"><svg viewBox="0 0 24 36"><path d="M12 0 23 13 12 36 1 13Z" fill="#ffad30"/><path d="M12 0 12 22 1 13Z" fill="#ffed98"/></svg><span id="total">0</span></div>
+  <button id="openAlbum" aria-label="Hatıralar"><svg viewBox="0 0 32 32"><path fill="#efa04d" d="M16 0 31 16 16 32 1 16Z"/><path fill="#17494d" d="M16 4 27 16 16 28 5 16Z"/><path fill="#68decb" d="M16 8 23 16 16 24 9 16Z"/><path fill="#ffefbc" d="M16 12 19 16 16 20 13 16Z"/></svg>HATIRALAR<b id="albumTotal">0/7</b></button><button class="orb" id="music" aria-label="Ses ayarları"><svg class="ico"><use id="speaker" href="#sound"/></svg></button>
+ </div>
+ <div id="logo"><h1>RUSH<b>PACA</b></h1><small>TÜKÜR. ZIPLA. KAÇ!</small></div>
+ <div id="skill">
+  <div><svg viewBox="0 0 48 48"><use href="#arrows"/></svg><b>ZIPLA</b><span id="skillStatus"></span></div>
+  <div id="skillDetail"></div>
+ </div>
+ <button id="chapters" hidden>BÖLÜM SEÇ</button>
+ <button class="primary" id="play"><svg class="ico"><use href="#playIcon"/></svg><span>OYNA</span></button>
+</section>
+<section id="hud" class="layer hide"><span id="trialLabel" hidden>DENEME</span><div id="miniWeft"><canvas id="previewWeft" width="225" height="225"></canvas><b id="weftCount"></b></div>
+ <div class="bar">
+  <div id="meter"><svg viewBox="0 0 24 36"><path fill="#ffca43" d="M12 0L23 18L12 36L1 18Z"/><path fill="#fff6bb" d="M12 0L12 18H1Z"/><path fill="#dd701e" d="M23 18H12V36Z"/></svg><b id="count">0</b></div>
+  <div id="hunt"><span id="pack">1</span> <span id="animal">TİLKİ</span> &nbsp; / &nbsp; <span id="kills">0</span> KAÇTI</div>
+  <div id="clock"><b id="timer">00:00</b></div>
+  <div id="life" aria-label="Canlar"><i></i><i></i><i></i></div>
+  <button id="pause" class="orb" aria-label="Duraklat"><svg class="ico"><use href="#pauseIcon"/></svg></button>
+ </div>
+ <div id="zone"></div><div id="powers"><b id="shield" hidden></b><b id="haste" hidden></b><b id="triple" hidden></b></div><div id="toast" hidden></div><div id="tip">Kaçmak için sürükle</div>
+ <div id="foxAlert" hidden aria-hidden="true"><svg viewBox="0 0 36 36"><g stroke-linejoin="round" stroke="#14292c" stroke-width="2.3"><path class="echo" d="M3 7L15 18 3 29 9 18Z" fill="#fff3d1"/><path d="M11 3L34 18 11 33 18 18Z" fill="currentColor"/></g></svg></div>
+ <div id="impact" class="layer"></div>
+ <div id="driving"><i><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M4 20 19 5 M6 5h13v13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3" fill="none"/></svg></i><span>YÖN VER</span></div><div id="pad"><svg viewBox="0 0 100 100"><g fill="#fff8de"><path d="M43 16 L50 9 L57 16Z M43 84 L50 91 L57 84Z M16 43 L9 50 L16 57Z M84 43 L91 50 L84 57Z"/></g></svg><div id="nub"></div></div>
+ <button id="sonar" hidden class="ability" aria-label="Yankı"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="21"/></svg><strong id="echoTime">YANKI</strong></button>
+ <button id="bomb" class="ability locked" aria-label="360 derece tükürük bombası">
+  <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7"/><path transform="rotate(0 24 24)" d="M24 14Q16 6 24 1Q32 6 24 14"/><path transform="rotate(45 24 24)" d="M24 14Q16 6 24 1Q32 6 24 14"/><path transform="rotate(90 24 24)" d="M24 14Q16 6 24 1Q32 6 24 14"/><path transform="rotate(135 24 24)" d="M24 14Q16 6 24 1Q32 6 24 14"/><path transform="rotate(180 24 24)" d="M24 14Q16 6 24 1Q32 6 24 14"/><path transform="rotate(225 24 24)" d="M24 14Q16 6 24 1Q32 6 24 14"/><path transform="rotate(270 24 24)" d="M24 14Q16 6 24 1Q32 6 24 14"/><path transform="rotate(315 24 24)" d="M24 14Q16 6 24 1Q32 6 24 14"/></svg>
+  <span id="bombNumber"></span><strong>360°</strong>
+ </button>
+ <button id="jump" class="ability locked" aria-label="Zıpla">
+  <svg viewBox="0 0 48 48"><path id="arrows" d="M4 18 24 1l20 17-5 6L24 12 9 24ZM4 35l20-17 20 17-5 6-15-12L9 41Z"/></svg>
+  <span id="jumpNumber"></span><strong>ZIPLA</strong>
+ </button>
+ <button id="spit" class="ability" aria-label="Tükür"><svg viewBox="0 0 48 48"><path fill-rule="evenodd" d="M23 1C14 15 7 21 7 30a16 16 0 0032 0C39 21 32 15 23 1ZM13 29Q17 39 26 39Q15 45 13 29"/><circle cx="39" cy="12" r="4"/></svg><strong>TÜKÜR</strong></button>
+ <button id="puff" class="ability" aria-label="Gaz bırak ve hızlan">
+  <svg viewBox="0 0 52 48"><path d="M0 25L12 13L9 21H33L18 33L22 25ZM16 13H31Q36 1 46 9Q58 19 43 26Q49 39 35 39L22 38L39 17H14Z"/></svg>
+  <span id="cool"></span><strong>PIRT</strong>
+ </button>
+ <div id="sprint"></div>
+ <div id="stats"><span id="distance">0 m</span><span id="points">0 P</span><span id="best">Rekor 00:00</span></div>
+ </section>
+ <div id="sandfade" class="layer"></div>
+ <div id="veil" class="hide">
+ <div class="sheet" id="selectChapter" hidden>
+ <span class="chapter">ALPAKANIN YOLCULUĞU</span><h2>Bölüm seç</h2>
+ <button class="setting" id="chooseDesert">01　Güneş Vadisi <b>Çöl</b></button>
+ <button class="setting" id="chooseValley">02　Sisli Vadi <b id="chapterState"></b></button>
+ <button class="setting" id="chooseSnow">03　Karlı Dağlar <b id="snowState">Dene</b></button>
+ <p class="mini">Çölde 3 dakika dayan, 50 tilkiyi uzaklaştır ve Güneş Kapısı’ndan geç. Vadiyi bitirince Karlı Dağlar açılır.</p>
+ <p class="mini">“Dene” seçeneğiyle oynadığın bölümler ilerlemeni değiştirmez.</p>
+ <button class="plain" id="closeChapters">Geri dön</button></div>
+ <div class="sheet" id="album" hidden>
+ <span class="chapter" id="albLabel">HATIRALAR</span>
+ <h2>Fırtınadan Önce</h2>
+ <canvas class="weave" id="albWeave" width="836" height="836" role="img" aria-label="Hatıra kilimi"></canvas>
+ <div id="patches"></div>
+ <h3 id="albTitle"></h3><p id="albText" aria-live="polite"></p>
+ <div id="albActions"><button id="albReplay" class="plain">Yeniden izle</button><button id="albClose" class="primary">Geri dön</button></div>
+</div>
+<div class="sheet" id="arrival" hidden>
+ <span class="chapter">02　·　AİLENİN İZİNDE</span><h2>Sisli Vadi</h2>
+ <canvas class="weave" id="gateCloth" width="600" height="600" aria-label="Güneş Kapısı parçası"></canvas>
+ <h3>Güneş Kapısı　·　1 / 7</h3>
+ <p>Kumun altında annemin dokuduğu kilimden bir parça buldum. Üstünde az önce geçtiğim kapı var!</p>
+ <p class="mini">YANKI, izleri ve takipçileri 4 saniye gösterir. Beş izi bul, kurtları atlat ve taş köprüyü geç.</p>
+ <button class="primary" id="explore">İzleri takip et</button>
+</div>
+<div class="sheet" id="complete" hidden>
+ <span class="chapter">02　·　SİSLİ VADİ</span><h2>Köprüyü geçtin</h2>
+ <canvas class="weave" id="bridgeCloth" width="680" height="680" aria-label="Altı parçalı kilim"></canvas>
+ <h3 id="bridgeCaption">Hatıra Kilimi　·　6 / 7</h3>
+ <p>Korkuluktaki turkuaz atkı annemin. Kilimdeki yavru da benim! Peki yanımdaki kim?</p>
+ <p class="mini">Karda taze izler var. İki çanı sırayla çal ve ikiz zirvelerin arasındaki son parçayı bul.</p>
+ <button class="primary" id="continueSnow">Karlı Dağlar’a git</button>
+ <div class="alts"><button class="plain" id="endHome">Ana ekran</button><button class="plain" id="revisit">Vadiyi tekrar oyna</button></div>
+</div>
+<div class="sheet" id="snowIntro" hidden>
+ <span class="chapter">03　·　İKİZ ZİRVELER</span><h2>Karlı Dağlar</h2>
+ <canvas class="weave" id="snowCloth" width="600" height="600" aria-label="Dağlara giden izler"></canvas>
+ <p>İzler karda kayboluyor. Rüzgârın arasında tanıdık bir çan sesi duydum.</p>
+ <p class="mini">YANKI ile yolu gör. İki çanın altından sırayla geç, sonra parlayan kilim parçasına ulaş.</p>
+ <p class="mini" id="trialAlert">Deneme turu kaydını değiştirmez.</p>
+ <button class="primary" id="startSnow">Sesi takip et</button><button class="plain" id="backSnow">Bölüm seç</button>
+</div>
+<div class="sheet" id="tapestry" hidden>
+ <span class="chapter" id="finishLabel">HATIRA KİLİMİ　·　7 / 7</span><h2>Fırtınadan Önce</h2>
+ <canvas class="weave" id="lastCloth" width="920" height="920" aria-label="Küçük alpaka ve babası"></canvas>
+ <h3 id="lastTitle">Babamın çanı</h3>
+ <p id="lastWords" aria-live="polite">Babam beni böyle çağırırdı.<br>İki kısa, bir uzun.</p>
+ <div id="notes" aria-hidden="true"><i></i><i></i><i></i></div>
+ <button class="primary" id="finalHome">Ana ekran</button>
+ <div class="alts"><button class="plain" id="hear">Tekrar dinle</button><button class="plain" id="seeAlbum">Hatıralar</button></div>
+</div>
+<div class="sheet" id="sounds" hidden>
+ <h2>Ses ve titreşim</h2>
+ <button class="setting" role="switch" aria-label="Oyun sesi" aria-checked="true" id="muteToggle">Oyun sesi <b>Açık</b></button>
+ <label for="volume">Ses seviyesi <span id="percent">%100</span></label>
+ <input id="volume" type="range" min="0" max="100" value="100">
+ <button class="setting" role="switch" id="vibration" aria-checked="true" hidden>Titreşim <b>Açık</b></button>
+ <button class="primary" id="closeSounds">Geri dön</button></div>
+ <div class="sheet" id="story" role="dialog" aria-labelledby="storyTitle" hidden>
+  <svg class="vista" viewBox="0 0 330 106" aria-hidden="true">
+   <defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#197f88"/><stop offset="1" stop-color="#ffbb72"/></linearGradient></defs>
+   <path fill="url(#dawn)" d="M0 0H330V106H0Z"/>
+   <circle cx="218" cy="54" r="34" fill="#ffe7a5"/>
+   <path fill="#ae5641" d="M0 58L32 46 40 21 75 19 84 48 104 52 108 66 272 65 285 44 314 42 330 20V106H0Z"/>
+   <path fill="#ef9953" d="M0 58Q72 43 146 69T330 59V106H0Z"/>
+   <path fill="#c7623d" d="M0 84Q85 98 186 66Q268 44 330 72V106H0Z"/>
+   <path fill="none" stroke="#ffe8ae" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="3 7" d="M78 105Q99 90 146 86T194 68L226 60"/>
+   <path fill="#17343a" d="M0 60L24 72V46H17L11 40V29H17V39H24V20H31V47H37V34H43V48L38 54H31V74L104 106H0ZM330 61L275 84 230 106H330Z"/>
+   <defs><path fill="#17343a" id="familyShape" d="M0 0V-9L3-12H13L14-22H13V-28L15-24 17-28 18-24 22-22V-19H18V-7L16-5V1H14L13-5H5L3 1H1Z"/></defs>
+   <use href="#familyShape" transform="translate(233 59) scale(.83)"/><use href="#familyShape" transform="translate(218 61) scale(.55)"/>
+  </svg>
+  <span class="chapter">01　·　ÇÖL</span>
+  <h2 id="storyTitle">Kumdaki izler</h2>
+  <p>Kum fırtınasında ailesini kaybeden küçük alpaka, kumda tanıdık izler buldu. Ama peşinde tilkiler var!</p>
+  <p>Fırtına, annesinin dokuduğu kilimi de parçalamış. İlk parça Güneş Kapısı’nda onu bekliyor.</p><p class="mini">3 dakika dayan ve 50 tilkiyi uzaklaştır.</p>
+  <button class="primary" id="teach">Nasıl oynanır?</button>
+  <button class="plain" id="skipStory">Atla ve koş</button>
+ </div>
+ <div class="sheet" id="lesson" role="dialog" aria-labelledby="lessonTitle" hidden>
+  <span class="chapter">01　·　ÇÖL</span><h2 id="lessonTitle">Tilkileri atlat</h2>
+  <div class="step"><i>1</i><span id="steerTip"></span></div>
+  <div class="step"><i>2</i><span>TÜKÜR düğmesini sürükleyerek arkana da atış yap. Mavi halka sönmeden ikinci kez isabet ettir.</span></div>
+  <div class="step"><i>3</i><span id="amberTip"></span></div>
+  <button class="primary" id="runStory">Koşuya başla</button>
+ </div>
+ <div class="sheet" id="how" hidden>
+  <h2>Nasıl oynanır?</h2>
+  <div class="step"><i><svg class="ico"><use href="#aimIcon"/></svg></i>Hafif sürükle ve yerinde dön. Daha uzağa sürükle ve koş. Parmağını kaldırınca durursun.</div>
+  <div class="step"><i><svg class="ico"><use href="#playIcon"/></svg></i>TÜKÜR düğmesini sürükleyerek nişan al. Basılı tutarak seri tükür. Mavi halka sönmeden ikinci kez isabet ettir.</div>
+  <div class="step"><i><svg class="ico"><use href="#sunIcon"/></svg></i>PIRT ile gaz bırakıp hızlan. Kehribarlar PIRT’ı doldurur. Kırmızı elma 1 can verir. En fazla 3 canın olur.</div>
+  <div class="step"><i>◇</i>3 kehribarla ZIPLA açılır. Oklu duvarları aş. Her tur 100 puanda 360° açılır. Her 15 saniyede bir her yöne tükürebilirsin.</div>
+  <button class="primary" id="ok">Anladım</button><button class="plain" id="reviewStory">Hikâyeyi tekrar gör</button>
+ </div>
+ <div class="sheet" id="options" hidden>
+  <h2>Mola</h2>
+  <button class="setting" id="control">Yönlendirme <b>Serbest</b></button>
+  <button class="setting" id="cameraMode">Kamera <b>Takip</b></button>
+
+  <button class="setting" id="quality">Görüntü <b>Otomatik</b></button>
+  <button class="setting" id="albumPause">Hatıralar<b id="pauseTotal"></b></button><button class="setting" id="audioMode">Ses ve titreşim <b>Açık</b></button>
+  <p class="mini" id="modeTip"></p>
+  <button class="primary" id="resume">Devam et</button>
+  <button class="plain" id="exit"><svg class="ico"><use href="#homeIcon"/></svg>Ana ekran</button>
+ </div>
+ <div class="sheet" id="result" hidden>
+  <svg class="sun"><use href="#sunIcon"/></svg>
+  <h2>Yakalandın!</h2>
+  <h3 id="score"></h3>
+  <div id="stat"></div><div id="goal"></div>
+  <button class="primary" id="again">Tekrar oyna</button>
+  <button class="plain" id="leave"><svg class="ico"><use href="#homeIcon"/></svg>Ana ekran</button>
+ </div>
+</div>
+<div id="loading"><div><svg><use href="#sunIcon"/></svg><span id="wait">Çöl hazırlanıyor…</span></div></div>
+</main>
+<script>@@game.js@@</script>
+<!--
+Rushpaca · Hatıra Kilimi / Web denemesi
+Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body>
+</html>
+
+<!--
+Rushpaca · Serbest Koşu
+Bu test için oyuncunun sağladığı kayıtlardan kesilen ve ses seviyeleri dengelenen efektler
+lip.wav, spit.wav — freesound_community-spit-81294.mp3
+puff.wav — apebble-fart-4-228244.mp3
+suncoin.wav — wolfy_sanic-collect-ring-15982.mp3
+tap.wav — kauasilbershlachparodes-chutter-click-494024.mp3
+Diğer sesler önceki Rushpaca denemesinden. Bu not kaynak dosyalarını belirtir, lisans belgesi değildir.
+
+Rushpaca · Güneş Kapısı / Web test
+Wolf by Quaternius — P1gU3Qkr9r. User-supplied, adapted fur, silhouette and animations. New scenery, accessories, tokens and relics made in Blender.
+Rushpaca · Model Studio V3
+LAMA_Reference_Hybrid_V2(1).glb — user supplied source. Adapted fur, anatomy, expression, eyes, kerchief, blanket, detailed tail and motion curves.
+Fox by Quaternius — Bc97C66HKi. User supplied truncated GLB reconstructed, resculpted head, ruff, ears and tail. Reworked tail rotations and ground contact.
+Cactus by Poly by Google — 1_3Ur2-LAs8. Adapted proportions, ribs, colours, flowers and agave.
+Desert Cactuses by Exceptional_3D — fj2aj4qSCS. One cactus extracted and reworked with ribs, thorns, agave and flowers.
+Other models made for this Rushpaca preview.
+Original creator names and identifiers are taken from the supplied file names.
+
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
