@@ -17626,11 +17626,12 @@ void main() {
     }
   }
   // Tukuruk seviyesi: her tukuruk 1 yudum harcar. Su kenarinda hizla, baska yerde yavasca dolar.
+  // Kendiliginden dolum bolume gore: col 3,5 sn, vadi 2,4 sn, karli daglar 1,8 sn'de 1 yudum (dagda su yok).
   // 360 derece donus kendi bekleme suresiyle calisir, seviyeyi harcamaz.
   var RP_WATER_MAX = 12,
-    RP_WATER_REGEN = 1 / 3.5,
+    RP_WATER_REGEN = [0, 1 / 3.5, 1 / 2.4, 1 / 1.8],
     RP_WATER_FILL = 6,
-    RP_SHORE = 1.8,
+    RP_SHORE = 2.6,
     rpPonds = [];
   function rpNearWater(L) {
     if (L.chapter === 1) {
@@ -17643,7 +17644,7 @@ void main() {
     let near = rpNearWater(L);
     near && !L.atWater && L.water < RP_WATER_MAX - .5 && g("drink", L);
     L.atWater = near;
-    L.water = Math.min(RP_WATER_MAX, L.water + w * (near ? RP_WATER_FILL : RP_WATER_REGEN));
+    L.water = Math.min(RP_WATER_MAX, L.water + w * (near ? RP_WATER_FILL : RP_WATER_REGEN[L.chapter] || RP_WATER_REGEN[1]));
   }
   // Tukuruk kaya, kaktus gibi engellerin icinden gecmez; carptigi yerde dagilir.
   // Kirilabilir kupler (urn) eskisi gibi acilir. Alcak engellerin (low) ustunden gecebilir.
@@ -20765,7 +20766,7 @@ void main() {
     }
     function O() {
       let X = P.mouth();
-      (I.spinTime || c !== null) && (X.x = I.x + EA(c ?? I.angle) * 1.42, X.z = I.z + RA(c ?? I.angle) * 1.42), mE(I, X, c) ? (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter === 3 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
+      (I.spinTime || c !== null) && (X.x = I.x + EA(c ?? I.angle) * 1.42, X.z = I.z + RA(c ?? I.angle) * 1.42), mE(I, X, c) ? (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
     }
     function FA(X, vA) {
       (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
