@@ -226,3 +226,15 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #veil #selectChapter .mini:last-of-type{color:#9dd4c8}
 @font-face{font-family:Lora;src:url(data:font/ttf;base64,@@asset:Lora-be627e59.ttf@@) format("truetype");font-style:italic;font-weight:400;}
 @font-face{font-family:Lora;src:url(data:font/ttf;base64,@@asset:Lora-7d74015e.ttf@@) format("truetype");font-style:normal;font-weight:700;}
+
+/* Tukuruk seviyesi: dugme su tanki gibi dolar */
+#spit{overflow:hidden;--water:100%}
+#spitTank{position:absolute;left:0;right:0;bottom:0;height:var(--water);background:linear-gradient(#5fe3dc55,#1fa7a466);transition:height .18s linear;pointer-events:none}
+#spit svg,#spit strong{position:relative;z-index:1}
+#spitCount{position:absolute;top:9%;left:15%;z-index:2;font:italic 700 3.4cqw Barlow;color:#c9fffa;text-shadow:0 1px 2px #0008}
+#spit.low{border-color:#ffc56b}
+#spit.dry{border-color:#ff7a5c;background:#2a2326ee}
+#spit.dry svg{opacity:.3}
+#spit.refill{animation:rpRefill .7s ease-in-out infinite}
+#spit.refill #spitTank{background:linear-gradient(#8ff6f055,#2cc3bf88)}
+@keyframes rpRefill{50%{box-shadow:0 0 0 6px #6af4ec80}}

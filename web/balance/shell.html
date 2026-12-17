@@ -60,7 +60,7 @@
   <svg viewBox="0 0 48 48"><path id="arrows" d="M4 18 24 1l20 17-5 6L24 12 9 24ZM4 35l20-17 20 17-5 6-15-12L9 41Z"/></svg>
   <span id="jumpNumber"></span><strong>ZIPLA</strong>
  </button>
- <button id="spit" class="ability" aria-label="Tükür"><svg viewBox="0 0 48 48"><path fill-rule="evenodd" d="M23 1C14 15 7 21 7 30a16 16 0 0032 0C39 21 32 15 23 1ZM13 29Q17 39 26 39Q15 45 13 29"/><circle cx="39" cy="12" r="4"/></svg><strong>TÜKÜR</strong></button>
+ <button id="spit" class="ability" aria-label="Tükür"><svg viewBox="0 0 48 48"><path fill-rule="evenodd" d="M23 1C14 15 7 21 7 30a16 16 0 0032 0C39 21 32 15 23 1ZM13 29Q17 39 26 39Q15 45 13 29"/><circle cx="39" cy="12" r="4"/></svg><i id="spitTank"></i><span id="spitCount"></span><strong>TÜKÜR</strong></button>
  <button id="puff" class="ability" aria-label="Gaz bırak ve hızlan">
   <svg viewBox="0 0 52 48"><path d="M0 25L12 13L9 21H33L18 33L22 25ZM16 13H31Q36 1 46 9Q58 19 43 26Q49 39 35 39L22 38L39 17H14Z"/></svg>
   <span id="cool"></span><strong>PIRT</strong>
@@ -160,6 +160,7 @@
   <div class="step"><i><svg class="ico"><use href="#playIcon"/></svg></i>TÜKÜR düğmesini sürükleyerek nişan al. Basılı tutarak seri tükür. Mavi halka sönmeden ikinci kez isabet ettir.</div>
   <div class="step"><i><svg class="ico"><use href="#sunIcon"/></svg></i>PIRT ile gaz bırakıp hızlan. Kehribarlar PIRT’ı doldurur. Kırmızı elma 1 can verir. En fazla 3 canın olur.</div>
   <div class="step"><i>◇</i>3 kehribarla ZIPLA açılır. Oklu duvarları aş. Her tur 100 puanda 360° açılır. Her 15 saniyede bir her yöne tükürebilirsin.</div>
+  <div class="step"><i>💧</i>Her tükürük suyunu azaltır. Su kenarına gelince hızla dolar, başka yerde yavaşça birikir.</div>
   <button class="primary" id="ok">Anladım</button><button class="plain" id="reviewStory">Hikâyeyi tekrar gör</button>
  </div>
  <div class="sheet" id="options" hidden>

@@ -17097,6 +17097,9 @@ void main() {
       boost: 0,
       gas: 0,
       spit: 0,
+      water: RP_WATER_MAX,
+      atWater: !1,
+      dry: 0,
       canBomb: !1,
       chapter: 1,
       gate: null,
@@ -17195,6 +17198,26 @@ void main() {
       }
     }
   }
+  // Tukuruk seviyesi: her tukuruk 1 yudum harcar. Su kenarinda hizla, baska yerde yavasca dolar.
+  // 360 derece donus kendi bekleme suresiyle calisir, seviyeyi harcamaz.
+  var RP_WATER_MAX = 12,
+    RP_WATER_REGEN = 1 / 3.5,
+    RP_WATER_FILL = 6,
+    RP_SHORE = 1.8,
+    rpPonds = [];
+  function rpNearWater(L) {
+    if (L.chapter === 1) {
+      for (let p of rpPonds) if (Math.hypot(L.x - p.x, L.z - p.z) < p.r + RP_SHORE) return !0;
+      return !1;
+    }
+    return L.chapter === 2 && Math.abs(L.z + 77) < 3.26 + RP_SHORE;
+  }
+  function rpWaterTick(L, w, g) {
+    let near = rpNearWater(L);
+    near && !L.atWater && L.water < RP_WATER_MAX - .5 && g("drink", L);
+    L.atWater = near;
+    L.water = Math.min(RP_WATER_MAX, L.water + w * (near ? RP_WATER_FILL : RP_WATER_REGEN));
+  }
   // Tukuruk kaya, kaktus gibi engellerin icinden gecmez; carptigi yerde dagilir.
   // Kirilabilir kupler (urn) eskisi gibi acilir. Alcak engellerin (low) ustunden gecebilir.
   function rpWall(P, Q) {
@@ -17214,6 +17237,8 @@ void main() {
   }
   function mE(L, A, w = null) {
     if (L.spit > 0 || L.ended) return !1;
+    if (L.water < 1) return L.dry = 1, !1;
+    L.water -= 1;
     L.spit = iI, L.started = !0, L.spat++;
     let Q = new Set();
     for (let g of L.triple ? [0, .235, -.235] : [0]) {
@@ -17347,6 +17372,7 @@ void main() {
     if (!L.started || L.ended) return;
     L.t += w, L.chapter >= 2 && (L.echo = JQ(0, L.echo - w), L.echoCD = JQ(0, L.echoCD - w));
     for (let E of ["immune", "bombCD", "spinTime", "jumpCD", "boost", "spit", "gas", "notice", "triple", "haste", "shield"]) L[E] = JQ(0, L[E] - w);
+    rpWaterTick(L, w, g);
     for (let E of L.pursuers) {
       for (let J of ["stun", "daze", "blind", "flee"]) E[J] = JQ(0, E[J] - w);
       if (E.flee > 0) {
@@ -18853,6 +18879,11 @@ void main() {
         r: .36
       });
     }
+    rpPonds = K.map(([x, z, r]) => ({
+      x,
+      z,
+      r
+    }));
     for (let [S, x, d] of K) {
       let IA = hA(T);
       P.push({
@@ -20307,10 +20338,10 @@ void main() {
     }
     function O() {
       let X = P.mouth();
-      (I.spinTime || c !== null) && (X.x = I.x + EA(c ?? I.angle) * 1.42, X.z = I.z + RA(c ?? I.angle) * 1.42), mE(I, X, c) && (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33));
+      (I.spinTime || c !== null) && (X.x = I.x + EA(c ?? I.angle) * 1.42, X.z = I.z + RA(c ?? I.angle) * 1.42), mE(I, X, c) ? (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter === 3 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
     }
     function FA(X, vA) {
-      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
+      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
     }
     function q(X) {
       if (I.complete) return;
@@ -20429,6 +20460,9 @@ void main() {
       BA("toast").hidden = !I.notice, iA("toast", I.toast), iA("count", I.coins);
       let WA = BA("bomb");
       WA.classList.toggle("locked", !I.canBomb), WA.classList.toggle("charging", I.bombCD > 0), iA("bombNumber", I.canBomb ? I.bombCD ? Math.ceil(I.bombCD) + "" : "" : 100 - aL(I) + " P"), BA("bombNumber").style.setProperty("--percent", 100 * (1 - I.bombCD / rI) + "%");
+      let rpSp = BA("spit"),
+        rpLv = I.water / RP_WATER_MAX;
+      rpSp.classList.toggle("dry", I.water < 1), rpSp.classList.toggle("refill", !!I.atWater && I.water < RP_WATER_MAX), rpSp.classList.toggle("low", I.water >= 1 && rpLv <= .25), rpSp.style.setProperty("--water", (100 * rpLv).toFixed(1) + "%"), iA("spitCount", String(Math.floor(I.water)));
       let Aw = BA("jump");
       Aw.classList.toggle("locked", !I.canJump), Aw.classList.toggle("charging", I.jumpCD > 0), Aw.classList.toggle("air", I.air > 0), iA("jumpNumber", I.canJump ? I.jumpCD > 0 ? (Math.ceil(I.jumpCD * 10) / 10).toFixed(1).replace(".", ",") : "" : cA.total + "/" + XQ), BA("jumpNumber").style.setProperty("--percent", 100 * (1 - I.jumpCD / SI) + "%"), iA("distance", Math.floor(I.meters) + " m"), iA("best", "REKOR " + _f(Math.max(jg, I.t))), BA("meter").classList.toggle("pop", AA > 0), BA("tip").hidden = I.started || !!I.notice, BA("impact").style.opacity = HA, BA("sprint").style.opacity = uw(I.boost * 3), BA("spit").classList.toggle("on", I.spit > .103), BA("puff").classList.toggle("charging", I.gas > 0), BA("puff").classList.toggle("boost", I.boost > 0), BA("cool").style.setProperty("--percent", 100 * (1 - I.gas / kI) + "%"), iA("cool", (Math.ceil(I.gas * 10) / 10).toFixed(1).replace(".", ",")), TA.forEach((ZA, Fw) => ZA.classList.toggle("lost", Fw >= I.life));
     }
