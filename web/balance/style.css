@@ -262,3 +262,20 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #spitArc .r2{fill:none;stroke:#2fc3bb;stroke-width:3;stroke-linecap:round}
 
 #snowDust{opacity:.38}
+
+/* Gecit yonu: ekranda ise gecidin ustunde ziplayan altin ok, degilse alpakanin yaninda yon rozeti */
+#gateMark{position:absolute;width:8cqw;height:8.8cqw;translate:-50% -100%;pointer-events:none;filter:drop-shadow(0 2px 2px #14282d99)}
+#gateMark svg{width:100%;height:100%;overflow:visible;rotate:180deg}
+#gateMark .glow{fill:#ffe9a8;opacity:.55}
+#gateMark .arr{fill:#ffc243;stroke:#14282d;stroke-width:2;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){#gateMark svg{animation:rpBob .7s ease-in-out infinite alternate}}
+@keyframes rpBob{to{translate:0 22%}}
+#gatePoint{position:absolute;width:10.5cqw;height:10.5cqw;pointer-events:none;filter:drop-shadow(0 1px 1.5px #14282d99)}
+#gatePoint .ptr,#gatePoint .badge{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#gatePoint .tip{fill:#ffc243;stroke:#14282d;stroke-width:2;stroke-linejoin:round}
+#gatePoint .disc{fill:#14282dd9;stroke:#ffc243;stroke-width:3.4}
+#gatePoint .gico{position:absolute;left:26%;top:25%;width:48%;height:48%;transform:rotate(var(--a,0rad))}
+#gatePoint .arch{fill:#ffc243;stroke:#14282d;stroke-width:1}
+#gatePoint .sun{fill:#fff1d2}
+@media(prefers-reduced-motion:no-preference){#gatePoint .tip{animation:rpTipG .6s ease-in-out infinite alternate}}
+@keyframes rpTipG{to{translate:1.8px 0}}

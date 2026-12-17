@@ -20642,6 +20642,33 @@ void main() {
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
       vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter !== 3), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
+    // Gecit acilinca yon isareti: gecit ekrandaysa ustunde ziplayan altin ok, degilse alpakanin yaninda yonu gosteren rozet.
+    function rpGateHud() {
+      let mk = BA("gateMark"),
+        pt = BA("gatePoint");
+      if (!I.gate || I.chapter !== 1 || I.ended || h !== "game") {
+        mk.hidden = pt.hidden = !0;
+        return;
+      }
+      tw.set(I.gate.x, 3.4, I.gate.z).project(A);
+      let gx = .5 + .5 * tw.x,
+        gy = .5 - .5 * tw.y,
+        onScreen = tw.z < 1 && gx > .06 && gx < .94 && gy > .14 && gy < .8;
+      if (onScreen) {
+        mk.hidden = !1, pt.hidden = !0, mk.style.left = (gx * 100).toFixed(2) + "%", mk.style.top = (gy * 100).toFixed(2) + "%";
+        return;
+      }
+      mk.hidden = !0, Qw.set(I.x, .8, I.z).project(A), tw.set(I.gate.x, .6, I.gate.z).project(A);
+      let behind = tw.z > 1,
+        dx = (tw.x - Qw.x) * (behind ? -1 : 1),
+        dy = (tw.y - Qw.y) * (behind ? -1 : 1),
+        a = Math.atan2(-dy, dx * A.aspect),
+        r = .21;
+      pt.hidden = !1;
+      pt.style.left = ((.5 + .5 * Qw.x + Math.cos(a) * r) * 100).toFixed(2) + "%";
+      pt.style.top = ((.5 - .5 * Qw.y + Math.sin(a) * r * A.aspect) * 100).toFixed(2) + "%";
+      pt.style.transform = "translate(-50%,-50%) rotate(" + a.toFixed(3) + "rad)", pt.style.setProperty("--a", (-a).toFixed(3) + "rad");
+    }
     function rpAimHud() {
       let box = BA("spitArc"),
         svg = box.firstElementChild;
@@ -20670,7 +20697,7 @@ void main() {
       svg.querySelector(".land").setAttribute("transform", "translate(" + ex.toFixed(1) + " " + ey.toFixed(1) + ") scale(" + k.toFixed(2) + ")");
     }
     function jP() {
-      SQ(), rpAimHud(), iA("timer", _f(I.t));
+      SQ(), rpAimHud(), rpGateHud(), iA("timer", _f(I.t));
       let X = BA("driving");
       if (!X.hidden) {
         let ZA = "S\xDCR\xDCKLE",
