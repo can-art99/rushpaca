@@ -1,3 +1,4 @@
+import UIKit
 import SwiftUI
 import WebKit
 import AVFoundation
@@ -31,6 +32,7 @@ box.innerHTML='<strong>Rushpaca · Gizlilik Politikası</strong><p>Rushpaca çev
 document.body.append(box);link.onclick=()=>box.showModal();box.querySelector('button').onclick=()=>box.close()})();
 """#
         config.userContentController.addUserScript(WKUserScript(source: privacy, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        config.userContentController.add(context.coordinator, name: "rushFeedback")
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()
         let web = WKWebView(frame: .zero, configuration: config)
@@ -47,7 +49,20 @@ document.body.append(box);link.onclick=()=>box.showModal();box.querySelector('bu
 
     func updateUIView(_ web: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.frameInfo.isMainFrame, message.name == "rushFeedback",
+                  let action = message.body as? String else { return }
+            let style: UIImpactFeedbackGenerator.FeedbackStyle
+            switch action {
+            case "jump", "puff": style = .medium
+            case "burst", "hit": style = .heavy
+            case "spit", "land": style = .light
+            default: return
+            }
+            UIImpactFeedbackGenerator(style: style).impactOccurred()
+        }
+
         func load(_ web: WKWebView) {
             guard let url = Bundle.main.url(forResource: "index", withExtension: "html") else {
                 assertionFailure("Missing bundled game")

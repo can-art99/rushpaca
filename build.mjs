@@ -1,5 +1,13 @@
+// The standalone Hatıra Kilimi release includes assets unavailable in the older src tree.
+if (!process.argv.includes('--legacy')) {
+  const game = fs.readFileSync('index.html', 'utf8')
+  if (!game.includes('Rushpaca · Hatıra Kilimi')) throw Error('Missing Hatıra Kilimi release')
+  new Function(game.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1])
+  console.log('Verified standalone Hatıra Kilimi release')
+  process.exit(0)
+}
 import fs from 'node:fs'
-import { build } from 'esbuild'
+const { build } = await import('esbuild')
 const { outputFiles } = await build({
   entryPoints: ['src/game.js'],
   bundle: true,
@@ -25,7 +33,7 @@ const fonts = ['latin', 'latin-ext']
   })
   .join('')
 fs.writeFileSync(
-  'index.html',
+  'legacy.html',
   html
     .replace('/*fonts*/', () => fonts)
     .replace('/*bundle*/', () => outputFiles[0].text.replaceAll('</script', '<\\/script')),
@@ -33,4 +41,4 @@ fs.writeFileSync(
 const notices = ['Models.txt', 'Baloo2-LICENSE.txt', 'Three-LICENSE.txt']
   .map((n) => fs.readFileSync('notices/' + n, 'utf8'))
   .join('\n')
-fs.appendFileSync('index.html', '\n<!--\n' + notices.replaceAll('--', '- -') + '\n-->')
+fs.appendFileSync('legacy.html', '\n<!--\n' + notices.replaceAll('--', '- -') + '\n-->')
