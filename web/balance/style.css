@@ -260,6 +260,12 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #spitArc .arc{fill:none;stroke:url(#rpArcFade);stroke-width:1.6;stroke-linecap:round}
 #spitArc .r1{fill:none;stroke:#fff6e8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #spitArc .r2{fill:none;stroke:#2fc3bb;stroke-width:3;stroke-linecap:round}
+/* Hedef nisan konisindeyse: altin kilit halkasi, cizgi koyulasir */
+#spitArc .r1,#spitArc .r2{stroke-linejoin:round;transition:stroke .12s}
+#spitArc.lock{opacity:1}
+#spitArc.lock .r1{stroke:#ffc243;stroke-width:3.4}
+#spitArc.lock .r2{stroke:#ef472d;stroke-width:2.6}
+#spitArc.lock .arc{stroke-width:2.2}
 
 #snowDust{opacity:.38}
 
@@ -310,3 +316,37 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #rpTrans.go .l1{animation:rpCard .6s 1.9s ease-out forwards}#rpTrans.go .l2{animation:rpCard .6s 2.9s ease-out forwards}#rpTrans.go .l3{animation:rpCard .6s 3.9s ease-out forwards;color:#9ce5dc}
 #rpTrans small{display:block;margin-top:1.1em;font:600 3cqw Barlow;letter-spacing:.12em;color:#fff1d288}
 @media(prefers-reduced-motion:reduce){#rpTrans .loom i,#rpTrans .card,#rpTrans p{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* Gecis efektleri: gidilen yol altinla dolar, varilan durak parlar, kilim tozlari yukselir, baslikta isik suzulur */
+#rpTrans .trail{fill:none;stroke:#ffc243;stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 0 3px #ffc24399)}
+#rpTrans .node .burst{fill:none;stroke:#ffc243;stroke-width:2;opacity:0}
+#rpTrans .node.arrive{animation:rpNodePop .5s ease-out}
+#rpTrans .node.arrive .burst{animation:rpBurst .9s ease-out forwards}
+@keyframes rpNodePop{40%{scale:1.25}}
+@keyframes rpBurst{from{opacity:.9;scale:1}to{opacity:0;scale:2.6}}
+#rpTrans .motes{position:absolute;inset:0;pointer-events:none;opacity:0}
+#rpTrans.go .motes{animation:rpCard .8s 1.3s forwards}
+#rpTrans .motes i{position:absolute;bottom:-4%;width:1.6cqw;height:1.6cqw;rotate:45deg;background:#ffc243;opacity:0;animation:rpMote 4.6s linear infinite}
+#rpTrans .motes i:nth-child(3n){background:#9ce5dc;width:1.1cqw;height:1.1cqw}#rpTrans .motes i:nth-child(4n){background:#ef6a4a}
+#rpTrans .motes i:nth-child(1){left:6%;animation-delay:0s}#rpTrans .motes i:nth-child(2){left:14%;animation-delay:1.9s}#rpTrans .motes i:nth-child(3){left:22%;animation-delay:.7s}
+#rpTrans .motes i:nth-child(4){left:31%;animation-delay:2.8s}#rpTrans .motes i:nth-child(5){left:39%;animation-delay:1.2s}#rpTrans .motes i:nth-child(6){left:47%;animation-delay:3.4s}
+#rpTrans .motes i:nth-child(7){left:55%;animation-delay:.3s}#rpTrans .motes i:nth-child(8){left:62%;animation-delay:2.2s}#rpTrans .motes i:nth-child(9){left:70%;animation-delay:1.5s}
+#rpTrans .motes i:nth-child(10){left:77%;animation-delay:3.9s}#rpTrans .motes i:nth-child(11){left:84%;animation-delay:.9s}#rpTrans .motes i:nth-child(12){left:91%;animation-delay:2.6s}
+#rpTrans .motes i:nth-child(13){left:35%;animation-delay:4.1s}#rpTrans .motes i:nth-child(14){left:68%;animation-delay:3.1s}
+@keyframes rpMote{0%{translate:0 0;opacity:0}12%{opacity:.85}70%{opacity:.6}100%{translate:3cqw -105cqh;opacity:0}}
+#rpTrans h2{background:linear-gradient(100deg,#ffc243 40%,#fff6dc 50%,#ffc243 60%) 120% 0/250% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent}
+#rpTrans.go h2{animation:rpShine 1.4s 1.6s ease-in-out forwards}
+@keyframes rpShine{to{background-position:-20% 0}}
+@media(prefers-reduced-motion:reduce){#rpTrans .motes{display:none}}
+
+/* YANKI: ekran kenarinda turkuaz nabiz + dugmeden yayilan halka */
+#echoFlash{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 14cqw 2cqw #2fc3bb;background:radial-gradient(circle at 50% 58%,#9ce5dc22 0 12%,#0000 40%)}
+#echoFlash.on{animation:rpEchoFlash .9s ease-out}
+@keyframes rpEchoFlash{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
+#sonar{overflow:visible}
+#sonar::after{content:"";position:absolute;inset:-6%;border-radius:50%;border:.7cqw solid #9ce5dc;opacity:0;pointer-events:none}
+#sonar.fire::after{animation:rpSonarRing .8s ease-out}
+#sonar.fire svg{animation:rpSonarIcon .6s ease-out}
+@keyframes rpSonarRing{from{opacity:.95;scale:.9}to{opacity:0;scale:1.9}}
+@keyframes rpSonarIcon{30%{scale:1.25}}
+#rpTrans h2{display:inline-block;padding:0 .25em}

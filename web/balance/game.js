@@ -17238,6 +17238,20 @@ void main() {
     }
     return !1;
   }
+  // Nisan yardimi: tukuruk biraz daha hizli; hedef nisan konisindeyse (~11 derece) onune nisan alinir
+  var RP_SPIT_V = 22, RP_ASSIST = .2;
+  function rpAssist(L, ang) {
+    let best = null, bd = RP_ASSIST;
+    for (let f of L.pursuers) {
+      if (!f.live || f.flee) continue;
+      let dx = f.x - L.x, dz = f.z - L.z, d = Math.hypot(dx, dz);
+      if (d < 1.6 || d > 13) continue;
+      let t = d / RP_SPIT_V, a = Math.atan2(dx + (f.vx || 0) * t, dz + (f.vz || 0) * t),
+        diff = Math.abs(Math.atan2(Math.sin(a - ang), Math.cos(a - ang)));
+      if (diff < bd + d * .004) bd = diff, best = { ang: a, target: f };
+    }
+    return best;
+  }
   function mE(L, A, w = null) {
     if (L.spit > 0 || L.ended) return !1;
     if (L.water < 1) return L.dry = 1, !1;
@@ -17250,8 +17264,8 @@ void main() {
         x: A.x,
         y: A.y,
         z: A.z,
-        vx: BQ(P) * 19.6 + (w == null ? L.vx * .26 : 0),
-        vz: LQ(P) * 19.6 + (w == null ? L.vz * .26 : 0),
+        vx: BQ(P) * RP_SPIT_V + (w == null ? L.vx * .26 : 0),
+        vz: LQ(P) * RP_SPIT_V + (w == null ? L.vz * .26 : 0),
         vy: .42,
         age: 0,
         pool: 0,
@@ -17309,7 +17323,7 @@ void main() {
         w("wall", P), L.drops.splice(g, 1);
         continue;
       }
-      for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : 1.29) || P.y > 3.24 || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
+      for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : 1.45) || P.y > 3.24 || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
       !H && P.y <= .05 && (P.y = .047, P.pool = .82, w("splash", P)), P.pool && (P.pool -= A) <= 0 && L.drops.splice(g, 1);
     }
     for (let g = L.clouds.length - 1; g >= 0; g--) {
@@ -17467,14 +17481,14 @@ void main() {
     "RedCanyon": [1772, "@@asset:RedCanyon-5ca4976a.bin@@"],
     "SunGate": [4048, "@@asset:SunGate-bc4de54c.bin@@"],
     "Urn": [2132, "@@asset:Urn-a6c17e57.bin@@"],
-    "Amber": [480, "@@asset:Amber-9daabdda.bin@@"],
-    "Shield": [417, "@@asset:Shield-63d6fb6b.bin@@"],
-    "Dash": [382, "@@asset:Dash-9aadb3cd.bin@@"],
-    "Triple": [442, "@@asset:Triple-05e6c8a3.bin@@"],
+    "Amber": [798, "@@asset:Amber-e9118b69.bin@@"],
+    "Shield": [640, "@@asset:Shield-96eb77f0.bin@@"],
+    "Dash": [628, "@@asset:Dash-9c360707.bin@@"],
+    "Triple": [1264, "@@asset:Triple-84670118.bin@@"],
     "MistPine": [1864, "@@asset:MistPine-502efab0.bin@@"],
     "MossStone": [764, "@@asset:MossStone-01194e30.bin@@"],
     "StoneBridge": [9752, "@@asset:StoneBridge-ca220e89.bin@@"],
-    "Wool": [980, "@@asset:Wool-c8f88572.bin@@"],
+    "Wool": [4968, "@@asset:Wool-aedd454c.bin@@"],
     "Bell": [570, "@@asset:Bell-1823d015.bin@@"],
     "Thread": [906, "@@asset:Thread-a967e4c7.bin@@"],
     "Hoof": [160, "@@asset:Hoof-4bcc415c.bin@@"],
@@ -17926,7 +17940,7 @@ void main() {
         for (let J = 0; J < M.length; J++) {
           let C = M[J],
             U = (G.x - C.position.x) ** 2 + (G.z - C.position.z) ** 2;
-          C.visible = !(G.found & 1 << J) && U < (G.echo ? 900 : 85), C.visible && (C.rotation.y = .19 * EA(T * 1.64 + J), C.scale.setScalar((G.echo ? 1.28 : 1) + .058 * EA(T * 4)));
+          C.visible = !(G.found & 1 << J) && U < (G.echo ? 900 : 85), C.visible && (C.rotation.y = .19 * EA(T * 1.64 + J), C.scale.setScalar((G.echo ? 1.28 : 1) + .058 * EA(T * 4) + rpEchoPop(G, Math.sqrt(U))));
         }
         for (let J = 0; J < B.length; J++) {
           let C = G.pursuers[J],
@@ -18875,29 +18889,58 @@ void main() {
   function rpChevron(g, color, z, w, t = .16, y = .2) {
     for (let d of [-1, 1]) mA(g, color, d * w * .36, y, z, t, .06, w * .72, 0).rotation.y = -d * .79;
   }
-  // YANKI dalgasi: donerek genisleyen baklava halkasi (dis: turkuaz/altin, ic: krem)
+  // YANKI dalgasi v2: alpakadan art arda uc dalga cikar; her dalga genisleyip incelir. Dalga bir izden gecerken iz parlar.
+  var RP_ECHO_WAVES = [0, .38, .76], RP_ECHO_LIFE = 2.6, RP_ECHO_R = 24;
+  function rpEchoFronts(s) {
+    let e = 4 - s.echo, out = [];
+    if (!(s.echo > 0)) return out;
+    for (let w0 of RP_ECHO_WAVES) {
+      let p = (e - w0) / RP_ECHO_LIFE;
+      if (p >= 0 && p <= 1) out.push([1.2 + RP_ECHO_R * p, p]);
+    }
+    return out;
+  }
+  function rpEchoPop(s, d) {
+    let k = 0;
+    for (let [R] of rpEchoFronts(s)) k = Math.max(k, 1 - Math.abs(R - d) / 1.8);
+    return .45 * k;
+  }
+  function rpEchoDelay(d) {
+    let q = (d - 1.2) / RP_ECHO_R;
+    return q >= 1 ? -1 : RP_ECHO_LIFE * Math.max(0, q);
+  }
   function rpEchoRing(parent) {
     let root = hA(parent),
-      outer = [],
-      inner = [];
-    for (let i = 0; i < 20; i++) outer.push(rpDiamond(root, i % 2 ? RP_K.gold : RP_K.teal, 0, .17, 0, .42, .06));
-    for (let i = 0; i < 12; i++) inner.push(rpDiamond(root, RP_K.cream, 0, .16, 0, .24, .05));
+      waves = RP_ECHO_WAVES.map((w0, k) => {
+        let g = hA(root), outer = [], inner = [];
+        for (let i = 0; i < 24; i++) outer.push(rpDiamond(g, k === 1 ? (i % 2 ? RP_K.cream : RP_K.teal) : i % 2 ? RP_K.gold : RP_K.teal, 0, .17, 0, .42, .06));
+        if (k === 0) for (let i = 0; i < 12; i++) inner.push(rpDiamond(g, RP_K.cream, 0, .16, 0, .24, .05));
+        return { g, outer, inner };
+      }),
+      core = pw(root, "9ce5dc", 0, .05, 0, 1.6, .09, 24, 5);
+    core.rotation.x = Math.PI / 2;
     root.visible = !1;
     return (s, t) => {
       if (root.visible = s.echo > 0 && !s.complete, !root.visible) return;
-      let p = (4 - s.echo) % 2 / 2,
-        R = 1.2 + p * 19,
-        k = Math.max(.25, 1 - p * .75),
-        spin = t * .6;
+      let e = 4 - s.echo;
       root.position.set(s.x, 0, s.z);
-      outer.forEach((m, i) => {
-        let a = spin + i * Math.PI / 10;
-        m.position.set(Math.sin(a) * R, .17, Math.cos(a) * R), m.scale.setScalar(k * (1 + R * .03)), m.rotation.y = a + Math.PI / 4;
-      });
-      inner.forEach((m, i) => {
-        let a = -spin + i * Math.PI / 6,
-          r = R * .72;
-        m.position.set(Math.sin(a) * r, .16, Math.cos(a) * r), m.scale.setScalar(k), m.rotation.y = a + Math.PI / 4;
+      // alpakanin ayagindaki cikis halkasi: ilk anda parlayip soner
+      let c = Math.max(0, 1 - e / .9);
+      core.visible = c > 0, core.scale.setScalar(.6 + 1.6 * (1 - c));
+      waves.forEach(({ g, outer, inner }, k) => {
+        let p = (e - RP_ECHO_WAVES[k]) / RP_ECHO_LIFE;
+        if (g.visible = p >= 0 && p <= 1, !g.visible) return;
+        let R = 1.2 + RP_ECHO_R * p,
+          sz = Math.max(.15, 1 - p * .85) * (1 + R * .022) * (k ? .8 : 1),
+          spin = t * (k === 1 ? -.7 : .6);
+        outer.forEach((m, i) => {
+          let a = spin + i * Math.PI / 12;
+          m.position.set(Math.sin(a) * R, .17, Math.cos(a) * R), m.scale.setScalar(sz), m.rotation.y = a + Math.PI / 4;
+        });
+        inner.forEach((m, i) => {
+          let a = -spin + i * Math.PI / 6, r = R * .72;
+          m.position.set(Math.sin(a) * r, .16, Math.cos(a) * r), m.scale.setScalar(sz * .9), m.rotation.y = a + Math.PI / 4;
+        });
       });
     };
   }
@@ -20477,7 +20520,20 @@ void main() {
       B ?? (B = $E(L, f)), F = B, H.visible = v.visible = !1, f.visible = !0, F.reset(), M.reset(), J.set(0, 0, 0), UA = !0;
     }
     function wA() {
-      yI(I) && (aA.play("baa", .62), GL(cA, "jump"));
+      if (!yI(I)) return;
+      aA.play("baa", .45), GL(cA, "jump");
+      // dalganin her ize/takipciye ulastigi anda ses: iz icin can (yakinsa tiz), takipci icin tok kalimba; sag-sol konuma gore
+      let pings = [], add = (x, z, kind, j) => {
+        let d = Math.hypot(x - I.x, z - I.z), at = rpEchoDelay(d);
+        at >= 0 && pings.push({ delay: at, kind, pan: Math.max(-1, Math.min(1, (x - I.x) / 14)), note: kind === "relic" ? [96, 93, 91, 88, 86][Math.min(4, Math.floor(d / 6))] : 62 + 3 * (j % 3) });
+      };
+      if (I.chapter === 2) xL.forEach((r, j) => !(I.found & 1 << j) && add(r.x, r.z, "relic", j));
+      if (I.chapter === 3 && rpMarkers[I.bells]) add(rpMarkers[I.bells].x, rpMarkers[I.bells].z, "relic", 0);
+      I.pursuers.forEach((f, j) => f.live && !f.daze && add(f.x, f.z, "foe", j));
+      rpMusicFx.echo(pings);
+      let fl = BA("echoFlash"), so = BA("sonar");
+      fl && (fl.classList.remove("on"), void fl.offsetWidth, fl.classList.add("on"));
+      so && (so.classList.remove("fire"), void so.offsetWidth, so.classList.add("fire"));
     }
     function gA(X = !1, vA = cA.cleared ? 3 : cA.chapter) {
       if (rpSnowField) rpSnowField.visible = false;
@@ -20570,8 +20626,10 @@ void main() {
       !U && I.spit <= o && !I.ended && (I.started = !0, U = o, aA.play("lip"));
     }
     function O() {
-      let X = P.mouth();
-      (I.spinTime || c !== null) && (X.x = I.x + EA(c ?? I.angle) * 1.42, X.z = I.z + RA(c ?? I.angle) * 1.42), mE(I, X, c) ? (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
+      let X = P.mouth(),
+        rpA = c !== null ? rpAssist(I, c) : null,
+        ca = rpA ? rpA.ang : c;
+      (I.spinTime || ca !== null) && (X.x = I.x + EA(ca ?? I.angle) * 1.42, X.z = I.z + RA(ca ?? I.angle) * 1.42), mE(I, X, ca) ? (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
     }
     function FA(X, vA) {
       (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
@@ -20715,22 +20773,49 @@ void main() {
       box.hidden = !1;
       let W = box.clientWidth,
         H = box.clientHeight,
-        sx = Math.sin(rpAimAng),
-        sz = Math.cos(rpAimAng);
-      tw.set(I.x + sx * 9.4, .1, I.z + sz * 9.4).project(A), Qw.set(I.x + sx * 1.5, 2, I.z + sz * 1.5).project(A);
-      let ex = (.5 + .5 * tw.x) * W,
-        ey = (.5 - .5 * tw.y) * H,
-        mx = (.5 + .5 * Qw.x) * W,
-        my = (.5 - .5 * Qw.y) * H,
-        d = Math.hypot(ex - mx, ey - my),
-        cx = (mx + ex) / 2,
-        cy = (my + ey) / 2 - d * .22;
+        lock = rpAssist(I, rpAimAng),
+        ang = lock ? lock.ang : rpAimAng,
+        sx = Math.sin(ang),
+        sz = Math.cos(ang),
+        P = (x, y, z) => (tw.set(x, y, z).project(A), [(.5 + .5 * tw.x) * W, (.5 - .5 * tw.y) * H]),
+        y0 = 1.55 + (I.lift || 0),
+        reach = lock ? Math.hypot(lock.target.x - I.x, lock.target.z - I.z) : 99,
+        pts = [],
+        T = 0;
+      // gercek ucus yolu (yatay RP_SPIT_V, dikey .42, yercekimi 18) ekrana izdusurulur: her yonde dogru gorunur
+      for (; T < 1.2; T += .025) {
+        let y = y0 + .42 * T - 9 * T * T,
+          d = 1.42 + RP_SPIT_V * T;
+        if (y < 0 || d > reach) break;
+        pts.push(P(I.x + sx * d, y, I.z + sz * d));
+      }
+      let dEnd = Math.min(reach, 1.42 + RP_SPIT_V * T),
+        lx = I.x + sx * dEnd,
+        lz = I.z + sz * dEnd;
+      if (lock) {
+        let f = lock.target,
+          t = reach / RP_SPIT_V;
+        lx = f.x + (f.vx || 0) * t, lz = f.z + (f.vz || 0) * t;
+      }
+      let ring = (r, n) => {
+        let o = "";
+        for (let i = 0; i <= n; i++) {
+          let q = i / n * Math.PI * 2,
+            [u, v] = P(lx + Math.sin(q) * r, .06, lz + Math.cos(q) * r);
+          o += (i ? "L" : "M") + u.toFixed(1) + " " + v.toFixed(1);
+        }
+        return o + "Z";
+      };
       svg.setAttribute("viewBox", "0 0 " + W.toFixed(0) + " " + H.toFixed(0));
-      let g = svg.querySelector("linearGradient");
+      if (pts.length < 2) pts = [P(I.x, y0, I.z), P(lx, .3, lz)];
+      let [mx, my] = pts[0],
+        [ex, ey] = pts[pts.length - 1],
+        g = svg.querySelector("linearGradient");
       g.setAttribute("x1", mx.toFixed(1)), g.setAttribute("y1", my.toFixed(1)), g.setAttribute("x2", ex.toFixed(1)), g.setAttribute("y2", ey.toFixed(1));
-      svg.querySelector(".arc").setAttribute("d", "M" + mx.toFixed(1) + " " + my.toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + ex.toFixed(1) + " " + (ey - 6).toFixed(1));
-      let k = Math.min(.9, Math.max(.55, W / 600));
-      svg.querySelector(".land").setAttribute("transform", "translate(" + ex.toFixed(1) + " " + ey.toFixed(1) + ") scale(" + k.toFixed(2) + ")");
+      svg.querySelector(".arc").setAttribute("d", pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(""));
+      svg.querySelector(".r1").setAttribute("d", ring(lock ? 1.15 : .85, 20));
+      svg.querySelector(".r2").setAttribute("d", ring(lock ? .55 : .34, 12));
+      box.classList.toggle("lock", !!lock);
     }
     function jP() {
       SQ(), rpAimHud(), rpGateHud(), iA("timer", _f(I.t));
@@ -21078,18 +21163,24 @@ void main() {
       box.querySelectorAll(".node").forEach((n, k) => n.classList.toggle("done", k < kind));
       const road = box.querySelector(".road"),
         me = box.querySelector(".me"),
+        trail = box.querySelector(".trail"),
+        nodes = box.querySelectorAll(".node"),
         total = road.getTotalLength(),
         at = [0, .4, 1].map(f => f * total),
         from = at[kind - 1],
         to = at[kind],
         t0 = performance.now();
       clearTimeout(rpTransTimer), cancelAnimationFrame(rpTransRaf);
+      nodes.forEach(n => n.classList.remove("arrive"));
       box.hidden = !1, box.classList.remove("go", "out"), void box.offsetWidth, box.classList.add("go");
+      rpMusicFx.sting(kind);
       const step = now => {
         const k = Math.min(1, Math.max(0, (now - t0 - 1500) / 2400)),
           e = k * k * (3 - 2 * k),
           p = road.getPointAtLength(from + (to - from) * e);
         me.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + (p.y - 1.5 * Math.abs(Math.sin(k * 18))).toFixed(1) + ")");
+        trail && (trail.style.strokeDasharray = total.toFixed(1), trail.style.strokeDashoffset = (total - (from + (to - from) * e)).toFixed(1));
+        k >= 1 && nodes[kind] && !nodes[kind].classList.contains("arrive") && nodes[kind].classList.add("arrive");
         if (k < 1 && !box.hidden) rpTransRaf = requestAnimationFrame(step);
       };
       rpTransRaf = requestAnimationFrame(step);
@@ -21197,24 +21288,67 @@ void main() {
     // ---- Arka plan muzigi (rpMusicCore: Web Audio ile uretilir, dosya yok) ----
 // Rushpaca adaptive music. Pure Web Audio synthesis, no files.
 // rpMusicCore(ctx,dest) -> {schedule(until), theme(n,t), intensity(x,t), level(x,t)}
+// ---- Muzik v2: gercek enstruman ornekleri (FluidR3_GM, CC BY 3.0, Frank Wen) + sentez yedegi ----
+// Her enstruman tek mp3 "sprite": notalar sabit araliklarla dizili. Yuklenene kadar eski sentez sesler calar.
+const RP_SF = {
+ guitar: ["@@asset:sf-guitar.mp3@@", 38, 3, 17, 1.9],
+ ney: ["@@asset:sf-ney.mp3@@", 57, 3, 11, 2.4],
+ pan: ["@@asset:sf-pan.mp3@@", 60, 3, 12, 2.2],
+ kalimba: ["@@asset:sf-kalimba.mp3@@", 57, 3, 13, 1.5],
+ harp: ["@@asset:sf-harp.mp3@@", 43, 3, 18, 2.2],
+ strings: ["@@asset:sf-strings.mp3@@", 36, 4, 11, 3],
+ choir: ["@@asset:sf-choir.mp3@@", 48, 4, 8, 3],
+ bells: ["@@asset:sf-bells.mp3@@", 60, 4, 8, 3],
+ celesta: ["@@asset:sf-celesta.mp3@@", 72, 4, 8, 1.8],
+ taiko: ["@@asset:sf-taiko.mp3@@", 48, 7, 2, 1.2]
+};
 function rpMusicCore(ctx,dest){
  const mtof=m=>440*Math.pow(2,(m-69)/12);
  const master=ctx.createGain();master.gain.value=0;master.connect(dest);
  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.connect(master);
- const base=ctx.createGain(),chase=ctx.createGain();chase.gain.value=0;base.connect(comp);chase.connect(comp);
- // small generated hall
+ // YANKI/gecislerde muzigi bogan alcak geciren filtre
+ const duck=ctx.createBiquadFilter();duck.type='lowpass';duck.frequency.value=18000;duck.Q.value=.7;duck.connect(comp);
+ const base=ctx.createGain(),chase=ctx.createGain();chase.gain.value=0;base.connect(duck);chase.connect(duck);
+ // efekt yolu: muzik seviyesinden bagimsiz (gecis ve YANKI sesleri muzik kisikken de duyulur)
+ const fxOut=ctx.createGain();fxOut.gain.value=.8;fxOut.connect(dest);
  const rev=ctx.createConvolver(),wet=ctx.createGain();wet.gain.value=.32;
  {const len=Math.floor(ctx.sampleRate*2.6),b=ctx.createBuffer(2,len,ctx.sampleRate);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);let s=7+c*13;for(let i=0;i<len;i++){s=(s*16807)%2147483647;d[i]=((s/2147483647)*2-1)*Math.pow(1-i/len,3.2)}}
   rev.buffer=b}
  wet.connect(rev);rev.connect(comp);
+ const fxWet=ctx.createGain();fxWet.gain.value=.5;const fxRev=ctx.createConvolver();fxRev.buffer=rev.buffer;fxWet.connect(fxRev);fxRev.connect(fxOut);
+ // YANKI icin gercek eko: iki yana atilan geri beslemeli gecikme
+ const echoIn=ctx.createGain();echoIn.connect(fxOut);
+ {const mk=(time,pan)=>{const d=ctx.createDelay(1.5),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+   d.delayTime.value=time;fb.gain.value=.48;lp.type='lowpass';lp.frequency.value=2600;
+   echoIn.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(p);if(p.pan)p.pan.value=pan;p.connect(fxOut);p.connect(fxWet)};
+  mk(.33,-.55);mk(.5,.55)}
  const noise=(()=>{const n=ctx.sampleRate,b=ctx.createBuffer(1,n,n),d=b.getChannelData(0);let s=99;for(let i=0;i<n;i++){s=(s*16807)%2147483647;d[i]=(s/2147483647)*2-1}return b})();
  function env(g,t,a,peak,dec,hold=0){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);if(hold)g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+dec);}
- function vca(bus,send){const g=ctx.createGain();g.connect(bus);if(send){const s=ctx.createGain();s.gain.value=send;g.connect(s);s.connect(wet)}return g}
+ function vca(bus,send,wetBus=wet){const g=ctx.createGain();g.connect(bus);if(send){const s=ctx.createGain();s.gain.value=send;g.connect(s);s.connect(wetBus)}return g}
  function osc(type,f,t,end,to){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(to);o.start(t);o.stop(end);return o}
  function noiseSrc(t,end,to){const s=ctx.createBufferSource();s.buffer=noise;s.loop=true;s.connect(to);s.start(t,Math.random()*.5);s.stop(end);return s}
+ // ---- ornek yukleyici ----
+ const SF={};
+ for(const k in RP_SF){const [b64,first,step,count,slot]=RP_SF[k];SF[k]={first,step,count,slot,buf:null,off:0};
+  try{const bytes=Uint8Array.from(atob(b64),q=>q.charCodeAt(0));
+   const ok=buf=>{const d=buf.getChannelData(0);let i=0;const lim=Math.min(d.length,Math.floor(buf.sampleRate*.25));while(i<lim&&Math.abs(d[i])<.004)i++;
+     SF[k].off=Math.max(0,i-16)/buf.sampleRate;SF[k].buf=buf};
+   const p=ctx.decodeAudioData(bytes.buffer,ok,()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ function smp(name,bus,t,m,v,dur=0,send=.25,rel=.35,wetBus=wet,pan=0){
+  const S=SF[name];if(!S||!S.buf)return false;
+  const k=Math.max(0,Math.min(S.count-1,Math.round((m-S.first)/S.step))),root=S.first+k*S.step,rate=Math.pow(2,(m-root)/12);
+  const src=ctx.createBufferSource();src.buffer=S.buf;src.playbackRate.value=rate;
+  let g=vca(bus,send,wetBus);
+  if(pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;p.connect(g);src.connect(p)}else src.connect(g);
+  const full=(S.slot-.06)/rate,len=dur?Math.min(full,dur+rel):full;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);
+  if(dur&&len<full){g.gain.setValueAtTime(v,t+Math.max(.01,len-rel));g.gain.linearRampToValueAtTime(0,t+len)}
+  else{g.gain.setValueAtTime(v,t+len-.12);g.gain.linearRampToValueAtTime(0,t+len)}
+  src.start(t,S.off+k*S.slot);src.stop(t+len+.02);return true}
  const I={
-  pluck(bus,t,m,v=.3,send=.25){ // saz / ud
+  pluck(bus,t,m,v=.3,send=.25){ // ud/saz: once gitar ornegi
+   if(smp('guitar',bus,t,m,v*1.25,0,send))return;
    const g=vca(bus,send),f=ctx.createBiquadFilter();f.type='lowpass';f.Q.value=3;f.connect(g);
    f.frequency.setValueAtTime(4200,t);f.frequency.exponentialRampToValueAtTime(520,t+.32);
    osc('sawtooth',mtof(m),t,t+1.3,f);osc('square',mtof(m)*1.004,t,t+1.3,f).detune.value=6;
@@ -21224,20 +21358,27 @@ function rpMusicCore(ctx,dest){
    const g2=vca(bus,0);osc('sine',420,t,t+.08,g2);env(g2,t,.001,v*.35,.05);env(g,t,.001,v,.07)},
   clap(bus,t,v=.3){const g=vca(bus,.22),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.9;f.connect(g);noiseSrc(t,t+.3,f);
    g.gain.setValueAtTime(0,t);for(let k=0;k<3;k++){g.gain.setValueAtTime(v,t+k*.011);g.gain.exponentialRampToValueAtTime(.02,t+k*.011+.009)}g.gain.setValueAtTime(v*.8,t+.034);g.gain.exponentialRampToValueAtTime(.0001,t+.2)},
-  pad(bus,t,notes,dur,v=.12,cut=900,send=.4){
+  pad(bus,t,notes,dur,v=.12,cut=900,send=.4){ // yaylilar
+   if(SF.strings.buf){for(const m of notes)smp('strings',bus,t,m,v*1.6/notes.length+.02,dur,send,.9);return}
    const g=vca(bus,send),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;f.Q.value=.6;f.connect(g);
    for(const m of notes)for(const dt of [-8,8]){const o=osc('sawtooth',mtof(m),t,t+dur+2,f);o.detune.value=dt}
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/notes.length,t+Math.min(1.2,dur*.4));g.gain.setValueAtTime(v/notes.length,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+1.6)},
-  kalimba(bus,t,m,v=.25){const g=vca(bus,.35),g2=vca(bus,.2);osc('sine',mtof(m),t,t+1.8,g);osc('sine',mtof(m)*5.4,t,t+.4,g2);env(g,t,.002,v,1.5);env(g2,t,.001,v*.18,.22)},
-  ney(bus,t,m,dur,v=.16){
+  kalimba(bus,t,m,v=.25){if(smp('kalimba',bus,t,m,v*1.3,0,.35))return;
+   const g=vca(bus,.35),g2=vca(bus,.2);osc('sine',mtof(m),t,t+1.8,g);osc('sine',mtof(m)*5.4,t,t+.4,g2);env(g,t,.002,v,1.5);env(g2,t,.001,v*.18,.22)},
+  ney(bus,t,m,dur,v=.16){if(smp('ney',bus,t,m,v*1.9,dur,.5,.45))return;
    const g=vca(bus,.5),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;f.connect(g);
    const o=osc('triangle',mtof(m),t,t+dur+.6,f),lfo=ctx.createOscillator(),ld=ctx.createGain();lfo.frequency.value=5.2;ld.gain.setValueAtTime(0,t);ld.gain.linearRampToValueAtTime(mtof(m)*.006,t+dur*.5);
    lfo.connect(ld);ld.connect(o.frequency);lfo.start(t);lfo.stop(t+dur+.6);
    const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=mtof(m)*2;b.Q.value=2;const bg=ctx.createGain();bg.gain.value=.35;b.connect(bg);bg.connect(f);noiseSrc(t,t+dur+.6,b);
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.14);g.gain.setValueAtTime(v*.9,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.45)},
-  bell(bus,t,m,v=.2,len=3){const parts=[[1,1,len],[2.76,.38,len*.5],[5.4,.18,len*.25],[8.93,.07,len*.12]];
+  pan(bus,t,m,dur,v=.16){if(smp('pan',bus,t,m,v*1.7,dur,.5,.4))return;I.ney(bus,t,m,dur,v)},
+  harp(bus,t,m,v=.2){if(smp('harp',bus,t,m,v,0,.4))return;I.kalimba(bus,t,m,v*.8)},
+  bell(bus,t,m,v=.2,len=3){
+   if(m>=86?smp('celesta',bus,t,m,v*1.5,0,.5):smp('bells',bus,t,m,v*1.25,0,.5))return;
+   const parts=[[1,1,len],[2.76,.38,len*.5],[5.4,.18,len*.25],[8.93,.07,len*.12]];
    for(const [r,a,d] of parts){const g=vca(bus,.5);osc('sine',mtof(m)*r,t,t+d+.1,g);env(g,t,.002,v*a,d)}},
   choir(bus,t,notes,dur,v=.1){
+   if(SF.choir.buf){for(const m of notes)smp('choir',bus,t,m,v*2/notes.length+.03,dur,.6,1.1);return}
    const g=vca(bus,.6),f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();f1.type='bandpass';f1.frequency.value=750;f1.Q.value=1.6;f2.type='bandpass';f2.frequency.value=1150;f2.Q.value=2.2;
    const mix=ctx.createGain();mix.gain.value=1.4;f1.connect(mix);f2.connect(mix);mix.connect(g);
    for(const m of notes)for(const dt of [-11,0,11]){const o=osc('sawtooth',mtof(m),t,t+dur+2.2,f1);o.detune.value=dt;o.connect(f2)}
@@ -21245,57 +21386,68 @@ function rpMusicCore(ctx,dest){
   bass(bus,t,m,dur,v=.3){const g=vca(bus,.03),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=420;f.connect(g);osc('triangle',mtof(m),t,t+dur+.3,f);osc('sine',mtof(m),t,t+dur+.3,g);env(g,t,.006,v,dur+.2)},
   kick(bus,t,v=.6){const g=vca(bus,0),o=osc('sine',120,t,t+.4,g);o.frequency.exponentialRampToValueAtTime(42,t+.16);env(g,t,.002,v,.32)},
   shaker(bus,t,v=.12){const g=vca(bus,.1),f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=6500;f.connect(g);noiseSrc(t,t+.1,f);env(g,t,.008,v,.05)},
-  taiko(bus,t,v=.7){const g=vca(bus,.25),o=osc('sine',88,t,t+.7,g);o.frequency.exponentialRampToValueAtTime(46,t+.35);env(g,t,.003,v,.6);
-   const g2=vca(bus,.2),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=380;f.connect(g2);noiseSrc(t,t+.2,f);env(g2,t,.002,v*.5,.12)}
+  taiko(bus,t,v=.7){if(smp('taiko',bus,t,48,v*1.1,0,.25))return;
+   const g=vca(bus,.25),o=osc('sine',88,t,t+.7,g);o.frequency.exponentialRampToValueAtTime(46,t+.35);env(g,t,.003,v,.6);
+   const g2=vca(bus,.2),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=380;f.connect(g2);noiseSrc(t,t+.2,f);env(g2,t,.002,v*.5,.12)},
+  whoosh(bus,t,dur=1.3,v=.25,lo=260,hi=3400){const g=vca(bus,.4,fxWet),f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.connect(g);
+   f.frequency.setValueAtTime(lo,t);f.frequency.exponentialRampToValueAtTime(hi,t+dur*.55);f.frequency.exponentialRampToValueAtTime(lo*1.6,t+dur);noiseSrc(t,t+dur+.1,f);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.45);g.gain.linearRampToValueAtTime(0,t+dur)}
  };
  const _=null;
- // ---------- 01 Çöl: Hicaz on D, saz + darbuka ----------
+ // ---------- 01 Col: Hicaz (D), ud gibi gitar + darbuka + yaylı dem + ney karsi ezgi ----------
  const hicaz=[62,63,66,67,69,70,72,74,75,78,79];
  const dPh=[[0,_,2,_,3,_,4,_,3,_,2,1,2,_,_,_],[4,_,5,_,4,3,2,_,3,_,2,_,1,_,0,_],[7,_,_,6,5,_,4,_,5,4,3,_,2,_,_,_],[2,3,4,_,3,2,1,_,2,_,1,_,0,_,_,_]];
  const dOrder=[0,1,0,3,2,1,2,3];
- // ---------- 02 Sisli Vadi: D dorian, kalimba + ney ----------
+ const dNey={4:[[0,69,8],[8,70,4],[12,69,4]],5:[[0,67,12],[12,66,4]],6:[[0,63,8],[8,66,8]],7:[[0,62,15]]};
+ // ---------- 02 Sisli Vadi: D dorian, kalimba + ney + arp + pan flut cevabi ----------
  const vCh=[[50,62,65,69],[48,60,64,67],[46,58,62,65],[48,60,64,67]];
  const vNey={4:[[0,69,8],[8,67,4],[12,65,4]],5:[[0,64,12],[12,62,4]],6:[[0,65,8],[8,67,8]],7:[[0,69,14]],12:[[0,72,6],[6,74,2],[8,72,4],[12,69,4]],13:[[0,67,16]],14:[[0,65,6],[6,64,2],[8,62,8]],15:[[0,62,14]]};
- // ---------- 03 Karlı Dağlar: A minor, bells + choir ----------
+ const vPan={9:[[0,74,4],[4,72,2],[6,69,2],[8,67,8]],10:[[0,69,4],[4,72,4],[8,74,6],[14,76,2]],11:[[0,74,12]]};
+ // ---------- 03 Karli Daglar: A minor, can + koro + celesta + pan flut ----------
  const sCh=[[45,57,60,64],[41,57,60,65],[48,55,60,64],[43,55,59,62]];
  const sPent=[81,84,86,88,91,93,96];
+ const sPan={4:[[0,76,8],[8,79,8]],5:[[0,81,12],[12,79,4]],6:[[0,76,8],[8,74,8]],7:[[0,76,15]]};
  const themes=[null,
   {bpm:112,bars:8,play(bar,s,t,d){
     const B=base,C=chase,ph=dPh[dOrder[bar%8]][s];
-    if(s===0&&bar%4===0)I.pad(B,t,[38,45,50],d*64,.09,700);
-    if(ph!==null)I.pluck(B,t,hicaz[ph],.26);
-    if(s===0)I.pluck(B,t,50,.22,.1);if(s===8&&bar%2)I.pluck(B,t,45,.18,.1);
+    if(s===0)I.pad(B,t,bar%2?[45,50,57]:[38,45,50],d*16,.08,700);
+    if(ph!==null)I.pluck(B,t,hicaz[ph],.24);
+    if(s===0)I.pluck(B,t,50,.2,.1);if(s===8&&bar%2)I.pluck(B,t,45,.17,.1);
+    const n=dNey[bar%8];if(n)for(const [st,m,len] of n)if(st===s)I.ney(B,t,m,len*d,.12);
     if(s===0||s===8)I.doum(B,t,.5);if(s===2||s===6||s===12)I.tek(B,t,.22);
-    // chase layer
     if(s%2===1)I.tek(C,t,.1+(s%4===3?.06:0));if(s===4||s===12)I.clap(C,t,.32);if(s===10||s===14)I.doum(C,t,.45);
-    if(s%2===0)I.pluck(C,t,[50,50,53,50,55,50,53,57][(s>>1)%8]-12,.16,.05);
+    if(s%2===0)I.pluck(C,t,[50,50,53,50,55,50,53,57][(s>>1)%8]-12,.15,.05);
   }},
   {bpm:94,bars:16,play(bar,s,t,d){
     const B=base,C=chase,ch=vCh[bar%4];
-    if(s===0){I.pad(B,t,ch.slice(1),d*16,.1,1100,.5);I.bass(B,t,ch[0],d*14,.22)}
-    if(s%2===0){const arp=[1,2,3,2,1,2,3,2][(s>>1)];I.kalimba(B,t,ch[arp]+12,.16+(s===0?.06:0))}
+    if(s===0){I.pad(B,t,ch.slice(1),d*16,.09,1100,.5);I.bass(B,t,ch[0],d*14,.22)}
+    if(s===0&&bar%4===0)for(let k=0;k<4;k++)I.harp(B,t+k*d*.5,ch[k]+12,.14-k*.015);
+    if(s%2===0){const arp=[1,2,3,2,1,2,3,2][(s>>1)];I.kalimba(B,t,ch[arp]+12,.14+(s===0?.05:0))}
     const n=vNey[bar%16];if(n)for(const [st,m,len] of n)if(st===s)I.ney(B,t,m,len*d);
+    const p=vPan[bar%16];if(p)for(const [st,m,len] of p)if(st===s)I.pan(B,t,m,len*d,.12);
     if(s===0||s===8||(s===6&&bar%2))I.kick(C,t,.5);if(s%2===0)I.shaker(C,t,.08+(s%4===2?.05:0));
     if(s%4===2)I.bass(C,t,ch[0],d*1.5,.2);if(s===4||s===12)I.clap(C,t,.14);
   }},
   {bpm:76,bars:8,play(bar,s,t,d){
     const B=base,C=chase,ch=sCh[bar%4];
-    if(s===0){I.choir(B,t,ch.slice(1),d*16,.09);I.bass(B,t,ch[0],d*15,.14)}
+    if(s===0){I.choir(B,t,ch.slice(1),d*16,.09);I.bass(B,t,ch[0],d*15,.14);I.pad(B,t,[ch[0]],d*16,.06,600,.3)}
     const seed=(bar*7+s*3)%11;
-    if((s===0||s===6||s===10)&&!(bar%2&&s===6))I.bell(B,t,sPent[(bar*2+s+seed)%5]+(s===0?0:12)-12,.11,3.2);
+    if((s===0||s===6||s===10)&&!(bar%2&&s===6))I.bell(B,t,sPent[(bar*2+s+seed)%5]+(s===0?-12:0),.1,3.2);
     if(s%4===2&&bar%4===3)I.bell(B,t,sPent[(s>>2)+2]+12,.05,1.5);
+    const p=sPan[bar%8];if(p)for(const [st,m,len] of p)if(st===s)I.pan(B,t,m,len*d,.1);
     if(s===0||s===6||(s===8&&bar%2)||s===11)I.taiko(C,t,s===0?.6:.4);
     if(s%2===0)I.bass(C,t,ch[0]+12,d*1.2,.12);if(s%4===0)I.bell(C,t,93+(s===8?3:0),.04,.6);
   }}
  ];
- let th=1,step=0,next=0,pending=0;
+ const KEYS=[null,[62,66,69,74,78,81],[62,65,69,72,74,77],[57,60,64,69,72,76]];
+ let th=1,step=0,next=0,pending=0,lvl=0,hold=0;
  return {
   get ctx(){return ctx},
   schedule(until){
    if(!next)next=ctx.currentTime+.06;
    while(next<until){
     const T=themes[th],d=60/T.bpm/4,bar=Math.floor(step/16)%T.bars,s=step%16;
-    if(s===0&&pending){th=pending;pending=0;step=0;master.gain.setTargetAtTime(lvl,next,.6);continue}
+    if(s===0&&pending){th=pending;pending=0;step=0;master.gain.setTargetAtTime(next<hold?lvl*.18:lvl,next,.6);if(next<hold)master.gain.setTargetAtTime(lvl,hold-.4,.8);continue}
     try{T.play(bar,s,next,d)}catch(e){}
     next+=d;step++;
    }
@@ -21306,16 +21458,38 @@ function rpMusicCore(ctx,dest){
    pending=n;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.3);
   },
   intensity(x,t=ctx.currentTime){chase.gain.setTargetAtTime(x,t,.7)},
-  level(x,t=ctx.currentTime){lvl=x;if(!pending||pending===th)master.gain.setTargetAtTime(x,t,.5)},
-  reset(){next=0;step=0}
+  level(x,t=ctx.currentTime){lvl=x;if(t<hold)return;if(!pending||pending===th)master.gain.setTargetAtTime(x,t,.5)},
+  reset(){next=0;step=0},
+  // Bolum gecisi: kilim dokunurken firca sesi, sonraki bolumun gamindan arp, her satira bir cinlama, sonunda ezgi
+  sting(kind,t=ctx.currentTime+.05){
+   const k=kind===2?3:2,sc=KEYS[k];
+   hold=t+6;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(lvl*.18,t,.25);master.gain.setTargetAtTime(lvl,t+5.6,.8);
+   I.whoosh(fxOut,t,1.25,.22);I.whoosh(fxOut,t+5.7,.9,.12,400,2200);
+   for(let i=0;i<10;i++)I.harp(fxOut,t+.1+i*.085,sc[i%6]+12*Math.floor(i/6)-12,.16-i*.006);
+   [1.9,2.9,3.9].forEach((x,i)=>I.bell(fxOut,t+x,sc[[3,4,5][i]]+12,.07));
+   if(kind===2){I.pan(fxOut,t+1.2,69,.9,.16);I.pan(fxOut,t+2.1,72,.6,.14);I.pan(fxOut,t+2.7,76,1.8,.16);I.bell(fxOut,t+4.6,57,.16);I.choir(fxOut,t+4.4,[57,64,69],1.8,.1)}
+   else{I.ney(fxOut,t+1.2,62,.9,.16);I.ney(fxOut,t+2.1,65,.6,.14);I.ney(fxOut,t+2.7,69,1.8,.16);I.harp(fxOut,t+4.6,50,.2);I.pad(fxOut,t+4.4,[50,57,62],1.8,.1,900,.5)}
+  },
+  // YANKI: alcak tok vurus + can, iki yana yansiyan eko; muzik bir an bogulup geri acilir
+  echo(pings,t=ctx.currentTime+.02){
+   duck.frequency.cancelScheduledValues(t);duck.frequency.setValueAtTime(18000,t);duck.frequency.exponentialRampToValueAtTime(650,t+.12);duck.frequency.setTargetAtTime(18000,t+.7,.55);
+   I.taiko(echoIn,t,.75);I.bell(echoIn,t+.02,th===3?57:62,.3);I.bell(echoIn,t+.02,(th===3?57:62)+19,.08);
+   I.whoosh(fxOut,t,.9,.1,1800,7000);
+   for(const p of pings||[]){
+    const at=t+p.delay;
+    if(p.kind==='relic')smp('celesta',fxOut,at,p.note,.22,0,.6,.35,fxWet,p.pan)||I.bell(fxOut,at,p.note,.08,1.2);
+    else smp('kalimba',fxOut,at,p.note,.16,0,.4,.35,fxWet,p.pan)||I.tek(fxOut,at,.2);
+   }
+  }
  };
- var lvl=0;
 }
 
+const rpMusicFx={core:null,sting(k){try{this.core&&this.core.sting(k)}catch(e){}},echo(p){try{this.core&&this.core.echo(p)}catch(e){}}};
 const rpMusic=(()=>{let core=null,li=-1,ll=-1;
  return (st,mode)=>{
-  const bus=aA.bellBus&&aA.bellBus();if(!bus)return;
+  const bus=aA.bellBus&&aA.bellBus();if(!bus){rpMusicFx.core=null;return}
   if(!core||core.ctx!==bus.ctx){core=rpMusicCore(bus.ctx,bus.dest);li=ll=-1}
+  rpMusicFx.core=core;
   if(core.ctx.state!=='running')return;
   core.theme(st.chapter||1);
   let near=99;for(const e of st.pursuers||[])if(e.live&&!e.daze&&!e.stun){const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<near)near=d}
