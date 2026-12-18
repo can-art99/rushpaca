@@ -42,6 +42,23 @@ else:
     sys.exit("Derleme zamanında işlenmedi")
 
 bid = build["id"]
+
+notes_file = os.environ.get("NOTES_FILE", "ios/TestFlight-notlar.txt")
+if os.path.exists(notes_file):
+    notes = open(notes_file, encoding="utf-8").read().strip()[:4000]
+    locs = call("GET", f"/builds/{bid}/betaBuildLocalizations")["data"]
+    if locs:
+        for l in locs:
+            call("PATCH", f"/betaBuildLocalizations/{l['id']}", {"data": {"type": "betaBuildLocalizations",
+                 "id": l["id"], "attributes": {"whatToTest": notes}}})
+    else:
+        locale = call("GET", f"/apps/{app}")["data"]["attributes"].get("primaryLocale") or "tr"
+        call("POST", "/betaBuildLocalizations", {"data": {"type": "betaBuildLocalizations",
+             "attributes": {"locale": locale, "whatToTest": notes},
+             "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
+    print("test notları yazıldı")
+if os.environ.get("NOTES_ONLY"):
+    sys.exit(0)
 if build["attributes"].get("usesNonExemptEncryption") is None:
     call("PATCH", f"/builds/{bid}", {"data": {"type": "builds", "id": bid,
          "attributes": {"usesNonExemptEncryption": False}}})

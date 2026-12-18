@@ -9,6 +9,9 @@ on:
         type: boolean
         description: 'TestFlight’a imzalı sürüm yükle'
         default: false
+      notes_for_build:
+        description: 'Sadece bu derlemenin test notlarını güncelle (ör. 22.1); boşsa normal akış'
+        default: ''
       bundle_id:
         description: 'App Store Connect Bundle ID'
         default: com.canart99.rushpaca
@@ -16,7 +19,31 @@ on:
 permissions:
   contents: read
 jobs:
+  notes:
+    if: github.event_name == 'workflow_dispatch' && inputs.notes_for_build != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: TestFlight notlarını güncelle
+        env:
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+          BUILD_VERSION: ${{ inputs.notes_for_build }}
+          NOTES_ONLY: '1'
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_VERSION" =~ ^[0-9]+\.[0-9]+$ ]]
+          umask 077
+          export P8_PATH="$RUNNER_TEMP/key.p8"
+          printf '%s\n' "$P8" > "$P8_PATH"
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_testflight.py
   build:
+    if: github.event_name != 'workflow_dispatch' || inputs.notes_for_build == ''
     runs-on: macos-26
     timeout-minutes: 50
     steps:

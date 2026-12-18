@@ -1,0 +1,23 @@
+Yenilikler
+• Alpaka biraz daha ince.
+• Tükürük artık engellerden geçmiyor; alçak engellerin üstünden atılabiliyor, testiler yine kırılıyor.
+• Tükürük deposu: tükürük sınırlı. Çölde su kenarında dolar, diğer bölümlerde yavaşça kendiliğinden dolar.
+• Basılı tutunca tükürme biraz yavaşladı.
+• Çöl: Güneş Kapısı 20 tilki ve 1:30 sürenin sonunda açılır. Tilkiler daha seyrek gelir.
+• Karlı dağda artık kutup ayısı kovalıyor.
+• Kapı ekranda değilken yönünü gösteren işaret eklendi.
+• Yeni nişan çizgisi ve küçük tehlike uyarısı (görüşü kapatmıyor).
+• Yeni Güneş Kapısı modeli; vadide yosunlu kayalar, eğrelti otları, mantarlar, çiçekler ve devrik kütükler.
+• Müzik ve yeni görsel efektler.
+• Bölümler arasında hikâyeli geçiş sahnesi (dokunarak geçilebilir).
+• Kırmızı elma +1 can verir (en fazla 3).
+
+Düzeltmeler
+• Alpaka dururken zıplıyor gibi görünmüyor.
+• Çöl bitince bölüm seçme ekranında "Tamamlandı" yazıyor.
+• Koşarken çıkan adım sesi kaldırıldı.
+
+Lütfen dene
+• Bölüm geçişleri ve hikâye metinleri
+• Tükürük deposu dengesi, su kenarında dolma
+• Kutup ayısı kovalaması
