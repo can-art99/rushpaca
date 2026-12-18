@@ -70,9 +70,12 @@ groups = [g for g in call("GET", f"/apps/{app}/betaGroups?limit=50")["data"] if 
 if GROUP:
     groups = [g for g in groups if g["attributes"]["name"] == GROUP] or groups
 for g in groups:
-    try:
-        call("POST", f"/betaGroups/{g['id']}/relationships/builds", {"data": [{"type": "builds", "id": bid}]})
-        print("gruba eklendi:", g["attributes"]["name"])
-    except urllib.error.HTTPError:
-        print("gruba eklenemedi (zaten ekli olabilir):", g["attributes"]["name"])
+    # Derleme yeni islenince Apple birkac dakika "bulunamadi" diyebiliyor: araliklarla yeniden dene
+    for attempt in range(10):
+        try:
+            call("POST", f"/betaGroups/{g['id']}/relationships/builds", {"data": [{"type": "builds", "id": bid}]})
+            print("gruba eklendi:", g["attributes"]["name"]); break
+        except urllib.error.HTTPError:
+            if attempt == 9: print("gruba eklenemedi:", g["attributes"]["name"])
+            else: time.sleep(30)
 if not groups: print("Dahili grup bulunamadı")
