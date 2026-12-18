@@ -1,23 +1,13 @@
 Yenilikler
-• Alpaka biraz daha ince.
-• Tükürük artık engellerden geçmiyor; alçak engellerin üstünden atılabiliyor, testiler yine kırılıyor.
-• Tükürük deposu: tükürük sınırlı. Çölde su kenarında dolar, diğer bölümlerde yavaşça kendiliğinden dolar.
-• Basılı tutunca tükürme biraz yavaşladı.
-• Çöl: Güneş Kapısı 20 tilki ve 1:30 sürenin sonunda açılır. Tilkiler daha seyrek gelir.
-• Karlı dağda artık kutup ayısı kovalıyor.
-• Kapı ekranda değilken yönünü gösteren işaret eklendi.
-• Yeni nişan çizgisi ve küçük tehlike uyarısı (görüşü kapatmıyor).
-• Yeni Güneş Kapısı modeli; vadide yosunlu kayalar, eğrelti otları, mantarlar, çiçekler ve devrik kütükler.
-• Müzik ve yeni görsel efektler.
-• Bölümler arasında hikâyeli geçiş sahnesi (dokunarak geçilebilir).
-• Kırmızı elma +1 can verir (en fazla 3).
+• Müzik yenilendi: gerçek enstrüman örnekleri. Çölde ud gibi gitar, darbuka, yaylılar ve ney; Sisli Vadi'de kalimba, ney, arp ve pan flüt; Karlı Dağlar'da çanlar, koro, celesta ve taiko.
+• Bölüm geçişlerinde kısa bir geçiş ezgisi çalar.
 
 Düzeltmeler
-• Alpaka dururken zıplıyor gibi görünmüyor.
-• Çöl bitince bölüm seçme ekranında "Tamamlandı" yazıyor.
-• Koşarken çıkan adım sesi kaldırıldı.
+• Karlı Dağlar'da ayı kaçınca "KURT KAÇTI" yerine "AYI KAÇTI" yazıyor.
+• Yakındaki kurt ve ayı artık tilki gibi havlamıyor; kalın bir hırlama sesi çıkıyor.
+• Karlı Dağlar'a gelince ana menüdeki açıklama çöl yerine dağ görevini yazıyor.
+• Karlı Dağlar giriş metnine kutup ayıları eklendi.
 
 Lütfen dene
-• Bölüm geçişleri ve hikâye metinleri
-• Tükürük deposu dengesi, su kenarında dolma
-• Kutup ayısı kovalaması
+• Üç bölümün müziği ve ses dengesi
+• Çöl → Vadi ve Vadi → Dağ geçişleri
