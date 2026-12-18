@@ -46,16 +46,17 @@ bid = build["id"]
 notes_file = os.environ.get("NOTES_FILE", "ios/TestFlight-notlar.txt")
 if os.path.exists(notes_file):
     notes = open(notes_file, encoding="utf-8").read().strip()[:4000]
+    # Apple alan adı: yeni API "whatsNew", eski "whatToTest"
+    field = lambda l: "whatToTest" if "whatToTest" in l.get("attributes", {}) else "whatsNew"
     locs = call("GET", f"/builds/{bid}/betaBuildLocalizations")["data"]
-    print("mevcut yerelleştirmeler:", json.dumps(locs)[:800])
     if locs:
         for l in locs:
             call("PATCH", f"/betaBuildLocalizations/{l['id']}", {"data": {"type": "betaBuildLocalizations",
-                 "id": l["id"], "attributes": {"whatToTest": notes}}})
+                 "id": l["id"], "attributes": {field(l): notes}}})
     else:
         locale = call("GET", f"/apps/{app}")["data"]["attributes"].get("primaryLocale") or "tr"
         call("POST", "/betaBuildLocalizations", {"data": {"type": "betaBuildLocalizations",
-             "attributes": {"locale": locale, "whatToTest": notes},
+             "attributes": {"locale": locale, "whatsNew": notes},
              "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
     print("test notları yazıldı")
 if os.environ.get("NOTES_ONLY"):
