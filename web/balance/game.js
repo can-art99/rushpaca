@@ -17478,7 +17478,14 @@ void main() {
     "Bell": [570, "@@asset:Bell-1823d015.bin@@"],
     "Thread": [906, "@@asset:Thread-a967e4c7.bin@@"],
     "Hoof": [160, "@@asset:Hoof-4bcc415c.bin@@"],
-    "Scarf": [1084, "@@asset:Scarf-cc10a831.bin@@"]
+    "Scarf": [1084, "@@asset:Scarf-cc10a831.bin@@"],
+    "SunGateV2": [6940, "@@asset:SunGateV2-fc2b4eac.bin@@"],
+    "SunGateOpen": [7160, "@@asset:SunGateOpen-975f52ec.bin@@"],
+    "MossRock": [1705, "@@asset:MossRock-cc4c7dfd.bin@@"],
+    "Fern": [480, "@@asset:Fern-4db745b4.bin@@"],
+    "Mushrooms": [1290, "@@asset:Mushrooms-7166e83c.bin@@"],
+    "MossLog": [1046, "@@asset:MossLog-ec4e9cf1.bin@@"],
+    "Wildflower": [711, "@@asset:Wildflower-3d0ce3f9.bin@@"]
   };
   // Blender assets share the same vertex colors, flat normals and axes as the GLBs.
   const rpCache = new Map();
@@ -17529,7 +17536,7 @@ void main() {
   }
   function _E(parent) {
     const gate = hA(parent);
-    rpPlace(gate, 'SunGate', 0, 0, 0, 1.06);
+    rpPlace(gate, 'SunGateOpen', 0, 0, 0, 1.06);
     pw(gate, '58fff0', 0, .096, 0, 2.17, .13, 40, 6).rotation.x = Math.PI / 2;
     pw(gate, 'ffde85', 0, .106, 0, 1.85, .043, 40, 5).rotation.x = Math.PI / 2;
     sw(gate);
@@ -17610,9 +17617,38 @@ void main() {
     const under = rpUnderstory(parent),
       clusters = {
         MistPine: [],
-        MossStone: []
+        MossStone: [],
+        MossRock: [],
+        Fern: [],
+        Mushrooms: [],
+        Wildflower: [],
+        MossLog: []
       };
+    // Yeni vadi parcalari: tasin yarisi Quaternius yosunlu kayasi olur; egrelti, mantar, cicek ve kutuk ayri bir
+    // tohumla serpistirilir, boylece mevcut agac ve tas dizilimi degismez.
+    let rpSeed = 90127;
+    const rpRand = () => (rpSeed = rpSeed * 16807 % 2147483647) / 2147483647;
+    function decor(name, x, z, s, yaw) {
+      clusters[name].push({x, z, s, yaw});
+    }
     function plant(name, x, z, sz, yaw) {
+      if (name === 'MossStone' && (Math.abs(Math.round(x * 7.3 + z * 3.1)) % 2 === 0)) {
+        const s = sz * 1.35;
+        clusters.MossRock.push({x, z, s, yaw});
+        blocks.push({x, z, r: .62 * s});
+        return;
+      }
+      if (name === 'MistPine') {
+        const a = rpRand() * 6.283, d = 1.6 + rpRand() * 1.4, roll = rpRand();
+        if (roll < .38) decor('Fern', x + Math.cos(a) * d, z + Math.sin(a) * d, .8 + rpRand() * .5, rpRand() * 6);
+        else if (roll < .52) decor('Mushrooms', x + Math.cos(a) * d * .8, z + Math.sin(a) * d * .8, .7 + rpRand() * .5, rpRand() * 6);
+        else if (roll < .74) decor('Wildflower', x + Math.cos(a) * d, z + Math.sin(a) * d, .9 + rpRand() * .5, rpRand() * 6);
+        else if (roll < .79 && Math.abs(x) < 100 && Math.abs(z) < 110) {
+          const lx = x + Math.cos(a) * 3.2, lz = z + Math.sin(a) * 3.2, yaw2 = rpRand() * 6;
+          decor('MossLog', lx, lz, 1, yaw2);
+          for (const t of [-.8, .8]) blocks.push({x: lx + Math.cos(yaw2) * t, z: lz - Math.sin(yaw2) * t, r: .45});
+        }
+      }
       const s = sz / (name === 'MistPine' ? 4.2 : 1);
       clusters[name].push({
         x,
@@ -17659,7 +17695,7 @@ void main() {
         for (const p of list) {
           let dx = p.x - state.x,
             dz = p.z - state.z;
-          if (Math.abs(dx) > 31 || dz > 33 || dz < -52 || !seen(p.x, p.z, 1.33 * p.s, (name === "MistPine" ? 4.4 : 1.7) * p.s)) continue;
+          if (Math.abs(dx) > 31 || dz > 33 || dz < -52 || !seen(p.x, p.z, 1.33 * p.s, (name === "MistPine" ? 4.4 : name === "MossStone" || name === "MossRock" ? 1.7 : 1) * p.s)) continue;
           let fade = 1;
           if (dz > 0 && dz < 5.5 && Math.abs(dx) < 2.4) fade = .38 + .62 * XA(Math.max(Math.abs(dx) / 2.4, dz / 5.5));
           obj.position.set(p.x, 0, p.z);
@@ -18504,7 +18540,7 @@ void main() {
       rpPlace(I, "RedCanyon", o, 0, Q(-44, -34), Q(3.6, 5.92) * (Sw(o) < 8 ? .55 : 1), Q(-.5, .52));
     }
     for (const [x, z, size, rot] of [[-12, -21, 5.51, .15], [11, -23, 5.49, -.64], [8.51, -11, 2.71, .28], [-8, -12, 2.55, .12], [-5.37, -18, 2.41, -.3], [4.92, -17.8, 1.55, .43], [6.13, -6.41, 1.37, -.09], [-5.23, -5.42, 1.54, .05], [3.07, -4.46, .71, -.43]]) rpPlace(I, 'RedCanyon', x, -.11, z, size, rot);
-    rpPlace(I, 'SunGate', 2.01, .01, -12.84, .821, -.17);
+    rpPlace(I, 'SunGateV2', 2.01, .01, -12.84, .821, -.17);
     sw(I);
     for (const [x, z, size, a] of [[-4.29, -6.31, 1.17, .44], [-5.14, -9.72, 1.12, .71], [-6.73, -11.2, 1.37, 1], [4.73, -9.6, 1.18, 2.76], [3.36, -5.42, .76, 2.28], [-2.48, -3.91, .991, .11], [3.05, -2.9, .803, 2.33]]) rpPlace(B, 'OasisPalm', x, Math.max(-.21, s(x, z)) - .08, z, size, a);
     for (const [x, z, size, n, a] of [[1.38, -.91, .557, 1, -.17], [1.25, -.46, .318, 0, .23], [-1.22, -.33, .499, 0, .1], [-1.69, -1.47, .51, 1, .6], [2.22, -4.19, .73, 1, .2], [3.13, -4.9, .48, 0, .17], [3.8, -7.81, .91, 0, .1], [-3.12, -6.26, .72, 1, .16], [-3.4, -9, .63, 0, -.22], [-5.1, -12, .88, 1, -.3], [2.52, -15, .72, 1, .2], [-1.66, -6.34, .47, 1, .2]]) rpPlace(F, n ? 'Saguaro' : 'Bloom', x, s(x, z) - .027, z, size, a);
@@ -18725,7 +18761,7 @@ void main() {
         _ = .5 * (e + 4 * a - 3 * V),
         l = .5 * (V - a);
       for (let AA = 0; AA < g; AA += 3) {
-        let S = U ? J * XA((H[AA + 1] - 1.38) * 2.2) : J,
+        let S = U === 2 ? J * XA((.98 - H[AA + 1]) * 3) : U ? J * XA((H[AA + 1] - 1.38) * 2.2) : J,
           R = A === "hero" && AA < Q.count * 3,
           W = R ? rpSlim(H[AA + 1]) : 1,
           V = R ? rpTuck(H[AA + 1], H[AA + 2]) : 0;
@@ -18772,7 +18808,7 @@ void main() {
       P = Rw(P, E, 1 - Math.exp(-v * (E > P ? 18 : 13)));
       let J = XA(P / 2.4),
         C = XA((P - 2.1) / 4.65);
-      g += v * (.41 + P * .199) / (1 + Math.max(0, P - 8.3) * .046), A.sample("Idle", K), J > .001 && C < .999 && A.sample("Walk", g * sL.hero.clips.Walk.time, J), C > .001 && A.sample("Run", g * sL.hero.clips.Run.time, C);
+      g += v * (.41 + P * .199) / (1 + Math.max(0, P - 8.3) * .046), A.sample("Idle", K), J < .35 && A.sample("Idle", 0, 1 - J / .35, !0, 2), J > .001 && C < .999 && A.sample("Walk", g * sL.hero.clips.Walk.time, J), C > .001 && A.sample("Run", g * sL.hero.clips.Run.time, C);
       let U = T.lift * M;
       if (Q.material.opacity = .58 - .34 * U / zI, T.air && M > 0) {
         let e = 1 - T.air / df,
@@ -20349,7 +20385,7 @@ void main() {
       J = vQ();
     function C() {
       let X = cA.total >= XQ;
-      BA("play").querySelector("span").textContent = cA.chapter === 2 ? "MACERAYA DEVAM ET" : "OYNA", BA("chapters").hidden = false, BA("chooseValley").disabled = false, BA("chapterState").textContent = cA.cleared ? "Tamamland\u0131" : cA.chapter === 2 ? "A\xE7\u0131k" : "Dene", BA("total").textContent = cA.total, BA("skillStatus").textContent = X ? "A\xC7IK" : Math.min(cA.total, XQ) + " / " + XQ, BA("skillDetail").textContent = cA.chapter === 2 ? "Sisli Vadi \xB7 Be\u015F izi bul ve k\xF6pr\xFCy\xFC ge\xE7." : X ? "Oklu duvarlar\u0131 a\u015F, tilkileri geride b\u0131rak." : "Z\u0131plamay\u0131 a\xE7mak i\xE7in " + (XQ - cA.total) + " kehribar topla.", BA("skill").classList.toggle("ready", X);
+      BA("play").querySelector("span").textContent = cA.chapter === 2 ? "MACERAYA DEVAM ET" : "OYNA", BA("chapters").hidden = false, BA("chooseValley").disabled = false, BA("desertState").textContent = cA.chapter >= 2 || cA.cleared || cA.summit ? "Tamamland\u0131" : "\xC7\xF6l", BA("chapterState").textContent = cA.cleared ? "Tamamland\u0131" : cA.chapter === 2 ? "A\xE7\u0131k" : "Dene", BA("total").textContent = cA.total, BA("skillStatus").textContent = X ? "A\xC7IK" : Math.min(cA.total, XQ) + " / " + XQ, BA("skillDetail").textContent = cA.chapter === 2 ? "Sisli Vadi \xB7 Be\u015F izi bul ve k\xF6pr\xFCy\xFC ge\xE7." : X ? "Oklu duvarlar\u0131 a\u015F, tilkileri geride b\u0131rak." : "Z\u0131plamay\u0131 a\xE7mak i\xE7in " + (XQ - cA.total) + " kehribar topla.", BA("skill").classList.toggle("ready", X);
       rpHomeSync();
     }
     let U = 0,
@@ -20538,7 +20574,7 @@ void main() {
       (I.spinTime || c !== null) && (X.x = I.x + EA(c ?? I.angle) * 1.42, X.z = I.z + RA(c ?? I.angle) * 1.42), mE(I, X, c) ? (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
     }
     function FA(X, vA) {
-      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
+      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
     }
     function q(X) {
       if (I.complete) return;
@@ -20799,7 +20835,7 @@ void main() {
         for (let r = 0; r < NL; r++) qE(I, FQ, X / NL, dP, FA);
         rpFood(true, dP);
         let vg = AK(I, dP);
-        vg && aA.play(vg === "open" ? "passage" : "unlock", .7), vg === "open" && (v.position.set(I.gate.x, 0, I.gate.z), v.visible = !0), vg === "enter" && (cA.chapter = 2, cA.introSeen = true, rpAdd(0), j(), rpEnterValley(), i("arrival"));
+        vg && aA.play(vg === "open" ? "passage" : "unlock", .7), vg === "open" && (v.position.set(I.gate.x, 0, I.gate.z), v.visible = !0), vg === "enter" && (cA.chapter = 2, cA.introSeen = true, rpAdd(0), j(), rpEnterValley(), i("arrival"), rpTransition(1));
         let WP = uI(I);
         WP === "clue" && (aA.play("unlock", .65), rpTrace()), WP === "finish" && rpFinishBridge(), I.chapter === 3 && rpRoute(), I.ended && (W = .79, rA());
       }
@@ -21025,6 +21061,46 @@ void main() {
         I.toast = I.found === 31 ? 'TAŞ KÖPRÜYE ULAŞ' : 'İZLERİN KAYITLI  ·  YANKIYI DENE';
       }
     }
+    // Bolum gecisi ara sahnesi: oyun arkada duraklatilmis sayfanin ustunde oynar, dokununca gecilir.
+    const RP_TRANS = {
+      1: ["01  →  02", "Kumdan sise", "Güneş Kapısı ardımda usulca kapandı.", "Kumların ötesinde serin bir sis yükseliyordu.", "Annemin kilimindeki desen beni vadiye çağırıyor."],
+      2: ["02  →  03", "Sisten kara", "Taş köprü geride kaldı, atkı rüzgârda dalgalandı.", "İzler karlı zirvelere doğru uzanıyor.", "Çanların sesini izlersem aileme ulaşacağım."]
+    };
+    let rpTransTimer = 0,
+      rpTransRaf = 0;
+    function rpTransition(kind, done) {
+      const box = BA("rpTrans"),
+        txt = RP_TRANS[kind];
+      if (!box || !txt) return done && done();
+      const card = box.querySelector(".card");
+      card.querySelector(".chap").textContent = txt[0], card.querySelector("h2").textContent = txt[1];
+      ["l1", "l2", "l3"].forEach((c, k) => card.querySelector("." + c).textContent = txt[2 + k]);
+      box.querySelectorAll(".node").forEach((n, k) => n.classList.toggle("done", k < kind));
+      const road = box.querySelector(".road"),
+        me = box.querySelector(".me"),
+        total = road.getTotalLength(),
+        at = [0, .4, 1].map(f => f * total),
+        from = at[kind - 1],
+        to = at[kind],
+        t0 = performance.now();
+      clearTimeout(rpTransTimer), cancelAnimationFrame(rpTransRaf);
+      box.hidden = !1, box.classList.remove("go", "out"), void box.offsetWidth, box.classList.add("go");
+      const step = now => {
+        const k = Math.min(1, Math.max(0, (now - t0 - 1500) / 2400)),
+          e = k * k * (3 - 2 * k),
+          p = road.getPointAtLength(from + (to - from) * e);
+        me.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + (p.y - 1.5 * Math.abs(Math.sin(k * 18))).toFixed(1) + ")");
+        if (k < 1 && !box.hidden) rpTransRaf = requestAnimationFrame(step);
+      };
+      rpTransRaf = requestAnimationFrame(step);
+      const close = () => {
+        if (box.hidden || box.classList.contains("out")) return;
+        box.classList.add("out"), clearTimeout(rpTransTimer), rpTransTimer = setTimeout(() => {
+          box.hidden = !0, box.classList.remove("go", "out"), done && done();
+        }, 480);
+      };
+      box.onclick = close, rpTransTimer = setTimeout(close, 6300);
+    }
     function rpFinishBridge() {
       if (!I.trial) {
         cA.cleared = true;
@@ -21035,6 +21111,7 @@ void main() {
       t();
       aA.play('passage', .7);
       i('complete');
+      rpTransition(2);
     }
     function rpButtonSetup() {
       PA('openAlbum', () => rpOpenAlbum(''));

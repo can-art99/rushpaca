@@ -16,7 +16,7 @@ for(const [path,main] of [['index.html',true],['test/can-dengesi/index.html',fal
   state.data.checkpoint=3
   state.store()
   assert.equal(load().data.tapestry,7)
-  assert.equal(js.includes('function rpFood('),!main)
+  assert.equal(js.includes('function rpFood('),true) // elmalar 2026-12-18 itibariyla ana oyunda da var
   console.log(path,'OK')
 }
 assert.equal(JSON.parse(data['rushpaca.kilim.desert.1']).total,100)

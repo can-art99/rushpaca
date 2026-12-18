@@ -48,7 +48,8 @@
   <button id="pause" class="orb" aria-label="Duraklat"><svg class="ico"><use href="#pauseIcon"/></svg></button>
  </div>
  <div id="zone"></div><div id="powers"><b id="shield" hidden></b><b id="haste" hidden></b><b id="triple" hidden></b></div><div id="toast" hidden></div><div id="tip">Kaçmak için sürükle</div>
- <div id="foxAlert" hidden aria-hidden="true"><svg viewBox="0 0 36 36"><g stroke-linejoin="round" stroke="#14292c" stroke-width="2.3"><path class="echo" d="M3 7L15 18 3 29 9 18Z" fill="#fff3d1"/><path d="M11 3L34 18 11 33 18 18Z" fill="currentColor"/></g></svg></div>
+ <div id="foxAlert" hidden aria-hidden="true"><svg class="ptr" viewBox="0 0 48 48"><path class="tip" d="M39 17.5L47 24L39 30.5Z"/></svg><svg class="badge" viewBox="0 0 48 48"><circle class="disc" cx="24" cy="24" r="15"/></svg><svg class="head" viewBox="0 0 24 24"><path class="fur" d="M3.5 2.8L9 8.2H15L20.5 2.8L20.2 12.2L12 20.6L3.8 12.2Z"/><path class="ear" d="M5.3 5.3L7.9 8H5.5Z M18.7 5.3L16.1 8H18.5Z"/><path class="cheek" d="M5 12.4L10 13.9L12 16.2L14 13.9L19 12.4L12 19.6Z"/><ellipse class="eye" cx="9" cy="11.2" rx="1" ry="1.25"/><ellipse class="eye" cx="15" cy="11.2" rx="1" ry="1.25"/><path class="nose" d="M10.6 17H13.4L12 18.7Z"/></svg><svg class="bearhead" viewBox="0 0 24 24"><circle class="fur" cx="5.2" cy="5.6" r="2.7"/><circle class="fur" cx="18.8" cy="5.6" r="2.7"/><path class="fur" d="M4 8.5L8 4.8H16L20 8.5L20.5 14L16.5 19.8H7.5L3.5 14Z"/><path class="cheek" d="M8.6 14.2L12 12.6L15.4 14.2L14.2 18.3H9.8Z"/><path class="eye" d="M7.4 10.4L9.9 11.1L7.9 12.1Z M16.6 10.4L14.1 11.1L16.1 12.1Z"/><path class="nose" d="M10.5 14.2H13.5L12 16Z"/><path class="brow" d="M7 9.3L10.3 10.2 M17 9.3L13.7 10.2"/></svg></div>
+ <div id="gateMark" hidden aria-hidden="true"><svg viewBox="0 0 40 44"><path class="glow" d="M20 4L36 20H26V40H14V20H4Z"/><path class="arr" d="M20 6L33 19H24.5V37H15.5V19H7Z"/></svg></div><div id="gatePoint" hidden aria-hidden="true"><svg class="ptr" viewBox="0 0 48 48"><path class="tip" d="M38.5 16.5L47.5 24L38.5 31.5Z"/></svg><svg class="badge" viewBox="0 0 48 48"><circle class="disc" cx="24" cy="24" r="15"/></svg><svg class="gico" viewBox="0 0 24 24"><path class="arch" d="M4.5 21V11A7.5 7.5 0 0 1 19.5 11V21H15.5V11.5A3.5 3.5 0 0 0 8.5 11.5V21Z"/><circle class="sun" cx="12" cy="4.2" r="2.1"/></svg></div><div id="spitArc" hidden aria-hidden="true"><svg><defs><linearGradient id="rpArcFade" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6e8" stop-opacity=".15"/><stop offset=".35" stop-color="#fff6e8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6e8"/></linearGradient></defs><path class="arc" d=""/><g class="land"><path class="r1" d="M-15 1Q-7-6 0-8.5Q7-6 15 1"/><path class="r2" d="M-11 8.5Q0 2 11 8.5"/></g></svg></div>
  <div id="impact" class="layer"></div>
  <div id="driving"><i><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M4 20 19 5 M6 5h13v13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3" fill="none"/></svg></i><span>YÖN VER</span></div><div id="pad"><svg viewBox="0 0 100 100"><g fill="#fff8de"><path d="M43 16 L50 9 L57 16Z M43 84 L50 91 L57 84Z M16 43 L9 50 L16 57Z M84 43 L91 50 L84 57Z"/></g></svg><div id="nub"></div></div>
  <button id="sonar" hidden class="ability" aria-label="Yankı"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="21"/></svg><strong id="echoTime">YANKI</strong></button>
@@ -60,7 +61,7 @@
   <svg viewBox="0 0 48 48"><path id="arrows" d="M4 18 24 1l20 17-5 6L24 12 9 24ZM4 35l20-17 20 17-5 6-15-12L9 41Z"/></svg>
   <span id="jumpNumber"></span><strong>ZIPLA</strong>
  </button>
- <button id="spit" class="ability" aria-label="Tükür"><svg viewBox="0 0 48 48"><path fill-rule="evenodd" d="M23 1C14 15 7 21 7 30a16 16 0 0032 0C39 21 32 15 23 1ZM13 29Q17 39 26 39Q15 45 13 29"/><circle cx="39" cy="12" r="4"/></svg><strong>TÜKÜR</strong></button>
+ <button id="spit" class="ability" aria-label="Tükür"><svg viewBox="0 0 48 48"><path fill-rule="evenodd" d="M23 1C14 15 7 21 7 30a16 16 0 0032 0C39 21 32 15 23 1ZM13 29Q17 39 26 39Q15 45 13 29"/><circle cx="39" cy="12" r="4"/></svg><i id="spitTank"></i><span id="spitCount"></span><strong>TÜKÜR</strong></button>
  <button id="puff" class="ability" aria-label="Gaz bırak ve hızlan">
   <svg viewBox="0 0 52 48"><path d="M0 25L12 13L9 21H33L18 33L22 25ZM16 13H31Q36 1 46 9Q58 19 43 26Q49 39 35 39L22 38L39 17H14Z"/></svg>
   <span id="cool"></span><strong>PIRT</strong>
@@ -72,10 +73,10 @@
  <div id="veil" class="hide">
  <div class="sheet" id="selectChapter" hidden>
  <span class="chapter">ALPAKANIN YOLCULUĞU</span><h2>Bölüm seç</h2>
- <button class="setting" id="chooseDesert">01　Güneş Vadisi <b>Çöl</b></button>
+ <button class="setting" id="chooseDesert">01　Güneş Vadisi <b id="desertState">Çöl</b></button>
  <button class="setting" id="chooseValley">02　Sisli Vadi <b id="chapterState"></b></button>
  <button class="setting" id="chooseSnow">03　Karlı Dağlar <b id="snowState">Dene</b></button>
- <p class="mini">Çölde 3 dakika dayan, 50 tilkiyi uzaklaştır ve Güneş Kapısı’ndan geç. Vadiyi bitirince Karlı Dağlar açılır.</p>
+ <p class="mini">Çölde 1,5 dakika dayan, 20 tilkiyi uzaklaştır ve Güneş Kapısı’ndan geç. Vadiyi bitirince Karlı Dağlar açılır.</p>
  <p class="mini">“Dene” seçeneğiyle oynadığın bölümler ilerlemeni değiştirmez.</p>
  <button class="plain" id="closeChapters">Geri dön</button></div>
  <div class="sheet" id="album" hidden>
@@ -143,7 +144,7 @@
   <span class="chapter">01　·　ÇÖL</span>
   <h2 id="storyTitle">Kumdaki izler</h2>
   <p>Kum fırtınasında ailesini kaybeden küçük alpaka, kumda tanıdık izler buldu. Ama peşinde tilkiler var!</p>
-  <p>Fırtına, annesinin dokuduğu kilimi de parçalamış. İlk parça Güneş Kapısı’nda onu bekliyor.</p><p class="mini">3 dakika dayan ve 50 tilkiyi uzaklaştır.</p>
+  <p>Fırtına, annesinin dokuduğu kilimi de parçalamış. İlk parça Güneş Kapısı’nda onu bekliyor.</p><p class="mini">1,5 dakika dayan ve 20 tilkiyi uzaklaştır.</p>
   <button class="primary" id="teach">Nasıl oynanır?</button>
   <button class="plain" id="skipStory">Atla ve koş</button>
  </div>
@@ -158,8 +159,9 @@
   <h2>Nasıl oynanır?</h2>
   <div class="step"><i><svg class="ico"><use href="#aimIcon"/></svg></i>Hafif sürükle ve yerinde dön. Daha uzağa sürükle ve koş. Parmağını kaldırınca durursun.</div>
   <div class="step"><i><svg class="ico"><use href="#playIcon"/></svg></i>TÜKÜR düğmesini sürükleyerek nişan al. Basılı tutarak seri tükür. Mavi halka sönmeden ikinci kez isabet ettir.</div>
-  <div class="step"><i><svg class="ico"><use href="#sunIcon"/></svg></i>PIRT ile gaz bırakıp hızlan. Kehribarlar PIRT’ı doldurur. Renkli jetonlar kalkan, depar ve üçlü atış verir.</div>
+  <div class="step"><i><svg class="ico"><use href="#sunIcon"/></svg></i>PIRT ile gaz bırakıp hızlan. Kehribarlar PIRT’ı doldurur. Kırmızı elma 1 can verir. En fazla 3 canın olur.</div>
   <div class="step"><i>◇</i>3 kehribarla ZIPLA açılır. Oklu duvarları aş. Her tur 100 puanda 360° açılır. Her 15 saniyede bir her yöne tükürebilirsin.</div>
+  <div class="step"><i>💧</i>Her tükürük 1 yudum harcar (16 yudum). Su kenarına gelince hızla dolar, başka yerde yavaşça birikir.</div>
   <button class="primary" id="ok">Anladım</button><button class="plain" id="reviewStory">Hikâyeyi tekrar gör</button>
  </div>
  <div class="sheet" id="options" hidden>
@@ -182,6 +184,7 @@
   <button class="plain" id="leave"><svg class="ico"><use href="#homeIcon"/></svg>Ana ekran</button>
  </div>
 </div>
+<div id="rpTrans" hidden aria-live="polite"><div class="loom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="card"><span class="chap"></span><h2></h2><svg class="trip" viewBox="0 0 300 96" aria-hidden="true"><path class="road" d="M30 66C70 66 92 30 150 44S226 74 270 30"/><g class="node n1" transform="translate(30 66)"><circle r="15"/><circle class="ic" r="5.5"/><path class="ic2" d="M0-11V-8M0 8V11M-11 0H-8M8 0H11M-7.8-7.8L-5.7-5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7-5.7L7.8-7.8"/></g><g class="node n2" transform="translate(150 44)"><circle r="15"/><path class="ic" d="M0-10L7 1H3.5L8 7H-8L-3.5 1H-7Z"/></g><g class="node n3" transform="translate(270 30)"><circle r="15"/><path class="ic" d="M-10 8L-3-6L1 1L4-3L10 8Z"/><path class="snow" d="M-5.2-2.2L-3-6L-.8-2.2Z"/></g><g class="me"><circle r="7.5"/><path d="M-2.5-4.5L-2-8L0-5L2-8L2.5-4.5L3 2L-3 2Z"/></g></svg><p class="l1"></p><p class="l2"></p><p class="l3"></p><small>Geçmek için dokun</small></div></div>
 <div id="loading"><div><svg><use href="#sunIcon"/></svg><span id="wait">Çöl hazırlanıyor…</span></div></div>
 </main>
 <script>@@game.js@@</script>
