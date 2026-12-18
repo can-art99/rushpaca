@@ -27,7 +27,7 @@ def call(method, path, body=None):
 app = call("GET", "/apps?" + urllib.parse.urlencode({"filter[bundleId]": BUNDLE}))["data"][0]["id"]
 q = urllib.parse.urlencode({"filter[app]": app, "filter[version]": VERSION})
 build = None
-for _ in range(60):  # en fazla ~30 dk
+for _ in range(int(os.environ.get('WAIT_STEPS', '60'))):  # varsayilan ~30 dk
     data = call("GET", "/builds?" + q)["data"]
     if data:
         build = data[0]
@@ -70,6 +70,9 @@ groups = [g for g in call("GET", f"/apps/{app}/betaGroups?limit=50")["data"] if 
 if GROUP:
     groups = [g for g in groups if g["attributes"]["name"] == GROUP] or groups
 for g in groups:
-    call("POST", f"/betaGroups/{g['id']}/relationships/builds", {"data": [{"type": "builds", "id": bid}]})
-    print("gruba eklendi:", g["attributes"]["name"])
+    try:
+        call("POST", f"/betaGroups/{g['id']}/relationships/builds", {"data": [{"type": "builds", "id": bid}]})
+        print("gruba eklendi:", g["attributes"]["name"])
+    except urllib.error.HTTPError:
+        print("gruba eklenemedi (zaten ekli olabilir):", g["attributes"]["name"])
 if not groups: print("Dahili grup bulunamadı")
