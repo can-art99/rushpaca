@@ -47,6 +47,7 @@ notes_file = os.environ.get("NOTES_FILE", "ios/TestFlight-notlar.txt")
 if os.path.exists(notes_file):
     notes = open(notes_file, encoding="utf-8").read().strip()[:4000]
     locs = call("GET", f"/builds/{bid}/betaBuildLocalizations")["data"]
+    print("mevcut yerelleştirmeler:", json.dumps(locs)[:800])
     if locs:
         for l in locs:
             call("PATCH", f"/betaBuildLocalizations/{l['id']}", {"data": {"type": "betaBuildLocalizations",
