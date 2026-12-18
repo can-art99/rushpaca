@@ -2,7 +2,7 @@ name: Rushpaca iPhone
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'ios/**', '.github/workflows/rushpaca-ios.yml']
+    paths: ['index.html', 'ios/**', '.github/workflows/rushpaca-ios.yml', '.github/scripts/**']
   workflow_dispatch:
     inputs:
       upload:
@@ -18,7 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 22
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +48,7 @@ jobs:
           BUNDLE_ID: ${{ inputs.bundle_id }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KEY: ${{ secrets.ASC_KEY_ID }}
+          GROUP_NAME: Rushpaca 4.1
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
@@ -71,3 +72,6 @@ jobs:
           plutil -insert teamID -string "$TEAM" "$opts"
           plutil -insert manageAppVersionAndBuildNumber -bool NO "$opts"
           xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
+          # Derleme işlenince şifreleme cevabını ver ve dahili TestFlight grubuna ekle (incelemeye göndermez)
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
+          P8_PATH="$file" BUILD_VERSION="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_testflight.py
