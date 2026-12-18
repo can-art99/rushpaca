@@ -1,9 +1,13 @@
-Düzeltmeler
-• Tükürme sesleri kaynağında kısıldı; müzikle dengeli.
-• Vadi ve dağda (ve can kaybından sonra) dururken alpakanın zıplaması giderildi. Dokunulmazlık artık hafif yanıp sönmeyle gösteriliyor.
-• Oyun panoramik kamerayla başlıyor (ayarlardan değiştirilebilir).
-• Başka uygulamaya geçip dönünce ses yeniden açılıyor. Hâlâ sessizse ekrana bir kez dokunmak yeterli.
+Yenilikler
+• Yeni modeller: kehribar fasetli bal damlası; kalkan, depar ve üçlü jetonları kabarık 3B amblemli kilim rozetleri; vadideki yün tutamı gerçek bir yün yumağı.
+• Kolay nişan: çizgi tükürüğün gerçek uçuş yolunu gösterir, her yönde düzgün durur. Hedef çizgiye yakınsa halka altına döner ve tükürük hayvanın gideceği yere gider (oto nişan değil).
+• Tükürük biraz hızlandı, isabet alanı biraz genişledi.
+• Yeni YANKI: üç dalga yayılır; dalga bir izden geçerken iz parlar ve çınlar (sağ/sol yönünden duyulur), takipçilerden tok ses gelir; eko sesi ve ekran kenarında turkuaz nabız.
+• Bölüm geçişi: gidilen yol altınla dolar, durak parlar, kilim tozları yükselir, başlıkta ışık süzülür.
+• Dokunulmazlık artık alpakanın ayağında dönen turkuaz kilim kalkan halkasıyla gösteriliyor.
+• Vadi ve Karlı Dağlar biraz zorlaştı: köprüden geçmek için 12 kurt ve 1,5 dakika, son parça için 8 ayı ve 2 dakika gerekiyor. İlerleme üst bilgide görünür.
 
 Lütfen dene
-• Oyun açıkken başka uygulamaya geçip geri dön: müzik ve efektler geliyor mu?
-• Arama gelince veya alarm çalınca dönüşte ses
+• Nişan: hareket eden tilkiye/kurda isabet kolaylaştı mı?
+• YANKI'nın sesi ve dalgaları
+• Vadi ve dağdaki yeni hedeflerin zorluğu
