@@ -21,6 +21,17 @@
       }
     }
   }
+  // Her haritada hafif zorluk: bitis icin hem takipci uzaklastirma hem sure kosulu (bolume girildigi andan itibaren)
+  var RP_GOALS = { 2: { kills: 12, t: 90, name: "KURT" }, 3: { kills: 8, t: 120, name: "AYI" } };
+  function rpGoal(L) {
+    let G = RP_GOALS[L.chapter];
+    if (!G) return null;
+    let k = Math.max(0, L.kills - (L.goalK || 0)), left = Math.max(0, G.t - (L.t - (L.goalT || 0)));
+    return k >= G.kills && left <= 0 ? null : { k: Math.min(k, G.kills), need: G.kills, left, name: G.name };
+  }
+  function rpGoalText(g) {
+    return g.k + "/" + g.need + " " + g.name + (g.left > 0 ? " \xB7 " + _f(g.left) : "");
+  }
   function mP(L, A = L.gate, w = "GE\xC7\u0130T") {
     let Q = A.x - L.x,
       g = A.z - L.z;
@@ -69,7 +80,9 @@
       echo: 0,
       echoCD: 0,
       found: 0,
-      complete: !1
+      complete: !1,
+      goalK: L.kills,
+      goalT: L.t
     });
     for (let A of L.pursuers) Object.assign(A, {
       live: !1,
@@ -88,11 +101,16 @@
         let w = xL[A];
         if (!(Math.hypot(L.x - w.x, L.z - w.z) > 2.05)) return L.traceIndex = A, L.found |= 1 << A, L.notice = 2, L.toast = L.found === 31 ? "TA\u015E K\xD6PR\xDCYE ULA\u015E" : w.label + " BULUNDU", "clue";
       }
-      if (L.found === 31 && Math.abs(L.x) < 3.1 && Math.abs(L.z - Mg.z) < 2) return L.complete = !0, "finish";
+      if (L.found === 31 && Math.abs(L.x) < 3.1 && Math.abs(L.z - Mg.z) < 2) {
+        let g = rpGoal(L);
+        if (!g) return L.complete = !0, "finish";
+        L.notice < .3 && (L.notice = 1.6, L.toast = "K\xD6PR\xDC KAPALI \xB7 " + rpGoalText(g));
+      }
     }
   }
   function bI(L) {
-    if (L.found === 31) return mP(L, Mg, "TA\u015E K\xD6PR\xDC");
+    let gl = rpGoal(L);
+    if (L.found === 31) return mP(L, Mg, "TA\u015E K\xD6PR\xDC") + (gl ? " \xB7 " + rpGoalText(gl) : "");
     let A = 0,
       w = null,
       Q = 1 / 0;
@@ -105,7 +123,7 @@
         H = (L.x - P.x) ** 2 + (L.z - P.z) ** 2;
       H < Q && (Q = H, w = P);
     }
-    return "\u0130Z " + A + "/5 \xB7 " + (L.echo ? mP(L, w, "\u0130Z") : "S\u0130SL\u0130 VAD\u0130");
+    return "\u0130Z " + A + "/5 \xB7 " + (L.echo ? mP(L, w, "\u0130Z") : gl ? rpGoalText(gl) : "S\u0130SL\u0130 VAD\u0130");
   }
   var QK = globalThis.webkit?.messageHandlers?.rushFeedback,
     XI = !!QK;
@@ -17238,6 +17256,20 @@ void main() {
     }
     return !1;
   }
+  // Nisan yardimi: tukuruk biraz daha hizli; hedef nisan konisindeyse (~11 derece) onune nisan alinir
+  var RP_SPIT_V = 22, RP_ASSIST = .2;
+  function rpAssist(L, ang) {
+    let best = null, bd = RP_ASSIST;
+    for (let f of L.pursuers) {
+      if (!f.live || f.flee) continue;
+      let dx = f.x - L.x, dz = f.z - L.z, d = Math.hypot(dx, dz);
+      if (d < 1.6 || d > 13) continue;
+      let t = d / RP_SPIT_V, a = Math.atan2(dx + (f.vx || 0) * t, dz + (f.vz || 0) * t),
+        diff = Math.abs(Math.atan2(Math.sin(a - ang), Math.cos(a - ang)));
+      if (diff < bd + d * .004) bd = diff, best = { ang: a, target: f };
+    }
+    return best;
+  }
   function mE(L, A, w = null) {
     if (L.spit > 0 || L.ended) return !1;
     if (L.water < 1) return L.dry = 1, !1;
@@ -17250,8 +17282,8 @@ void main() {
         x: A.x,
         y: A.y,
         z: A.z,
-        vx: BQ(P) * 19.6 + (w == null ? L.vx * .26 : 0),
-        vz: LQ(P) * 19.6 + (w == null ? L.vz * .26 : 0),
+        vx: BQ(P) * RP_SPIT_V + (w == null ? L.vx * .26 : 0),
+        vz: LQ(P) * RP_SPIT_V + (w == null ? L.vz * .26 : 0),
         vy: .42,
         age: 0,
         pool: 0,
@@ -17309,7 +17341,7 @@ void main() {
         w("wall", P), L.drops.splice(g, 1);
         continue;
       }
-      for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : 1.29) || P.y > 3.24 || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
+      for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : 1.45) || P.y > 3.24 || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
       !H && P.y <= .05 && (P.y = .047, P.pool = .82, w("splash", P)), P.pool && (P.pool -= A) <= 0 && L.drops.splice(g, 1);
     }
     for (let g = L.clouds.length - 1; g >= 0; g--) {
@@ -17467,14 +17499,14 @@ void main() {
     "RedCanyon": [1772, "@@asset:RedCanyon-5ca4976a.bin@@"],
     "SunGate": [4048, "@@asset:SunGate-bc4de54c.bin@@"],
     "Urn": [2132, "@@asset:Urn-a6c17e57.bin@@"],
-    "Amber": [480, "@@asset:Amber-9daabdda.bin@@"],
-    "Shield": [417, "@@asset:Shield-63d6fb6b.bin@@"],
-    "Dash": [382, "@@asset:Dash-9aadb3cd.bin@@"],
-    "Triple": [442, "@@asset:Triple-05e6c8a3.bin@@"],
+    "Amber": [798, "@@asset:Amber-e9118b69.bin@@"],
+    "Shield": [640, "@@asset:Shield-96eb77f0.bin@@"],
+    "Dash": [628, "@@asset:Dash-9c360707.bin@@"],
+    "Triple": [1264, "@@asset:Triple-84670118.bin@@"],
     "MistPine": [1864, "@@asset:MistPine-502efab0.bin@@"],
     "MossStone": [764, "@@asset:MossStone-01194e30.bin@@"],
     "StoneBridge": [9752, "@@asset:StoneBridge-ca220e89.bin@@"],
-    "Wool": [980, "@@asset:Wool-c8f88572.bin@@"],
+    "Wool": [4968, "@@asset:Wool-aedd454c.bin@@"],
     "Bell": [570, "@@asset:Bell-1823d015.bin@@"],
     "Thread": [906, "@@asset:Thread-a967e4c7.bin@@"],
     "Hoof": [160, "@@asset:Hoof-4bcc415c.bin@@"],
@@ -17926,7 +17958,7 @@ void main() {
         for (let J = 0; J < M.length; J++) {
           let C = M[J],
             U = (G.x - C.position.x) ** 2 + (G.z - C.position.z) ** 2;
-          C.visible = !(G.found & 1 << J) && U < (G.echo ? 900 : 85), C.visible && (C.rotation.y = .19 * EA(T * 1.64 + J), C.scale.setScalar((G.echo ? 1.28 : 1) + .058 * EA(T * 4)));
+          C.visible = !(G.found & 1 << J) && U < (G.echo ? 900 : 85), C.visible && (C.rotation.y = .19 * EA(T * 1.64 + J), C.scale.setScalar((G.echo ? 1.28 : 1) + .058 * EA(T * 4) + rpEchoPop(G, Math.sqrt(U))));
         }
         for (let J = 0; J < B.length; J++) {
           let C = G.pursuers[J],
@@ -18875,29 +18907,74 @@ void main() {
   function rpChevron(g, color, z, w, t = .16, y = .2) {
     for (let d of [-1, 1]) mA(g, color, d * w * .36, y, z, t, .06, w * .72, 0).rotation.y = -d * .79;
   }
-  // YANKI dalgasi: donerek genisleyen baklava halkasi (dis: turkuaz/altin, ic: krem)
+  // YANKI dalgasi v2: alpakadan art arda uc dalga cikar; her dalga genisleyip incelir. Dalga bir izden gecerken iz parlar.
+  var RP_ECHO_WAVES = [0, .38, .76], RP_ECHO_LIFE = 2.6, RP_ECHO_R = 24;
+  function rpEchoFronts(s) {
+    let e = 4 - s.echo, out = [];
+    if (!(s.echo > 0)) return out;
+    for (let w0 of RP_ECHO_WAVES) {
+      let p = (e - w0) / RP_ECHO_LIFE;
+      if (p >= 0 && p <= 1) out.push([1.2 + RP_ECHO_R * p, p]);
+    }
+    return out;
+  }
+  function rpEchoPop(s, d) {
+    let k = 0;
+    for (let [R] of rpEchoFronts(s)) k = Math.max(k, 1 - Math.abs(R - d) / 1.8);
+    return .45 * k;
+  }
+  function rpEchoDelay(d) {
+    let q = (d - 1.2) / RP_ECHO_R;
+    return q >= 1 ? -1 : RP_ECHO_LIFE * Math.max(0, q);
+  }
+  // Dokunulmazlik: alpakanin ayaginda donen turkuaz-krem kilim kalkani; son yarim saniyede kuculerek kaybolur
+  var rpShieldG = null;
+  function rpShield(root, immune, t) {
+    if (!rpShieldG) {
+      rpShieldG = hA(root);
+      for (let i = 0; i < 16; i++) rpDiamond(rpShieldG, i % 2 ? RP_K.cream : RP_K.teal, Math.sin(i * Math.PI / 8) * 1.45, .05, Math.cos(i * Math.PI / 8) * 1.45, .27, .06).rotation.y = i * Math.PI / 8 + Math.PI / 4;
+      for (let i = 0; i < 4; i++) rpDiamond(rpShieldG, RP_K.gold, Math.sin(i * Math.PI / 2 + .2) * 1.45, .08, Math.cos(i * Math.PI / 2 + .2) * 1.45, .38, .07).rotation.y = i * Math.PI / 2 + .2 + Math.PI / 4;
+      let r = pw(rpShieldG, "2fc3bb", 0, .03, 0, 1.62, .045, 48, 4);
+      r.rotation.x = Math.PI / 2;
+      sw(rpShieldG);
+    }
+    let k = immune > 0 ? Math.min(1, immune / .5) : 0;
+    if (rpShieldG.visible = k > 0, !k) return;
+    let sc = (.55 + .45 * k) * (1 + .04 * Math.sin(t * 6));
+    rpShieldG.scale.set(sc / 1.57, sc / 1.34, sc / 1.34), rpShieldG.rotation.y = t * 1.8;
+  }
   function rpEchoRing(parent) {
     let root = hA(parent),
-      outer = [],
-      inner = [];
-    for (let i = 0; i < 20; i++) outer.push(rpDiamond(root, i % 2 ? RP_K.gold : RP_K.teal, 0, .17, 0, .42, .06));
-    for (let i = 0; i < 12; i++) inner.push(rpDiamond(root, RP_K.cream, 0, .16, 0, .24, .05));
+      waves = RP_ECHO_WAVES.map((w0, k) => {
+        let g = hA(root), outer = [], inner = [];
+        for (let i = 0; i < 24; i++) outer.push(rpDiamond(g, k === 1 ? (i % 2 ? RP_K.cream : RP_K.teal) : i % 2 ? RP_K.gold : RP_K.teal, 0, .17, 0, .42, .06));
+        if (k === 0) for (let i = 0; i < 12; i++) inner.push(rpDiamond(g, RP_K.cream, 0, .16, 0, .24, .05));
+        return { g, outer, inner };
+      }),
+      core = pw(root, "9ce5dc", 0, .05, 0, 1.6, .09, 24, 5);
+    core.rotation.x = Math.PI / 2;
     root.visible = !1;
     return (s, t) => {
       if (root.visible = s.echo > 0 && !s.complete, !root.visible) return;
-      let p = (4 - s.echo) % 2 / 2,
-        R = 1.2 + p * 19,
-        k = Math.max(.25, 1 - p * .75),
-        spin = t * .6;
+      let e = 4 - s.echo;
       root.position.set(s.x, 0, s.z);
-      outer.forEach((m, i) => {
-        let a = spin + i * Math.PI / 10;
-        m.position.set(Math.sin(a) * R, .17, Math.cos(a) * R), m.scale.setScalar(k * (1 + R * .03)), m.rotation.y = a + Math.PI / 4;
-      });
-      inner.forEach((m, i) => {
-        let a = -spin + i * Math.PI / 6,
-          r = R * .72;
-        m.position.set(Math.sin(a) * r, .16, Math.cos(a) * r), m.scale.setScalar(k), m.rotation.y = a + Math.PI / 4;
+      // alpakanin ayagindaki cikis halkasi: ilk anda parlayip soner
+      let c = Math.max(0, 1 - e / .9);
+      core.visible = c > 0, core.scale.setScalar(.6 + 1.6 * (1 - c));
+      waves.forEach(({ g, outer, inner }, k) => {
+        let p = (e - RP_ECHO_WAVES[k]) / RP_ECHO_LIFE;
+        if (g.visible = p >= 0 && p <= 1, !g.visible) return;
+        let R = 1.2 + RP_ECHO_R * p,
+          sz = Math.max(.15, 1 - p * .85) * (1 + R * .022) * (k ? .8 : 1),
+          spin = t * (k === 1 ? -.7 : .6);
+        outer.forEach((m, i) => {
+          let a = spin + i * Math.PI / 12;
+          m.position.set(Math.sin(a) * R, .17, Math.cos(a) * R), m.scale.setScalar(sz), m.rotation.y = a + Math.PI / 4;
+        });
+        inner.forEach((m, i) => {
+          let a = -spin + i * Math.PI / 6, r = R * .72;
+          m.position.set(Math.sin(a) * r, .16, Math.cos(a) * r), m.scale.setScalar(sz * .9), m.rotation.y = a + Math.PI / 4;
+        });
       });
     };
   }
@@ -20490,7 +20567,20 @@ void main() {
       B ?? (B = $E(L, f)), F = B, H.visible = v.visible = !1, f.visible = !0, F.reset(), M.reset(), J.set(0, 0, 0), UA = !0;
     }
     function wA() {
-      yI(I) && (aA.play("baa", .62), GL(cA, "jump"));
+      if (!yI(I)) return;
+      aA.play("baa", .45), GL(cA, "jump");
+      // dalganin her ize/takipciye ulastigi anda ses: iz icin can (yakinsa tiz), takipci icin tok kalimba; sag-sol konuma gore
+      let pings = [], add = (x, z, kind, j) => {
+        let d = Math.hypot(x - I.x, z - I.z), at = rpEchoDelay(d);
+        at >= 0 && pings.push({ delay: at, kind, pan: Math.max(-1, Math.min(1, (x - I.x) / 14)), note: kind === "relic" ? [96, 93, 91, 88, 86][Math.min(4, Math.floor(d / 6))] : 62 + 3 * (j % 3) });
+      };
+      if (I.chapter === 2) xL.forEach((r, j) => !(I.found & 1 << j) && add(r.x, r.z, "relic", j));
+      if (I.chapter === 3 && rpMarkers[I.bells]) add(rpMarkers[I.bells].x, rpMarkers[I.bells].z, "relic", 0);
+      I.pursuers.forEach((f, j) => f.live && !f.daze && add(f.x, f.z, "foe", j));
+      rpMusicFx.echo(pings);
+      let fl = BA("echoFlash"), so = BA("sonar");
+      fl && (fl.classList.remove("on"), void fl.offsetWidth, fl.classList.add("on"));
+      so && (so.classList.remove("fire"), void so.offsetWidth, so.classList.add("fire"));
     }
     function gA(X = !1, vA = cA.cleared ? 3 : cA.chapter) {
       if (rpSnowField) rpSnowField.visible = false;
@@ -20583,8 +20673,10 @@ void main() {
       !U && I.spit <= o && !I.ended && (I.started = !0, U = o, aA.play("lip", .5));
     }
     function O() {
-      let X = P.mouth();
-      (I.spinTime || c !== null) && (X.x = I.x + EA(c ?? I.angle) * 1.42, X.z = I.z + RA(c ?? I.angle) * 1.42), mE(I, X, c) ? (GL(cA, "spit"), aA.play("spit", .42), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
+      let X = P.mouth(),
+        rpA = c !== null ? rpAssist(I, c) : null,
+        ca = rpA ? rpA.ang : c;
+      (I.spinTime || ca !== null) && (X.x = I.x + EA(ca ?? I.angle) * 1.42, X.z = I.z + RA(ca ?? I.angle) * 1.42), mE(I, X, ca) ? (GL(cA, "spit"), aA.play("spit", .42), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
     }
     function FA(X, vA) {
       (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
@@ -20728,22 +20820,49 @@ void main() {
       box.hidden = !1;
       let W = box.clientWidth,
         H = box.clientHeight,
-        sx = Math.sin(rpAimAng),
-        sz = Math.cos(rpAimAng);
-      tw.set(I.x + sx * 9.4, .1, I.z + sz * 9.4).project(A), Qw.set(I.x + sx * 1.5, 2, I.z + sz * 1.5).project(A);
-      let ex = (.5 + .5 * tw.x) * W,
-        ey = (.5 - .5 * tw.y) * H,
-        mx = (.5 + .5 * Qw.x) * W,
-        my = (.5 - .5 * Qw.y) * H,
-        d = Math.hypot(ex - mx, ey - my),
-        cx = (mx + ex) / 2,
-        cy = (my + ey) / 2 - d * .22;
+        lock = rpAssist(I, rpAimAng),
+        ang = lock ? lock.ang : rpAimAng,
+        sx = Math.sin(ang),
+        sz = Math.cos(ang),
+        P = (x, y, z) => (tw.set(x, y, z).project(A), [(.5 + .5 * tw.x) * W, (.5 - .5 * tw.y) * H]),
+        y0 = 1.55 + (I.lift || 0),
+        reach = lock ? Math.hypot(lock.target.x - I.x, lock.target.z - I.z) : 99,
+        pts = [],
+        T = 0;
+      // gercek ucus yolu (yatay RP_SPIT_V, dikey .42, yercekimi 18) ekrana izdusurulur: her yonde dogru gorunur
+      for (; T < 1.2; T += .025) {
+        let y = y0 + .42 * T - 9 * T * T,
+          d = 1.42 + RP_SPIT_V * T;
+        if (y < 0 || d > reach) break;
+        pts.push(P(I.x + sx * d, y, I.z + sz * d));
+      }
+      let dEnd = Math.min(reach, 1.42 + RP_SPIT_V * T),
+        lx = I.x + sx * dEnd,
+        lz = I.z + sz * dEnd;
+      if (lock) {
+        let f = lock.target,
+          t = reach / RP_SPIT_V;
+        lx = f.x + (f.vx || 0) * t, lz = f.z + (f.vz || 0) * t;
+      }
+      let ring = (r, n) => {
+        let o = "";
+        for (let i = 0; i <= n; i++) {
+          let q = i / n * Math.PI * 2,
+            [u, v] = P(lx + Math.sin(q) * r, .06, lz + Math.cos(q) * r);
+          o += (i ? "L" : "M") + u.toFixed(1) + " " + v.toFixed(1);
+        }
+        return o + "Z";
+      };
       svg.setAttribute("viewBox", "0 0 " + W.toFixed(0) + " " + H.toFixed(0));
-      let g = svg.querySelector("linearGradient");
+      if (pts.length < 2) pts = [P(I.x, y0, I.z), P(lx, .3, lz)];
+      let [mx, my] = pts[0],
+        [ex, ey] = pts[pts.length - 1],
+        g = svg.querySelector("linearGradient");
       g.setAttribute("x1", mx.toFixed(1)), g.setAttribute("y1", my.toFixed(1)), g.setAttribute("x2", ex.toFixed(1)), g.setAttribute("y2", ey.toFixed(1));
-      svg.querySelector(".arc").setAttribute("d", "M" + mx.toFixed(1) + " " + my.toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + ex.toFixed(1) + " " + (ey - 6).toFixed(1));
-      let k = Math.min(.9, Math.max(.55, W / 600));
-      svg.querySelector(".land").setAttribute("transform", "translate(" + ex.toFixed(1) + " " + ey.toFixed(1) + ") scale(" + k.toFixed(2) + ")");
+      svg.querySelector(".arc").setAttribute("d", pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(""));
+      svg.querySelector(".r1").setAttribute("d", ring(lock ? 1.15 : .85, 20));
+      svg.querySelector(".r2").setAttribute("d", ring(lock ? .55 : .34, 12));
+      box.classList.toggle("lock", !!lock);
     }
     function jP() {
       SQ(), rpAimHud(), rpGateHud(), iA("timer", _f(I.t));
@@ -20862,7 +20981,7 @@ void main() {
       P.root.position.set(Aw ? 0 : I.x, 0, Aw ? 0 : I.z), P.animate(m, X, vA, {
         yaw: c === null ? I.turn * .37 : uw(fg(c - I.angle), -1.87, 1.87),
         pitch: I.spit ? .137 : -.015
-      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = Aw || !(I.immune > 0) || Math.floor(m * 12) % 3 !== 0, WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
+      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = !0, rpShield(P.root, Aw ? 0 : I.immune, m), WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
     }
     function VQ(X) {
       if (requestAnimationFrame(VQ), document.hidden || _ && !UA) return;
@@ -21003,6 +21122,7 @@ void main() {
         rpRange = rpMountains(L, rpSnowField);
       }
       I.chapter = 3;
+      I.goalK = I.kills, I.goalT = I.t;
       I.trial = !cA.cleared;
       rpTrialMask = I.trial ? 63 : 0;
       I.canJump = true;
@@ -21040,6 +21160,11 @@ void main() {
         rpBellOff = rpResonate(I.bells);
         M.burst('sun', target.x, 1.5, target.z, 14, 2.9);
       } else {
+        let g = rpGoal(I);
+        if (g) {
+          I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
+          return;
+        }
         I.complete = true;
         if (!I.trial) {
           cA.summit = true;
@@ -21052,7 +21177,8 @@ void main() {
     function rpBrief() {
       const point = rpMarkers[Math.min(2, I.bells)];
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
-      return (I.bells === 2 ? 'SON PARÇA' : I.bells + 1 + '. ÇAN') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m';
+      const g = rpGoal(I);
+      return (I.bells === 2 ? 'SON PARÇA' : I.bells + 1 + '. ÇAN') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
     function rpTrace() {
       let mask = I.found,
@@ -21091,12 +21217,15 @@ void main() {
       box.querySelectorAll(".node").forEach((n, k) => n.classList.toggle("done", k < kind));
       const road = box.querySelector(".road"),
         me = box.querySelector(".me"),
+        trail = box.querySelector(".trail"),
+        nodes = box.querySelectorAll(".node"),
         total = road.getTotalLength(),
         at = [0, .4, 1].map(f => f * total),
         from = at[kind - 1],
         to = at[kind],
         t0 = performance.now();
       clearTimeout(rpTransTimer), cancelAnimationFrame(rpTransRaf);
+      nodes.forEach(n => n.classList.remove("arrive"));
       box.hidden = !1, box.classList.remove("go", "out"), void box.offsetWidth, box.classList.add("go");
       rpMusicFx.sting(kind);
       const step = now => {
@@ -21104,6 +21233,8 @@ void main() {
           e = k * k * (3 - 2 * k),
           p = road.getPointAtLength(from + (to - from) * e);
         me.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + (p.y - 1.5 * Math.abs(Math.sin(k * 18))).toFixed(1) + ")");
+        trail && (trail.style.strokeDasharray = total.toFixed(1), trail.style.strokeDashoffset = (total - (from + (to - from) * e)).toFixed(1));
+        k >= 1 && nodes[kind] && !nodes[kind].classList.contains("arrive") && nodes[kind].classList.add("arrive");
         if (k < 1 && !box.hidden) rpTransRaf = requestAnimationFrame(step);
       };
       rpTransRaf = requestAnimationFrame(step);

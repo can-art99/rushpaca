@@ -21,6 +21,17 @@
       }
     }
   }
+  // Her haritada hafif zorluk: bitis icin hem takipci uzaklastirma hem sure kosulu (bolume girildigi andan itibaren)
+  var RP_GOALS = { 2: { kills: 12, t: 90, name: "KURT" }, 3: { kills: 8, t: 120, name: "AYI" } };
+  function rpGoal(L) {
+    let G = RP_GOALS[L.chapter];
+    if (!G) return null;
+    let k = Math.max(0, L.kills - (L.goalK || 0)), left = Math.max(0, G.t - (L.t - (L.goalT || 0)));
+    return k >= G.kills && left <= 0 ? null : { k: Math.min(k, G.kills), need: G.kills, left, name: G.name };
+  }
+  function rpGoalText(g) {
+    return g.k + "/" + g.need + " " + g.name + (g.left > 0 ? " \xB7 " + _f(g.left) : "");
+  }
   function mP(L, A = L.gate, w = "GE\xC7\u0130T") {
     let Q = A.x - L.x,
       g = A.z - L.z;
@@ -69,7 +80,9 @@
       echo: 0,
       echoCD: 0,
       found: 0,
-      complete: !1
+      complete: !1,
+      goalK: L.kills,
+      goalT: L.t
     });
     for (let A of L.pursuers) Object.assign(A, {
       live: !1,
@@ -88,11 +101,16 @@
         let w = xL[A];
         if (!(Math.hypot(L.x - w.x, L.z - w.z) > 2.05)) return L.traceIndex = A, L.found |= 1 << A, L.notice = 2, L.toast = L.found === 31 ? "TA\u015E K\xD6PR\xDCYE ULA\u015E" : w.label + " BULUNDU", "clue";
       }
-      if (L.found === 31 && Math.abs(L.x) < 3.1 && Math.abs(L.z - Mg.z) < 2) return L.complete = !0, "finish";
+      if (L.found === 31 && Math.abs(L.x) < 3.1 && Math.abs(L.z - Mg.z) < 2) {
+        let g = rpGoal(L);
+        if (!g) return L.complete = !0, "finish";
+        L.notice < .3 && (L.notice = 1.6, L.toast = "K\xD6PR\xDC KAPALI \xB7 " + rpGoalText(g));
+      }
     }
   }
   function bI(L) {
-    if (L.found === 31) return mP(L, Mg, "TA\u015E K\xD6PR\xDC");
+    let gl = rpGoal(L);
+    if (L.found === 31) return mP(L, Mg, "TA\u015E K\xD6PR\xDC") + (gl ? " \xB7 " + rpGoalText(gl) : "");
     let A = 0,
       w = null,
       Q = 1 / 0;
@@ -105,7 +123,7 @@
         H = (L.x - P.x) ** 2 + (L.z - P.z) ** 2;
       H < Q && (Q = H, w = P);
     }
-    return "\u0130Z " + A + "/5 \xB7 " + (L.echo ? mP(L, w, "\u0130Z") : "S\u0130SL\u0130 VAD\u0130");
+    return "\u0130Z " + A + "/5 \xB7 " + (L.echo ? mP(L, w, "\u0130Z") : gl ? rpGoalText(gl) : "S\u0130SL\u0130 VAD\u0130");
   }
   var QK = globalThis.webkit?.messageHandlers?.rushFeedback,
     XI = !!QK;
@@ -21104,6 +21122,7 @@ void main() {
         rpRange = rpMountains(L, rpSnowField);
       }
       I.chapter = 3;
+      I.goalK = I.kills, I.goalT = I.t;
       I.trial = !cA.cleared;
       rpTrialMask = I.trial ? 63 : 0;
       I.canJump = true;
@@ -21141,6 +21160,11 @@ void main() {
         rpBellOff = rpResonate(I.bells);
         M.burst('sun', target.x, 1.5, target.z, 14, 2.9);
       } else {
+        let g = rpGoal(I);
+        if (g) {
+          I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
+          return;
+        }
         I.complete = true;
         if (!I.trial) {
           cA.summit = true;
@@ -21153,7 +21177,8 @@ void main() {
     function rpBrief() {
       const point = rpMarkers[Math.min(2, I.bells)];
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
-      return (I.bells === 2 ? 'SON PARÇA' : I.bells + 1 + '. ÇAN') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m';
+      const g = rpGoal(I);
+      return (I.bells === 2 ? 'SON PARÇA' : I.bells + 1 + '. ÇAN') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
     function rpTrace() {
       let mask = I.found,
