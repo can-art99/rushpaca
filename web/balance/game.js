@@ -18909,6 +18909,22 @@ void main() {
     let q = (d - 1.2) / RP_ECHO_R;
     return q >= 1 ? -1 : RP_ECHO_LIFE * Math.max(0, q);
   }
+  // Dokunulmazlik: alpakanin ayaginda donen turkuaz-krem kilim kalkani; son yarim saniyede kuculerek kaybolur
+  var rpShieldG = null;
+  function rpShield(root, immune, t) {
+    if (!rpShieldG) {
+      rpShieldG = hA(root);
+      for (let i = 0; i < 16; i++) rpDiamond(rpShieldG, i % 2 ? RP_K.cream : RP_K.teal, Math.sin(i * Math.PI / 8) * 1.45, .05, Math.cos(i * Math.PI / 8) * 1.45, .27, .06).rotation.y = i * Math.PI / 8 + Math.PI / 4;
+      for (let i = 0; i < 4; i++) rpDiamond(rpShieldG, RP_K.gold, Math.sin(i * Math.PI / 2 + .2) * 1.45, .08, Math.cos(i * Math.PI / 2 + .2) * 1.45, .38, .07).rotation.y = i * Math.PI / 2 + .2 + Math.PI / 4;
+      let r = pw(rpShieldG, "2fc3bb", 0, .03, 0, 1.62, .045, 48, 4);
+      r.rotation.x = Math.PI / 2;
+      sw(rpShieldG);
+    }
+    let k = immune > 0 ? Math.min(1, immune / .5) : 0;
+    if (rpShieldG.visible = k > 0, !k) return;
+    let sc = (.55 + .45 * k) * (1 + .04 * Math.sin(t * 6));
+    rpShieldG.scale.set(sc / 1.57, sc / 1.34, sc / 1.34), rpShieldG.rotation.y = t * 1.8;
+  }
   function rpEchoRing(parent) {
     let root = hA(parent),
       waves = RP_ECHO_WAVES.map((w0, k) => {
@@ -20947,7 +20963,7 @@ void main() {
       P.root.position.set(Aw ? 0 : I.x, 0, Aw ? 0 : I.z), P.animate(m, X, vA, {
         yaw: c === null ? I.turn * .37 : uw(fg(c - I.angle), -1.87, 1.87),
         pitch: I.spit ? .137 : -.015
-      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = Aw || !(I.immune > 0) || Math.floor(m * 12) % 3 !== 0, WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
+      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = !0, rpShield(P.root, Aw ? 0 : I.immune, m), WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
     }
     function VQ(X) {
       if (requestAnimationFrame(VQ), document.hidden || _ && !UA) return;
