@@ -20288,8 +20288,21 @@ void main() {
         c.t >= v && (P && J("bird", .26 * P, Math.random() * 1.4 - .7), v = c.t + 20 + Math.random() * 12);
       }
     }
+    function rpWake() {
+      if (!L || !Q || document.hidden) return;
+      G();
+      // iOS bazen baglami "interrupted" birakir: kisa sessiz bir ses calmak motoru uyandirir
+      try {
+        let b = L.createBuffer(1, 1, 22050), n = L.createBufferSource();
+        n.buffer = b, n.connect(L.destination), n.start(0);
+      } catch {}
+      C(H);
+    }
+    window.rpResumeAudio = rpWake;
+    for (let ev of ["touchend", "pointerup", "click", "keydown"]) document.addEventListener(ev, () => L && Q && L.state !== "running" && rpWake(), !0);
+    window.addEventListener("pageshow", rpWake), window.addEventListener("focus", rpWake);
     return document.addEventListener("visibilitychange", () => {
-      document.hidden ? (C(!1), L && L.suspend().catch(() => {})) : L && Q && L.resume().catch(() => {});
+      document.hidden ? (C(!1), L && L.suspend().catch(() => {})) : (rpWake(), setTimeout(rpWake, 400));
     }), {
       play: J,
       unlock: G,
@@ -21003,7 +21016,7 @@ void main() {
       S = 0,
       x = 0,
       d = 0,
-      IA = 0,
+      IA = 1,
       b = 0,
       W = 0,
       HA = 0,
@@ -21164,13 +21177,13 @@ void main() {
       jE(I) && (GL(cA, "jump"), aA.play("step", .52), M.burst("dirt", I.x, .13, I.z, 5, 1.25), I.toast === "ZIPLA A\xC7ILDI" && (I.notice = 0));
     }
     function Iw() {
-      !U && I.spit <= o && !I.ended && (I.started = !0, U = o, aA.play("lip"));
+      !U && I.spit <= o && !I.ended && (I.started = !0, U = o, aA.play("lip", .5));
     }
     function O() {
       let X = P.mouth(),
         rpA = c !== null ? rpAssist(I, c) : null,
         ca = rpA ? rpA.ang : c;
-      (I.spinTime || ca !== null) && (X.x = I.x + EA(ca ?? I.angle) * 1.42, X.z = I.z + RA(ca ?? I.angle) * 1.42), mE(I, X, ca) ? (GL(cA, "spit"), aA.play("spit"), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
+      (I.spinTime || ca !== null) && (X.x = I.x + EA(ca ?? I.angle) * 1.42, X.z = I.z + RA(ca ?? I.angle) * 1.42), mE(I, X, ca) ? (GL(cA, "spit"), aA.play("spit", .42), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
     }
     function FA(X, vA) {
       (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
@@ -21472,10 +21485,10 @@ void main() {
       WA && !_ && k !== null && Iw();
       let Fw = I.spit / iI,
         PQ = U ? XA((o - U + X * .5) / o) : XA((Fw - .55) / .45);
-      P.root.position.set(Aw ? 0 : I.x, Aw ? 0 : I.immune > 0 ? .139 * Sw(EA(10 * m)) : 0, Aw ? 0 : I.z), P.animate(m, X, vA, {
+      P.root.position.set(Aw ? 0 : I.x, 0, Aw ? 0 : I.z), P.animate(m, X, vA, {
         yaw: c === null ? I.turn * .37 : uw(fg(c - I.angle), -1.87, 1.87),
         pitch: I.spit ? .137 : -.015
-      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = !0, WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
+      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = Aw || !(I.immune > 0) || Math.floor(m * 12) % 3 !== 0, WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
     }
     function VQ(X) {
       if (requestAnimationFrame(VQ), document.hidden || _ && !UA) return;
@@ -21985,7 +21998,7 @@ function rpMusicCore(ctx,dest){
  return {
   get ctx(){return ctx},
   schedule(until){
-   if(!next)next=ctx.currentTime+.06;
+   if(!next||next<ctx.currentTime-.25)next=ctx.currentTime+.06; // arka plandan donuste birikmis notalar calinmasin
    while(next<until){
     const T=themes[th],d=60/T.bpm/4,bar=Math.floor(step/16)%T.bars,s=step%16;
     if(s===0&&pending){th=pending;pending=0;step=0;master.gain.setTargetAtTime(next<hold?lvl*.18:lvl,next,.6);if(next<hold)master.gain.setTargetAtTime(lvl,hold-.4,.8);continue}

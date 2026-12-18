@@ -1,13 +1,9 @@
-Yenilikler
-• Müzik yenilendi: gerçek enstrüman örnekleri. Çölde ud gibi gitar, darbuka, yaylılar ve ney; Sisli Vadi'de kalimba, ney, arp ve pan flüt; Karlı Dağlar'da çanlar, koro, celesta ve taiko.
-• Bölüm geçişlerinde kısa bir geçiş ezgisi çalar.
-
 Düzeltmeler
-• Karlı Dağlar'da ayı kaçınca "KURT KAÇTI" yerine "AYI KAÇTI" yazıyor.
-• Yakındaki kurt ve ayı artık tilki gibi havlamıyor; kalın bir hırlama sesi çıkıyor.
-• Karlı Dağlar'a gelince ana menüdeki açıklama çöl yerine dağ görevini yazıyor.
-• Karlı Dağlar giriş metnine kutup ayıları eklendi.
+• Tükürme sesleri kaynağında kısıldı; müzikle dengeli.
+• Vadi ve dağda (ve can kaybından sonra) dururken alpakanın zıplaması giderildi. Dokunulmazlık artık hafif yanıp sönmeyle gösteriliyor.
+• Oyun panoramik kamerayla başlıyor (ayarlardan değiştirilebilir).
+• Başka uygulamaya geçip dönünce ses yeniden açılıyor. Hâlâ sessizse ekrana bir kez dokunmak yeterli.
 
 Lütfen dene
-• Üç bölümün müziği ve ses dengesi
-• Çöl → Vadi ve Vadi → Dağ geçişleri
+• Oyun açıkken başka uygulamaya geçip geri dön: müzik ve efektler geliyor mu?
+• Arama gelince veya alarm çalınca dönüşte ses

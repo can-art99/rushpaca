@@ -43,6 +43,7 @@ document.body.append(box);link.onclick=()=>box.showModal();box.querySelector('bu
         web.scrollView.isScrollEnabled = false
         web.scrollView.bounces = false
         web.allowsLinkPreview = false
+        context.coordinator.web = web
         context.coordinator.load(web)
         return web
     }
@@ -50,6 +51,23 @@ document.body.append(box);link.onclick=()=>box.showModal();box.querySelector('bu
     func updateUIView(_ web: WKWebView, context: Context) {}
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        weak var web: WKWebView?
+
+        override init() {
+            super.init()
+            // Baska uygulamadan donunce ses oturumunu ac ve oyunun sesini uyandir
+            NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                try? AVAudioSession.sharedInstance().setActive(true)
+                self?.web?.evaluateJavaScript("window.rpResumeAudio && window.rpResumeAudio()", completionHandler: nil)
+            }
+            NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+                guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      AVAudioSession.InterruptionType(rawValue: raw) == .ended else { return }
+                try? AVAudioSession.sharedInstance().setActive(true)
+                self?.web?.evaluateJavaScript("window.rpResumeAudio && window.rpResumeAudio()", completionHandler: nil)
+            }
+        }
+
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.frameInfo.isMainFrame, message.name == "rushFeedback",
                   let action = message.body as? String else { return }
