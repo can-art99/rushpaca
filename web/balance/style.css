@@ -303,13 +303,13 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #rpTrans .card{position:relative;width:86%;text-align:center;color:#fff1d2;opacity:0;translate:0 12px}
 #rpTrans.go .card{animation:rpCard .6s 1.2s ease-out forwards}
 @keyframes rpCard{to{opacity:1;translate:0 0}}
-#rpTrans .chap{font:700 3.3cqw Barlow;letter-spacing:.32em;color:#9ce5dc}
+#rpTrans .chap{display:block;font:700 3.3cqw Barlow;letter-spacing:.32em;color:#9ce5dc}
 #rpTrans h2{margin:.15em 0 .3em;font:italic 700 min(10cqw,5.6cqh)/1 Barlow;color:#ffc243}
 #rpTrans .trip{width:100%;height:auto;overflow:visible;margin:.2em 0 .6em}
 #rpTrans .road{fill:none;stroke:#fff1d2;stroke-width:2.2;stroke-dasharray:2 7;stroke-linecap:round;opacity:.7}
 #rpTrans .node circle{fill:#14282d;stroke:#e9b44c;stroke-width:2.4}
 #rpTrans .node .ic{fill:#e9b44c;stroke:none}#rpTrans .node .ic2{stroke:#e9b44c;stroke-width:2;stroke-linecap:round}
-#rpTrans .n2 .ic{fill:#3fbf9a}#rpTrans .n3 .ic{fill:#9fb7d4}#rpTrans .n3 .snow{fill:#fff}
+#rpTrans .n2 .ic{fill:#3fbf9a}#rpTrans .n3 .ic{fill:#9fb7d4}#rpTrans .n3 .snow{fill:#fff}#rpTrans .n4 .ic{fill:#2b2522}#rpTrans .n4 .snow{fill:#e8573c}
 #rpTrans .node.done circle{stroke:#9ce5dc}
 #rpTrans .me circle{fill:#ffc243;stroke:#14282d;stroke-width:2}#rpTrans .me path{fill:#14282d}
 #rpTrans p{margin:.42em auto;max-width:30ch;font:600 min(5cqw,2.8cqh)/1.25 Barlow;opacity:0;translate:0 8px}

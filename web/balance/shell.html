@@ -76,7 +76,8 @@
  <button class="setting" id="chooseDesert">01　Güneş Vadisi <b id="desertState">Çöl</b></button>
  <button class="setting" id="chooseValley">02　Sisli Vadi <b id="chapterState"></b></button>
  <button class="setting" id="chooseSnow">03　Karlı Dağlar <b id="snowState">Dene</b></button>
- <p class="mini">Çölde 1,5 dakika dayan, 20 tilkiyi uzaklaştır ve Güneş Kapısı’ndan geç. Vadiyi bitirince Karlı Dağlar açılır.</p>
+ <button class="setting" id="choosePlateau">04　Bulut Yaylası <b id="plateauState">Dene</b></button>
+ <p class="mini">Çölde 1,5 dakika dayan, 20 tilkiyi uzaklaştır ve Güneş Kapısı’ndan geç. Vadiyi bitirince Karlı Dağlar, zirveyi bitirince Bulut Yaylası açılır.</p>
  <p class="mini">“Dene” seçeneğiyle oynadığın bölümler ilerlemeni değiştirmez.</p>
  <button class="plain" id="closeChapters">Geri dön</button></div>
  <div class="sheet" id="album" hidden>
@@ -112,13 +113,22 @@
  <p class="mini" id="trialAlert">Deneme turu kaydını değiştirmez.</p>
  <button class="primary" id="startSnow">Sesi takip et</button><button class="plain" id="backSnow">Bölüm seç</button>
 </div>
+<div class="sheet" id="plateauIntro" hidden>
+ <span class="chapter">04　·　ÇADIRLARIN IŞIĞI</span><h2>Bulut Yaylası</h2>
+ <canvas class="weave" id="plateauCloth" width="600" height="600" aria-label="Yayladaki çadırlar"></canvas>
+ <p>Zirveden inince yeşil bir yayla gördüm. Rüzgâr kilimin ipliklerini çadırlara savurmuş.</p>
+ <p class="mini">Gökyüzünde kartallar var: yere düşen gölgeye ve kırmızı halkaya dikkat et, pike yapınca yana kaç. Alçalınca tükürükle vur. Rüzgâr esince seni iter. 3 çadıra sırayla uğra, 5 kartalı uzaklaştır, 2 dakika dayan.</p>
+ <p class="mini" id="plateauAlert">Deneme turu kaydını değiştirmez.</p>
+ <button class="primary" id="startPlateau">Çadırlara koş</button><button class="plain" id="backPlateau">Bölüm seç</button>
+</div>
 <div class="sheet" id="tapestry" hidden>
  <span class="chapter" id="finishLabel">HATIRA KİLİMİ　·　3 / 8</span><h2>İkiz Zirveler</h2>
  <canvas class="weave" id="lastCloth" width="920" height="920" aria-label="Küçük alpaka ve babası"></canvas>
  <h3 id="lastTitle">Babamın çanı</h3>
  <p id="lastWords" aria-live="polite">Babam beni böyle çağırırdı.<br>İki kısa, bir uzun.</p>
  <div id="notes" aria-hidden="true"><i></i><i></i><i></i></div>
- <button class="primary" id="finalHome">Ana ekran</button>
+ <button class="primary" id="goPlateau">Bulut Yaylası’na git</button>
+ <button class="plain" id="finalHome">Ana ekran</button>
  <div class="alts"><button class="plain" id="hear">Tekrar dinle</button><button class="plain" id="seeAlbum">Hatıralar</button></div>
 </div>
 <div class="sheet" id="sounds" hidden>
@@ -184,7 +194,7 @@
   <button class="plain" id="leave"><svg class="ico"><use href="#homeIcon"/></svg>Ana ekran</button>
  </div>
 </div>
-<div id="rpTrans" hidden aria-live="polite"><div class="loom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="card"><span class="chap"></span><h2></h2><svg class="trip" viewBox="0 0 300 96" aria-hidden="true"><path class="road" d="M30 66C70 66 92 30 150 44S226 74 270 30"/><path class="trail" d="M30 66C70 66 92 30 150 44S226 74 270 30"/><g class="node n1" transform="translate(30 66)"><circle class="burst" r="15"/><circle r="15"/><circle class="ic" r="5.5"/><path class="ic2" d="M0-11V-8M0 8V11M-11 0H-8M8 0H11M-7.8-7.8L-5.7-5.7M5.7 5.7L7.8 7.8M-7.8 7.8L-5.7 5.7M5.7-5.7L7.8-7.8"/></g><g class="node n2" transform="translate(150 44)"><circle class="burst" r="15"/><circle r="15"/><path class="ic" d="M0-10L7 1H3.5L8 7H-8L-3.5 1H-7Z"/></g><g class="node n3" transform="translate(270 30)"><circle class="burst" r="15"/><circle r="15"/><path class="ic" d="M-10 8L-3-6L1 1L4-3L10 8Z"/><path class="snow" d="M-5.2-2.2L-3-6L-.8-2.2Z"/></g><g class="me"><circle r="7.5"/><path d="M-2.5-4.5L-2-8L0-5L2-8L2.5-4.5L3 2L-3 2Z"/></g></svg><p class="l1"></p><p class="l2"></p><p class="l3"></p><small>Geçmek için dokun</small></div></div>
+<div id="rpTrans" hidden aria-live="polite"><div class="loom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="card"><span class="chap"></span><h2></h2><svg class="trip" viewBox="0 0 300 96" aria-hidden="true"><path class="road" d="M24 66C54 66 78 34 108 44S168 70 192 52S246 20 276 30"/><path class="trail" d="M24 66C54 66 78 34 108 44S168 70 192 52S246 20 276 30"/><g class="node n1" transform="translate(24 66)"><circle class="burst" r="14"/><circle r="14"/><circle class="ic" r="5"/><path class="ic2" d="M0-10V-7.5M0 7.5V10M-10 0H-7.5M7.5 0H10M-7-7L-5.3-5.3M5.3 5.3L7 7M-7 7L-5.3 5.3M5.3-5.3L7-7"/></g><g class="node n2" transform="translate(108 44)"><circle class="burst" r="14"/><circle r="14"/><path class="ic" d="M0-9L6.5 1H3.2L7.5 6.5H-7.5L-3.2 1H-6.5Z"/></g><g class="node n3" transform="translate(192 52)"><circle class="burst" r="14"/><circle r="14"/><path class="ic" d="M-9 7L-3-5.5L1 1L4-2.6L9 7Z"/><path class="snow" d="M-4.7-2L-3-5.5L-1-2Z"/></g><g class="node n4" transform="translate(276 30)"><circle class="burst" r="14"/><circle r="14"/><path class="ic" d="M-9 6L0-7L9 6Z"/><path class="snow" d="M-2 6L0 1.5L2 6Z"/></g><g class="me"><circle r="7.5"/><path d="M-2.5-4.5L-2-8L0-5L2-8L2.5-4.5L3 2L-3 2Z"/></g></svg><p class="l1"></p><p class="l2"></p><p class="l3"></p><small>Geçmek için dokun</small></div></div>
 <div id="loading"><div><svg><use href="#sunIcon"/></svg><span id="wait">Çöl hazırlanıyor…</span></div></div>
 </main>
 <script>@@game.js@@</script>
