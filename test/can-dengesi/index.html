@@ -20329,7 +20329,7 @@ void main() {
             let o = Math.hypot(e.x - c.x, e.z - c.z);
             e.live && !e.daze && !e.stun && !e.fennec && o < Y && (Y = o, n = e);
           }
-          n ? (c.chapter === 3 ? rpMusicFx.growlNear(BM((n.x - c.x) / 7) * .76, .36 - .012 * Y) : n.wolf ? E("fox" + MM(2), .76 - .026 * Y, BM((n.x - c.x) / 7) * .76, .7) : J("fox", .74 - .026 * Y, BM((n.x - c.x) / 7) * .76), K = c.t + 7.4 + Math.random() * 6.2) : K = c.t + .65;
+          n ? (c.chapter === 3 ? globalThis.rpMusicFx && globalThis.rpMusicFx.growlNear(BM((n.x - c.x) / 7) * .76, .36 - .012 * Y) : n.wolf ? E("fox" + MM(2), .76 - .026 * Y, BM((n.x - c.x) / 7) * .76, .7) : J("fox", .74 - .026 * Y, BM((n.x - c.x) / 7) * .76), K = c.t + 7.4 + Math.random() * 6.2) : K = c.t + .65;
         }
         c.t >= v && (P && J("bird", .26 * P, Math.random() * 1.4 - .7), v = c.t + 20 + Math.random() * 12);
       }
@@ -22133,6 +22133,7 @@ function rpMusicCore(ctx,dest){
 }
 
 const rpMusicFx={core:null,amb:0,growlNear(pan,v){try{this.core&&this.core.growl(pan,v,undefined,.15)}catch(e){}},sting(k){try{this.core&&this.core.sting(k)}catch(e){}},echo(p){try{this.core&&this.core.echo(p)}catch(e){}}};
+globalThis.rpMusicFx=rpMusicFx; // ses motoru (ayri kapsam) buradan ulasir
 const rpMusic=(()=>{let core=null,li=-1,ll=-1;
  return (st,mode)=>{
   const bus=aA.bellBus&&aA.bellBus();if(!bus){rpMusicFx.core=null;return}
