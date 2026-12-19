@@ -117,7 +117,7 @@
  <span class="chapter">04　·　ÇADIRLARIN IŞIĞI</span><h2>Bulut Yaylası</h2>
  <canvas class="weave" id="plateauCloth" width="600" height="600" aria-label="Yayladaki çadırlar"></canvas>
  <p>Zirveden inince yeşil bir yayla gördüm. Rüzgâr kilimin ipliklerini çadırlara savurmuş.</p>
- <p class="mini">Gökyüzünde kartallar var: yere düşen gölgeye ve kırmızı halkaya dikkat et, pike yapınca yana kaç. Tükürük uçarken de vurur, düşen kartalı bir daha vurursan kaçar. Tükürüğünü taş çeşmelerde doldur. Rüzgâr esince seni iter. 3 çadıra sırayla uğra, 5 kartalı uzaklaştır, 2 dakika dayan; parçayı bulunca açılan geçitten çık.</p>
+ <p class="mini">Gökyüzünde kartallar var: yere düşen gölgeye ve kırmızı halkaya dikkat et, pike yapınca yana kaç. Tükürük uçarken de vurur, düşen kartalı bir daha vurursan kaçar. Tükürüğünü taş çeşmelerde doldur. Rüzgâr esince seni iter. 3 çadıra sırayla uğra, 10 kartalı uzaklaştır, 2 dakika dayan; parçayı bulunca açılan geçitten çık.</p>
  <p class="mini" id="plateauAlert">Deneme turu kaydını değiştirmez.</p>
  <button class="primary" id="startPlateau">Çadırlara koş</button><button class="plain" id="backPlateau">Bölüm seç</button>
 </div>
@@ -167,11 +167,11 @@
  </div>
  <div class="sheet" id="how" hidden>
   <h2>Nasıl oynanır?</h2>
-  <div class="step"><i><svg class="ico"><use href="#aimIcon"/></svg></i>Hafif sürükle ve yerinde dön. Daha uzağa sürükle ve koş. Parmağını kaldırınca durursun.</div>
-  <div class="step"><i><svg class="ico"><use href="#playIcon"/></svg></i>TÜKÜR düğmesini sürükleyerek nişan al. Basılı tutarak seri tükür. Mavi halka sönmeden ikinci kez isabet ettir.</div>
-  <div class="step"><i><svg class="ico"><use href="#sunIcon"/></svg></i>PIRT ile gaz bırakıp hızlan. Kehribarlar PIRT’ı doldurur. Kırmızı elma 1 can verir. En fazla 3 canın olur.</div>
-  <div class="step"><i>◇</i>3 kehribarla ZIPLA açılır. Oklu duvarları aş. Her tur 100 puanda 360° açılır. Her 15 saniyede bir her yöne tükürebilirsin.</div>
-  <div class="step"><i>💧</i>Her tükürük 1 yudum harcar (16 yudum). Su kenarına gelince hızla dolar, başka yerde yavaşça birikir.</div>
+  <div class="step"><i class="hi"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="none" stroke="#94e2d6" stroke-width="2.6" stroke-dasharray="4 4"/><circle cx="24" cy="24" r="8" fill="#fa9656" stroke="#14282d" stroke-width="2"/><path d="M24 3l4 5h-8zM24 45l4-5h-8zM3 24l5-4v8zM45 24l-5-4v8z" fill="#ffe8c0"/></svg></i>Hafif sürükle ve yerinde dön. Daha uzağa sürükle ve koş. Parmağını kaldırınca durursun.</div>
+  <div class="step"><i class="hi"><svg viewBox="0 0 48 48"><path d="M6 38C12 22 24 13 38 11" fill="none" stroke="#ffe8c0" stroke-width="2.6" stroke-dasharray="3.5 4" stroke-linecap="round"/><path d="M37 5c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" fill="#7fd6f0" stroke="#14282d" stroke-width="2"/><circle cx="34.5" cy="17" r="2" fill="#fff"/><circle cx="8" cy="38" r="5" fill="none" stroke="#fa9656" stroke-width="2.6"/></svg></i>TÜKÜR düğmesini sürükleyerek nişan al. Basılı tutarak seri tükür. Mavi halka sönmeden ikinci kez isabet ettir.</div>
+  <div class="step"><i class="hi"><svg viewBox="0 0 48 48"><path d="M8 30c-3 0-5-2-5-5s2-5 5-5c1-5 5-7 9-6 2-3 7-3 9 0 4-1 8 2 8 6 3 0 5 3 5 5s-2 5-5 5z" fill="#d6e8c8" stroke="#14282d" stroke-width="2"/><path d="M14 36l4 4M22 36l0 6M30 36l-4 4" stroke="#ffe8c0" stroke-width="2.4" stroke-linecap="round"/><path d="M37 3l7 8-7 8-7-8z" fill="#f5a623" stroke="#14282d" stroke-width="2" stroke-linejoin="round"/><path d="M34 9l3-3 3 3" fill="none" stroke="#ffe6a6" stroke-width="1.6"/></svg></i>PIRT ile gaz bırakıp hızlan. Kehribarlar PIRT’ı doldurur. Kırmızı elma 1 can verir. En fazla 3 canın olur.</div>
+  <div class="step"><i class="hi"><svg viewBox="0 0 48 48"><path d="M10 26l14-12 14 12" fill="none" stroke="#fa9656" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 38l14-12 14 12" fill="none" stroke="#ffd36b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 44h36" stroke="#94e2d6" stroke-width="2.6" stroke-linecap="round"/></svg></i>3 kehribarla ZIPLA açılır. Oklu duvarları aş. Her tur 100 puanda 360° açılır. Her 15 saniyede bir her yöne tükürebilirsin.</div>
+  <div class="step"><i class="hi"><svg viewBox="0 0 48 48"><path d="M24 4C31 15 38 22 38 30a14 14 0 0 1-28 0c0-8 7-15 14-26z" fill="#4fc3e0" stroke="#14282d" stroke-width="2.4"/><path d="M17 30a7 7 0 0 0 6 7" fill="none" stroke="#e6fbff" stroke-width="3" stroke-linecap="round"/><path d="M6 44q4-3 8 0t8 0 8 0 8 0 8 0" fill="none" stroke="#94e2d6" stroke-width="2.4" stroke-linecap="round"/></svg></i>Her tükürük 1 yudum harcar (16 yudum). Su kenarında ya da çeşmede hızla dolar, başka yerde yavaşça birikir.</div>
   <button class="primary" id="ok">Anladım</button><button class="plain" id="reviewStory">Hikâyeyi tekrar gör</button>
  </div>
  <div class="sheet" id="options" hidden>

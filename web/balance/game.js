@@ -22,7 +22,7 @@
     }
   }
   // Her haritada hafif zorluk: bitis icin hem takipci uzaklastirma hem sure kosulu (bolume girildigi andan itibaren)
-  var RP_GOALS = { 2: { kills: 12, t: 90, name: "KURT" }, 3: { kills: 8, t: 120, name: "AYI" }, 4: { kills: 5, t: 120, name: "KARTAL" } };
+  var RP_GOALS = { 2: { kills: 12, t: 90, name: "KURT" }, 3: { kills: 8, t: 120, name: "AYI" }, 4: { kills: 10, t: 120, name: "KARTAL" } };
   function rpGoal(L) {
     let G = RP_GOALS[L.chapter];
     if (!G) return null;
@@ -17501,7 +17501,7 @@ void main() {
   // Pikeden sonra kisa sure alcakta kalir: o anda tukurukle vurulabilir.
   function rpEagle(L, E, w, g) {
     E.appear = Math.min(1, (E.appear || 0) + w);
-    if (!E.em) E.em = "circle", E.emt = 2.4 + Math.random() * 2, E.y = 7.5, E.cang = Math.atan2(E.x - L.x, E.z - L.z), E.pitch = 0;
+    if (!E.em) E.em = "circle", E.emt = 1.6 + Math.random() * 1.6, E.y = 7.5, E.cang = Math.atan2(E.x - L.x, E.z - L.z), E.pitch = 0;
     const go = (tx, tz, sp) => {
       const dx = tx - E.x, dz = tz - E.z, d = Math.hypot(dx, dz) || 1, v = Math.min(sp, d / Math.max(w, .001) * .9);
       E.vx = dx / d * v, E.vz = dz / d * v, E.x += E.vx * w, E.z += E.vz * w;
@@ -17519,18 +17519,21 @@ void main() {
       go(L.x + Math.sin(E.cang) * R, L.z + Math.cos(E.cang) * R, 12);
       E.y += (7.5 - E.y) * Math.min(1, w * 2), E.pitch += (0 - E.pitch) * Math.min(1, w * 5), E.roll = .38 * side;
       if (E.em === "circle" && E.emt <= 0) {
-        if (L.started && !L.complete && !L.pursuers.some(o => o !== E && o.live && (o.em === "aim" || o.em === "dive"))) {
-          E.em = "aim", E.emt = 1.3, E.tx = L.x + L.vx * .95, E.tz = L.z + L.vz * .95, g("eagleAim", E);
+        // ilk 30 sn tek tek, sonra ayni anda iki kartal pike yapabilir; hedef hizina gore degisken one alinir
+        const busy = L.pursuers.filter(o => o !== E && o.live && (o.em === "aim" || o.em === "dive")).length;
+        if (L.started && !L.complete && busy < (L.t - (L.goalT || 0) > 30 ? 2 : 1)) {
+          E.lead = .55 + Math.random() * .75;
+          E.em = "aim", E.emt = 1.05, E.tx = L.x + L.vx * E.lead, E.tz = L.z + L.vz * E.lead, g("eagleAim", E);
         } else E.emt = .8;
       } else if (E.em === "aim") {
         // golge hedefi alpakayi biraz izler; son 0.4 sn sabitlenir
-        if (E.emt > .4) E.tx += (L.x + L.vx * .7 - E.tx) * Math.min(1, w * 2.2), E.tz += (L.z + L.vz * .7 - E.tz) * Math.min(1, w * 2.2);
-        if (E.emt <= 0) E.em = "dive", E.emt = .62, E.sx = E.x, E.sz = E.z, E.sy = E.y;
+        if (E.emt > .28) E.tx += (L.x + L.vx * E.lead - E.tx) * Math.min(1, w * 3), E.tz += (L.z + L.vz * E.lead - E.tz) * Math.min(1, w * 3);
+        if (E.emt <= 0) E.em = "dive", E.emt = .55, E.sx = E.x, E.sz = E.z, E.sy = E.y;
       }
       return;
     }
     if (E.em === "dive") {
-      const p = 1 - Math.max(0, E.emt) / .62, e = p * p;
+      const p = 1 - Math.max(0, E.emt) / .55, e = p * p;
       E.x = E.sx + (E.tx - E.sx) * e, E.z = E.sz + (E.tz - E.sz) * e, E.y = E.sy + (.9 - E.sy) * e;
       E.angle = Math.atan2(E.tx - E.sx, E.tz - E.sz), E.pitch = .95 * Math.sin(Math.min(1, p * 1.3) * Math.PI * .5), E.roll = 0;
       if (E.emt <= 0) {
@@ -17552,7 +17555,7 @@ void main() {
     if (E.em === "rise") {
       go(E.x + Math.sin(E.angle) * 6, E.z + Math.cos(E.angle) * 6, 7);
       E.y += (7.5 - E.y) * Math.min(1, w * 2.2), E.pitch = -.35;
-      if (E.emt <= 0) E.em = "circle", E.emt = 3.4 + Math.random() * 3, E.cang = Math.atan2(E.x - L.x, E.z - L.z);
+      if (E.emt <= 0) E.em = "circle", E.emt = 2 + Math.random() * 2.2, E.cang = Math.atan2(E.x - L.x, E.z - L.z);
     }
   }
   // Ruzgar: 9-15 sn arayla 2.6 sn suren yan esinti alpakayi iter.
@@ -17728,7 +17731,7 @@ void main() {
         eagleShade.scale.setScalar(.55 + .6 * XA(1 - y / 9));
         if (eagleAim.visible) {
           eagleAim.position.set(c.tx, .09, c.tz);
-          eagleAim.scale.setScalar(c.em === 'aim' ? .75 + .45 * XA(c.emt / 1.3) : .75);
+          eagleAim.scale.setScalar(c.em === 'aim' ? .75 + .45 * XA(c.emt / 1.05) : .75);
         }
         eagleM.ring.visible = c.daze > 0 && c.live;
         phase += dt;
@@ -17739,7 +17742,7 @@ void main() {
         } else {
           dazed = 0;
           const st = c.em || 'circle';
-          if (st === 'dive') eagleM.sample('Dive', .3 + .5 * (1 - XA(c.emt / .62)), 1, false);
+          if (st === 'dive') eagleM.sample('Dive', .3 + .5 * (1 - XA(c.emt / .55)), 1, false);
           else if (st === 'rise' || st === 'low' || !c.live) eagleM.sample('Fly', phase * 1.4 + index);
           else eagleM.sample('Glide', t * .9 + index * .7), eagleM.sample('Fly', phase + index, .25 + .25 * Math.sin(t * .7 + index));
         }
@@ -19828,7 +19831,37 @@ void main() {
       haste: [392, 493.88, 587.33],
       unlock: [329.63, 440, 554.37, 659.25]
     };
+  // Toplama sesleri: berrak "elmas" cini (temiz sinus + oktav + hafif can tinisi + gec gelen pirilti)
+  var rpGemSet = {
+    suncoin: [[3136, 0, .62, .2]],
+    shield: [[2349, 0, .55, .17], [3520, .11, .85, .19]],
+    haste: [[2093, 0, .3, .13], [2637, .065, .3, .14], [3136, .13, .7, .18]],
+    triple: [[2637, 0, .35, .14], [3136, .06, .35, .15], [3951, .12, .75, .17]],
+    unlock: [[2093, 0, .45, .13], [2637, .09, .45, .14], [3136, .18, .45, .15], [4186, .27, 1, .17]]
+  };
+  function rpGem(notes) {
+    const sr = 24e3, end = Math.max(...notes.map(n => n[1] + n[2])) + .05,
+      P = new Float32Array(Math.ceil(sr * end));
+    let seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (const [f, at, dur, amp] of notes) {
+      const k0 = Math.round(at * sr), n = Math.round(dur * sr),
+        sh = [f * 2.51, f * 3.07, f * 3.38].filter(x => x < 11200), ph = sh.map(() => rnd() * 6.28);
+      for (let v = 0; v < n && k0 + v < P.length; v++) {
+        const t = v / sr, w = 2 * Math.PI * t,
+          att = Math.min(1, t / .003), tail = Math.min(1, (dur - t) / .06),
+          body = Math.exp(-t / (dur * .42)),
+          main = Math.sin(w * f) + .22 * Math.sin(w * f * 2) * Math.exp(-t / .12) + .05 * Math.sin(w * f * 2.76) * Math.exp(-t / .08);
+        let glit = 0;
+        const ge = Math.min(1, Math.max(0, (t - .045) / .05)) * Math.exp(-Math.max(0, t - .07) / (dur * .38));
+        sh.forEach((x, i) => glit += Math.sin(w * x + ph[i]) * (.55 + .45 * Math.sin(w * (11 + i * 7) + ph[i])));
+        P[k0 + v] += amp * att * tail * (main * body + .16 * ge * glit / Math.max(1, sh.length));
+      }
+    }
+    return P;
+  }
   function EM(L) {
+    if (rpGemSet[L]) return rpGem(rpGemSet[L]);
     let A = wG[L];
     if (!A) return;
     let w = L === "suncoin",
@@ -19954,7 +19987,7 @@ void main() {
       return E(c, n, Y);
     }
     function C(c) {
-      H = c, L && (c && Q && P && !F && (F = [E("wind0", .36, -.63, 1, !0), E("wind1", .295, .66, .967, !0)]), s(w, c ? P : 0, c ? .21 : .05), (!c || !Q || !P) && (F?.forEach(n => {
+      H = c, L && (c && Q && P && !F && (F = [E("wind0", .36, -.63, 1, !0), E("wind1", .295, .66, .967, !0)]), s(w, c ? P : 0, c ? .13 : .04), (!c || !Q || !P) && (F?.forEach(n => {
         n && n.stop(L.currentTime + .19);
       }), F = null));
     }
@@ -19969,7 +20002,7 @@ void main() {
           }
           n ? (c.chapter === 3 ? globalThis.rpMusicFx && globalThis.rpMusicFx.growlNear(BM((n.x - c.x) / 7) * .76, .36 - .012 * Y) : n.wolf ? E("fox" + MM(2), .76 - .026 * Y, BM((n.x - c.x) / 7) * .76, .7) : J("fox", .74 - .026 * Y, BM((n.x - c.x) / 7) * .76), K = c.t + 7.4 + Math.random() * 6.2) : K = c.t + .65;
         }
-        c.t >= v && (P && J("bird", .26 * P, Math.random() * 1.4 - .7), v = c.t + 20 + Math.random() * 12);
+        c.t >= v && (P && J("bird", .17 * P, Math.random() * 1.4 - .7), v = c.t + 20 + Math.random() * 12);
       }
     }
     function rpWake() {
@@ -21734,7 +21767,7 @@ void main() {
         wolf: true,
         em: null,
         y: 7.5,
-        again: index < 3 ? 4 + index * 9 : Infinity
+        again: index < 4 ? 3 + index * 7 : Infinity
       }));
       H.visible = f.visible = v.visible = false;
       if (rpSnowField) rpSnowField.visible = false;
@@ -22024,7 +22057,7 @@ function rpMusicCore(ctx,dest){
  function sfx(name,t,pan,v,far=.5,rate=1){const b=SFX[name];if(!b)return false;
   const src=ctx.createBufferSource();src.buffer=b;src.playbackRate.value=rate;
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200+9000*(1-far);
-  const g=ctx.createGain();g.gain.value=v;const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
+  const g=ctx.createGain();g.gain.value=Math.min(1.6,v*1.55);const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
   const s=ctx.createGain();s.gain.value=.25+.7*far;
   src.connect(lp);lp.connect(g);g.connect(p);p.connect(dest);p.connect(s);s.connect(fxWet);src.start(t);return true}
  function smp(name,bus,t,m,v,dur=0,send=.25,rel=.35,wetBus=wet,pan=0){

@@ -362,3 +362,6 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 
 #selectChapter .setting.locked{opacity:.45}
 #selectChapter .setting.locked b{color:#9aa9ad}
+
+#how .step i.hi{flex:none;width:2.15em;height:2.15em;display:grid;place-items:center;border-radius:28%;background:#ffffff10;border:1px solid #ffffff1c}
+#how .step i.hi svg{width:1.6em;height:1.6em}
