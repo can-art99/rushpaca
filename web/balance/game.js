@@ -17222,7 +17222,7 @@ void main() {
   // 16 yudum. Kendiliginden dolum bolume gore: col 2,6 sn, vadi 2 sn, karli daglar 1,5 sn'de 1 yudum (dagda su yok).
   // 360 derece donus kendi bekleme suresiyle calisir, seviyeyi harcamaz.
   var RP_WATER_MAX = 16,
-    RP_WATER_REGEN = [0, 1 / 2.6, 1 / 2, 1 / 1.5],
+    RP_WATER_REGEN = [0, 1 / 2.6, 1 / 2, 1 / 1.5, 1 / 2.2],
     RP_WATER_FILL = 6,
     RP_SHORE = 2.6,
     rpPonds = [];
@@ -17231,8 +17231,14 @@ void main() {
       for (let p of rpPonds) if (Math.hypot(L.x - p.x, L.z - p.z) < p.r + RP_SHORE) return !0;
       return !1;
     }
+    if (L.chapter === 4) {
+      for (let p of RP_FOUNTS) if (Math.hypot(L.x - p.x, L.z - p.z) < 1.2 + RP_SHORE * .75) return !0;
+      return !1;
+    }
     return L.chapter === 2 && Math.abs(L.z + 77) < 3.26 + RP_SHORE;
   }
+  // Bulut Yaylasi'nda su yok: yoruk cesmeleri (tas yalak) tukurugu doldurur.
+  var RP_FOUNTS = [{x: 4, z: -3}, {x: -12.5, z: -26}, {x: 13, z: -48}, {x: -4.5, z: -64}, {x: 5.5, z: -84}];
   function rpWaterTick(L, w, g) {
     let near = rpNearWater(L);
     near && !L.atWater && L.water < RP_WATER_MAX - .5 && g("drink", L);
@@ -17341,7 +17347,7 @@ void main() {
         w("wall", P), L.drops.splice(g, 1);
         continue;
       }
-      for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : rpCh === 3 ? 1.7 : 1.45) || P.y > 3.24 || rpCh === 4 && (f.y || 0) > 2.3 && !(f.daze > 0) || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
+      for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : rpCh === 4 ? 2 : rpCh === 3 ? 1.7 : 1.45) || P.y > 3.24 || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
       !H && P.y <= .05 && (P.y = .047, P.pool = .82, w("splash", P)), P.pool && (P.pool -= A) <= 0 && L.drops.splice(g, 1);
     }
     for (let g = L.clouds.length - 1; g >= 0; g--) {
@@ -19915,11 +19921,15 @@ void main() {
       for (let D = 0, k = 0; D < o.length; D++, k += 2) o[D] = ((Y.charCodeAt(k) | Y.charCodeAt(k + 1) << 8) << 16 >> 16) / 32768;
       return B.set(c, e), e;
     }
-    function E(c, n = 1, Y = 0, e = 1, o = !1) {
+    function E(c, n = 1, Y = 0, e = 1, o = !1, lp = 0) {
       if (!L || !aI[c] && !["shield", "haste", "triple", "unlock", "passage"].includes(c) || !Q) return;
       let D = L.createBufferSource(),
         k = L.createGain();
-      D.buffer = T(c), D.loop = o, D.playbackRate.value = e, k.gain.value = n, D.connect(k);
+      D.buffer = T(c), D.loop = o, D.playbackRate.value = e, k.gain.value = n;
+      if (lp) {
+        let soft = L.createBiquadFilter();
+        soft.type = "lowpass", soft.frequency.value = lp, soft.Q.value = .5, D.connect(soft), soft.connect(k);
+      } else D.connect(k);
       let z = o ? w : A;
       if (Y && L.createStereoPanner) {
         let a = L.createStereoPanner();
@@ -19937,6 +19947,8 @@ void main() {
       }[c];
       if (e) {
         let o = I[c] === void 0 ? MM(e) : (I[c] + 1 + MM(e - 1)) % e;
+        // tukuruk carpma/dusme sesi: daha kisik ve yumusak (tizleri kirpilmis)
+        if (c === "splash") return I[c] = o, E(c + o, n * .62, Y, .9 + Math.random() * .1, !1, 2400);
         return I[c] = o, E(c + o, n, Y, .928 + Math.random() * .144);
       }
       return E(c, n, Y);
@@ -20114,7 +20126,7 @@ void main() {
       blooms = [],
       rows = [trees, stones, blooms];
     function plant(n, x, z, s) {
-      if (Math.abs(x - path(z)) < 4.4 || RP_TENTS.some(v => Math.hypot(x - v.x, z - v.z) < 7.5) || Math.abs(x) < 3 && z > -10) return;
+      if (Math.abs(x - path(z)) < 4.4 || RP_TENTS.some(v => Math.hypot(x - v.x, z - v.z) < 7.5) || RP_FOUNTS.some(v => Math.hypot(x - v.x, z - v.z) < 3.2) || Math.abs(x) < 3 && z > -10) return;
       rows[n].push([x, z, s, seed() * 6]);
       if (n < 2) reserve.push({
         x,
@@ -20133,7 +20145,7 @@ void main() {
     const fence = hA(parent);
     for (let side of [-1, 1]) for (let i = 0; i < 26; i++) {
       const z = 2 - i * 3.6, x = path(z) + side * 3.6;
-      if (RP_TENTS.some(v => Math.hypot(x - v.x, z - v.z) < 6)) continue;
+      if (RP_TENTS.some(v => Math.hypot(x - v.x, z - v.z) < 6) || RP_FOUNTS.some(v => Math.hypot(x - v.x, z - v.z) < 3.4)) continue;
       Jw(fence, '7a5534', x, .45, z, .06, .9, .07, 5);
       if (i % 2 === 0) mA(fence, '9a6b40', x, .62, z - 1.8, .06, .07, 3.6, 0);
     }
@@ -20191,6 +20203,21 @@ void main() {
       reserve.push({x, z, r: 2.3});
     }
     sw(camp);
+    // yoruk cesmesi: tas yalak, oluk ve akan su
+    const founts = hA(parent), flows = [];
+    for (const {x, z} of RP_FOUNTS) {
+      const f = hA(founts, x, 0, z);
+      f.scale.setScalar(1.35);
+      mA(f, '8f8a7a', 0, .3, 0, 2.4, .6, 1.15, .05);
+      mA(f, 'c9c2a8', 0, .62, 0, 2.5, .1, 1.25, .02);
+      mA(f, '4fc3e0', 0, .64, 0, 2.05, .06, .82, 0);
+      mA(f, 'b9b8a6', 0, .95, -.62, 1.2, 1.9, .34, .04);
+      mA(f, 'd7c08a', 0, 1.62, -.43, .76, .18, .14, 0);
+      rpDiamond(f, RP_K.teal, 0, 1.2, -.44, .2, .04);
+      reserve.push({x, z, r: 1, low: .62});
+      flows.push(mA(parent, 'a9ecf5', x, 1.2, z - .3, .11, .75, .11, 0));
+    }
+    sw(founts);
     const guides = RP_TENTS.map(({x, z}, idx) => {
       const root = hA(parent, x, 0, z),
         fixed = hA(root),
@@ -20229,10 +20256,44 @@ void main() {
       const m = mA(streaks, 'fffbea', 0, 0, 0, 1, .035, .035, 0);
       lines.push({m, ox: seed() * 30 - 15, oz: seed() * 40 - 25, y: .4 + seed() * 2.2, sp: .7 + seed() * .6, len: 1.2 + seed() * 2.2});
     }
-    const goalPoint = idx => RP_TENTS[idx] && {x: RP_TENTS[idx].x, z: RP_TENTS[idx].z + 3.1, radius: RP_TENTS[idx].radius};
+    // yayla gecidi: parca bulununca acilir (iki direk, kilim kusak, parlayan halka)
+    const exitGate = hA(parent);
+    {
+      const fixed = hA(exitGate);
+      for (const sx of [-1.9, 1.9]) Jw(fixed, '6e4a2e', sx, 1.7, 0, .17, 3.4, .21, 6), BL(fixed, '8b8f86', sx, .22, 0, .7, .44, .6, 6, 3);
+      mA(fixed, '7a5534', 0, 3.45, 0, 4.6, .28, .32, .04);
+      for (let k = 0; k < 5; k++) mA(fixed, ['c8362b', 'f2c14e', '1f8e8a', 'f7eddc', 'c8362b'][k], 0, 3.1 - k * .2, .05, 3.3, .2, .05, 0);
+      rpDiamond(fixed, RP_K.teal, 0, 2.7, .1, .34, .06);
+      sw(fixed);
+    }
+    const exitGlow = pw(exitGate, 'ffc965', 0, .12, 0, 2.2, .1, 30, 5),
+      exitHalo = pw(exitGate, 'fff5ae', 0, .13, 0, 1, .055, 30, 4);
+    exitGlow.rotation.x = exitHalo.rotation.x = Math.PI / 2;
+    exitGate.visible = false;
+    let exitAt = null;
+    const goalPoint = idx => idx === 3 ? exitAt && {x: exitAt.x, z: exitAt.z, radius: 2.2} : RP_TENTS[idx] && {x: RP_TENTS[idx].x, z: RP_TENTS[idx].z + 3.1, radius: RP_TENTS[idx].radius};
     const loot = mf(parent, reserve, RP_TENTS.map(t => ({x: t.x, z: t.z + 3.1, radius: t.radius})));
     return {
-      reset: loot.reset,
+      reset() {
+        loot.reset();
+        exitAt = null;
+        exitGate.visible = false;
+      },
+      openExit(s) {
+        for (let w = 0; w < 120; w++) {
+          const a = s.angle + w * 2.4, r = 13 + Math.floor(w / 24) * 3,
+            x = s.x + r * Math.sin(a), z = s.z + r * Math.cos(a);
+          if (Math.abs(x) > 60 || z > 8 || z < -96 || reserve.some(f => Math.hypot(f.x - x, f.z - z) < f.r + 3.2) || RP_TENTS.some(t => Math.hypot(t.x - x, t.z - z) < 5)) continue;
+          exitAt = {x, z};
+          exitGate.position.set(x, 0, z);
+          exitGate.rotation.y = Math.atan2(s.x - x, s.z - z);
+          exitGate.visible = true;
+          return exitAt;
+        }
+        exitAt = {x: s.x, z: s.z - 8};
+        exitGate.position.set(exitAt.x, 0, exitAt.z), exitGate.visible = true;
+        return exitAt;
+      },
       goalPoint,
       around(s) {
         near.length = 0;
@@ -20259,6 +20320,8 @@ void main() {
           beam.rotation.y = ang;
           beam.scale.z = Math.min(1, Math.hypot(point.x - s.x, point.z - s.z) / 12);
         }
+        if (exitGate.visible) exitHalo.scale.setScalar(1 + t * .72 % 1 * 1.42), exitGlow.visible = exitHalo.visible = !s.complete;
+        flows.forEach((m, i) => m.scale.x = .8 + .2 * Math.sin(t * 9 + i));
         const g = s.gust > 0 ? Math.min(1, s.gust / .5, (2.6 - (s.gustAge || 0)) / .5) : 0;
         streaks.visible = g > .02;
         if (streaks.visible) lines.forEach((l, i) => {
@@ -20680,8 +20743,9 @@ void main() {
       x8 = [1254, 872],
       y8 = [884, 905];
     // parca k = (k+1). harita: 1 Col, 2 Vadi, 3 Daglar, 4 Yayla, 5 Tuz Golu, 6 Peribacalari, 7 Kara Orman, 8 Tezgah
-    const shapes = [[b, d, l, v, f, e], [d, m, z, q, r, h, g, o, f, v, l], [a, tr, i, p, t2, h, r, q, z, w], [tl, a, w, z, m, d, b], [e, f, n, j, bl], [f, o, g, u, t1, k, j, n], [h, t2, p, i, x8, y8, u, g], [u, y8, x8, br, k, t1]];
-    const centers = [[150, 611], [508, 635], [864, 263], [248, 203], [146, 1065], [502, 1062], [968, 700], [930, 1080]];
+    // once kenarlar, en son yuzler: 1 kapi, 2 atki, 3 ikiz zirve, 4 sirt kilimi, 5 kayalik, 6 can, 7 yavru, 8 baba
+    const shapes = [[b, d, l, v, f, e], [f, o, g, u, t1, k, j, n], [tl, a, w, z, m, d, b], [e, f, n, j, bl], [u, y8, x8, br, k, t1], [h, t2, p, i, x8, y8, u, g], [d, m, z, q, r, h, g, o, f, v, l], [a, tr, i, p, t2, h, r, q, z, w]];
+    const centers = [[150, 611], [502, 1062], [248, 203], [146, 1065], [930, 1080], [968, 700], [508, 635], [864, 263]];
     const paths = shapes.map(shape => {
       let path = new Path2D();
       path.moveTo(...shape[0]);
@@ -20690,7 +20754,7 @@ void main() {
       return path;
     });
     const cues = [0, 3.36, 6.12, 8.96, 11.68, 14.56, 18.04, 21.80];
-    const lines = [['01    ÇÖL', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimdeki yavru da benim!'], ['03    KARLI DAĞLAR', 'Babamın çanı', 'Babam beni böyle çağırırdı.', 'İki kısa, bir uzun.'], ['04    BULUT YAYLASI', 'Kuş', 'Rüzgâr iplikleri çadırlara savurmuştu.', 'Kartalın gölgesinden hızlı koştum.'], ['05    TUZ GÖLÜ', 'Su yolu', 'Ay, tuzun üstünde yolu gösterdi.', 'Yansımadaki izi takip ettim.'], ['06    PERİBACALARI', 'Göz', 'Kayalar sesimi geri verdi.', 'Nazar deseni yolumu korudu.'], ['07    KARA ORMAN', 'Hayat ağacı', 'Irmağı kütüklerden geçtim.', 'Dallar eve doğru uzanıyor.'], ['08    ANNENİN TEZGÂHI', 'Bukağı', 'Annem son ilmeği attı.', 'Fırtınadan önceki gibi, hep birlikteyiz.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
+    const lines = [['01    ÇÖL', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimde de aynı turkuaz atkı var!'], ['03    KARLI DAĞLAR', 'İkiz Zirveler', 'Zirvede babamın çanını duydum.', 'İki kısa, bir uzun.'], ['04    BULUT YAYLASI', 'Sırt kilimi', 'Rüzgâr iplikleri çadırlara savurmuştu.', 'Çadırdaki kilim sırtımdakinin aynısı.'], ['05    TUZ GÖLÜ', 'Su yolu', 'Ay, tuzun üstünde yolu gösterdi.', 'Yansımadaki izi takip ettim.'], ['06    PERİBACALARI', 'Göz', 'Kayalar sesimi geri verdi.', 'Nazar deseni yolumu korudu.'], ['07    KARA ORMAN', 'Hayat ağacı', 'Irmağı kütüklerden geçtim.', 'Dallar eve doğru uzanıyor.'], ['08    ANNENİN TEZGÂHI', 'Bukağı', 'Annem son ilmeği attı.', 'Fırtınadan önceki gibi, hep birlikteyiz.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
     const rpOldLines = [['01    GÜNEŞ VADİSİ', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Yün tutamı', 'Bu deseni tanıyorum.', 'Sırtımdaki örtüde de var!'], ['02    SİSLİ VADİ', 'Kırık çan', 'Kilimdeki çanın aynısı!', 'Ama bu kırılmış.'], ['02    SİSLİ VADİ', 'Turkuaz iplik', 'Annem boynumdaki atkıyı', 'bu iplikle örmüştü.'], ['02    SİSLİ VADİ', 'Toynak izi', 'Bu izler kilimdeki iki zirveye', 'doğru gidiyor.'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimdeki yavru da benim!'], ['03    KARLI DAĞLAR', 'Babamın çanı', 'Babam beni böyle çağırırdı.', 'İki kısa, bir uzun.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
     const smallMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const backing = document.createElement('canvas');
@@ -20785,7 +20849,7 @@ void main() {
               let age = t - times[seq],
                 far = seq > 2;
               if (age < 1.2) {
-                let [cx, cy] = far ? [560, 600] : [905, 330];
+                let [cx, cy] = far ? [150, 300] : [238, 292];
                 brush.save();
                 brush.globalAlpha = (1 - XA(age / 1.2)) * .94;
                 const glow = brush.createRadialGradient(cx, cy, 0, cx, cy, 165);
@@ -21209,17 +21273,18 @@ void main() {
         Fw = .17,
         PQ = (.5 + .5 * tw.x + Math.cos(ZA) * Fw) * 100,
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
-      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter !== 3), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
+      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter === 2), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("eagle", I.chapter === 4), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
     // Gecit acilinca yon isareti: gecit ekrandaysa ustunde ziplayan altin ok, degilse alpakanin yaninda yonu gosteren rozet.
     function rpGateHud() {
       let mk = BA("gateMark"),
         pt = BA("gatePoint");
-      if (!I.gate || I.chapter !== 1 || I.ended || h !== "game") {
+      const gt = I.chapter === 4 ? I.exit : I.chapter === 1 ? I.gate : null;
+      if (!gt || I.ended || I.complete || h !== "game") {
         mk.hidden = pt.hidden = !0;
         return;
       }
-      tw.set(I.gate.x, 3.4, I.gate.z).project(A);
+      tw.set(gt.x, 3.4, gt.z).project(A);
       let gx = .5 + .5 * tw.x,
         gy = .5 - .5 * tw.y,
         onScreen = tw.z < 1 && gx > .06 && gx < .94 && gy > .14 && gy < .8;
@@ -21227,7 +21292,7 @@ void main() {
         mk.hidden = !1, pt.hidden = !0, mk.style.left = (gx * 100).toFixed(2) + "%", mk.style.top = (gy * 100).toFixed(2) + "%";
         return;
       }
-      mk.hidden = !0, Qw.set(I.x, .8, I.z).project(A), tw.set(I.gate.x, .6, I.gate.z).project(A);
+      mk.hidden = !0, Qw.set(I.x, .8, I.z).project(A), tw.set(gt.x, .6, gt.z).project(A);
       let behind = tw.z > 1,
         dx = (tw.x - Qw.x) * (behind ? -1 : 1),
         dy = (tw.y - Qw.y) * (behind ? -1 : 1),
@@ -21449,12 +21514,27 @@ void main() {
         _Q.store();
       }
     }
+    // Ana oyunda bolumler sirayla acilir (oncekini bitirmeden sonraki secilemez); test sayfasinda "Dene" serbest.
+    const rpLockMode = !/\/test\//.test(location.pathname);
+    function rpLockSync() {
+      if (!rpLockMode) return;
+      const open = [true, cA.chapter >= 2 || cA.cleared, cA.cleared, cA.summit],
+        done = [cA.chapter >= 2 || cA.cleared || cA.summit, cA.cleared, cA.summit, cA.plateau],
+        ids = [['chooseDesert', 'desertState'], ['chooseValley', 'chapterState'], ['chooseSnow', 'snowState'], ['choosePlateau', 'plateauState']];
+      ids.forEach(([btn, label], k) => {
+        BA(btn).disabled = !open[k];
+        BA(btn).classList.toggle('locked', !open[k]);
+        BA(label).textContent = done[k] ? 'Tamamlandı' : open[k] ? 'Açık' : 'Kilitli';
+      });
+      BA('trialNote').hidden = true;
+    }
     function rpHomeSync() {
       BA('albumTotal').textContent = rpCloth.count(cA.kilim) + '/8';
       BA('snowState').textContent = cA.summit ? 'Tamamlandı' : cA.cleared ? 'Açık' : 'Dene';
       BA('plateauState').textContent = cA.plateau ? 'Tamamlandı' : cA.summit ? 'Açık' : 'Dene';
       if (cA.cleared) BA('skillDetail').textContent = cA.summit ? 'Hatıra Kilimi · ' + rpCloth.count(cA.kilim) + '/8 · ' + (cA.plateau ? 'Tuz Gölü yakında.' : 'Bulut Yaylası açık.') : 'Karlı Dağlar · Son parçayı bul.';
       if (cA.summit) BA('play').querySelector('span').textContent = cA.plateau ? 'TEKRAR OYNA' : 'MACERAYA DEVAM ET';
+      rpLockSync();
     }
     function rpLanding(where) {
       if (where === 'album' || where === 'tapestry') return;
@@ -21643,6 +21723,7 @@ void main() {
       I.echo = 0;
       I.echoCD = 0;
       I.tents = 0;
+      I.exit = null;
       I.immune = 3;
       I.gust = 0, I.windX = 1, I.windZ = 0, I.windNext = 10;
       I.toast = 'İLK ÇADIRA KOŞ  ·  GÖLGEYE DİKKAT';
@@ -21666,6 +21747,7 @@ void main() {
       if (I.ended || I.complete || !I.started) return;
       const target = rpPlate.goalPoint(I.tents);
       if (!target || Math.hypot(target.x - I.x, target.z - I.z) > target.radius) return;
+      if (I.tents === 3) return rpExit4();
       if (I.tents < 2) {
         I.tents++;
         I.notice = 2.2;
@@ -21681,19 +21763,31 @@ void main() {
           I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
           return;
         }
-        I.complete = true;
-        if (!I.trial) {
-          cA.plateau = true;
-          rpAdd(3);
-        } else rpTrialMask = 15;
-        t();
-        rpEndScene(3);
+        // parca bulundu: kilimde yerine oturur, yayla gecidi acilir
+        I.tents = 3;
+        I.exit = rpPlate.openExit(I);
+        I.notice = 2.6;
+        I.toast = 'KİLİM PARÇASI 4 / 8  ·  YAYLA GEÇİDİ AÇILDI';
+        I.immune = Math.max(I.immune, 2);
+        I.echo = 3;
+        aA.play('passage', .7);
+        M.burst('sun', target.x, 1.5, target.z, 18, 3.2);
       }
     }
+    function rpExit4() {
+      I.complete = true;
+      if (!I.trial) {
+        cA.plateau = true;
+        rpAdd(3);
+      } else rpTrialMask = 15;
+      t();
+      rpEndScene(3);
+    }
     function rpBrief4() {
-      const point = rpPlate.goalPoint(Math.min(2, I.tents));
+      const point = rpPlate.goalPoint(Math.min(3, I.tents));
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
       const g = rpGoal(I);
+      if (I.tents === 3) return 'YAYLA GEÇİDİ  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m';
       return (I.tents === 2 ? 'KİLİM PARÇASI' : I.tents + 1 + '. ÇADIR') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
     var RP_IZ = ["YÜN TUTAMI", "KIRIK ÇAN", "TURKUAZ İPLİK", "TOYNAK İZİ", "ANNEMİN ATKISI"];
@@ -21890,7 +21984,7 @@ const RP_SF = {
  taiko: ["@@asset:sf-taiko.mp3@@", 48, 7, 2, 1.2]
 };
 // Gercek hayvan sesleri (Pixabay / Universfield): kurt ulumasi, ayi homurtusu
-const RP_SFX = { howl: "@@asset:sfx-howl.mp3@@", growl: "@@asset:sfx-growl.mp3@@" };
+const RP_SFX = { howl: "@@asset:sfx-howl.mp3@@", growl: "@@asset:sfx-growl.mp3@@", cry: "@@asset:sfx-cry.mp3@@" };
 function rpMusicCore(ctx,dest){
  const mtof=m=>440*Math.pow(2,(m-69)/12);
  const master=ctx.createGain();master.gain.value=0;master.connect(dest);
@@ -22098,7 +22192,8 @@ function rpMusicCore(ctx,dest){
    for(const x of [o,o2,lfo]){x.start(t);x.stop(t+dur+.1)}
   },
   // Kartal cigligi: tiz, titreyen, asagi kayan iki kisa haykiris
-  cry(pan=0,v=.18,t=ctx.currentTime+.05){
+  cry(pan=0,v=.18,t=ctx.currentTime+.05,far=.4){
+   if(sfx('cry',t,pan,v*2.6,far,.95+Math.random()*.1))return;
    const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
    const g=ctx.createGain(),s=ctx.createGain();s.gain.value=.6;g.connect(p);p.connect(fxOut);p.connect(s);s.connect(fxWet);
    for(const [o0,len,f0] of [[0,.42,2900],[.5,.75,2700]]){
