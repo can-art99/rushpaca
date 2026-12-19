@@ -1,13 +1,14 @@
 Yenilikler
-• Yeni modeller: kehribar fasetli bal damlası; kalkan, depar ve üçlü jetonları kabarık 3B amblemli kilim rozetleri; vadideki yün tutamı gerçek bir yün yumağı.
-• Kolay nişan: çizgi tükürüğün gerçek uçuş yolunu gösterir, her yönde düzgün durur. Hedef çizgiye yakınsa halka altına döner ve tükürük hayvanın gideceği yere gider (oto nişan değil).
-• Tükürük biraz hızlandı, isabet alanı biraz genişledi.
-• Yeni YANKI: üç dalga yayılır; dalga bir izden geçerken iz parlar ve çınlar (sağ/sol yönünden duyulur), takipçilerden tok ses gelir; eko sesi ve ekran kenarında turkuaz nabız.
-• Bölüm geçişi: gidilen yol altınla dolar, durak parlar, kilim tozları yükselir, başlıkta ışık süzülür.
-• Dokunulmazlık artık alpakanın ayağında dönen turkuaz kilim kalkan halkasıyla gösteriliyor.
-• Vadi ve Karlı Dağlar biraz zorlaştı: köprüden geçmek için 12 kurt ve 1,5 dakika, son parça için 8 ayı ve 2 dakika gerekiyor. İlerleme üst bilgide görünür.
+• Yeni harita: 04 Bulut Yaylası. Yörük çadırlarına sırayla uğra; gökyüzünde kartallar dolaşıyor. Kırmızı halka pikenin düşeceği yer, yana kaç. Tükürük uçan kartalı da vurur. Rüzgâr esince seni yana iter. Tükürüğü taş çeşmelerde doldur.
+• Parçayı bulunca yayla geçidi açılır; yön işareti geçide götürür.
+• Hatıra Kilimi artık 8 parça: her harita 1 parça. Parçalar kenarlardan başlıyor, yüzler en sonda.
+• Bölümler sırayla açılıyor: öncekini bitirmeden sonraki seçilemez.
+• Uyarı işaretinde her hayvanın kendi çizimi var: tilki, kurt, ayı, kartal.
+• Gerçek kurt uluması, ayı homurtusu ve kartal çığlığı. Yaylaya özel yeni müzik.
+• Harita geçişinde ses artık birden yükselmiyor. Tükürüğün çarpma ve düşme sesi daha yumuşak.
+• Ayılar daha büyük ve karda daha iyi görünüyor; saldırı sırasında takılma ve kaybolma düzeltildi.
 
 Lütfen dene
-• Nişan: hareket eden tilkiye/kurda isabet kolaylaştı mı?
-• YANKI'nın sesi ve dalgaları
-• Vadi ve dağdaki yeni hedeflerin zorluğu
+• Kartalın pikesi çok mu kolay, çok mu zor?
+• Rüzgârın gücü
+• Ayı ve kurt sesleri yeterince duyuluyor mu?
