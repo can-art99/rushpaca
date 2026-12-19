@@ -17341,7 +17341,7 @@ void main() {
         w("wall", P), L.drops.splice(g, 1);
         continue;
       }
-      for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : 1.45) || P.y > 3.24 || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
+      for (let f of L.pursuers) !f.live || P.touched.has(f.idx) || Xw(f, P) > (P.bomb ? 2.1 : H ? 1.52 : rpCh === 3 ? 1.7 : 1.45) || P.y > 3.24 || (P.touched.add(f.idx), f.warn = f.rush = 0, f.daze > 0 ? (f.live = !1, f.daze = 0, f.flee = 1.42, f.stun = f.blind = 0, f.exitAngle = lg(f.x - L.x, f.z - L.z), f.again = L.t + 4.5, L.kills++, f.vx = f.vz = 0, w("out", f)) : (L.stops++, f.daze = L.suit === "dusk" ? 3.2 : Ws, f.vx *= .08, f.vz *= .08, w("stun", f)), P.y = 0);
       !H && P.y <= .05 && (P.y = .047, P.pool = .82, w("splash", P)), P.pool && (P.pool -= A) <= 0 && L.drops.splice(g, 1);
     }
     for (let g = L.clouds.length - 1; g >= 0; g--) {
@@ -17631,7 +17631,7 @@ void main() {
       root.position.set(c.x, .017, c.z);
       root.rotation.y = c.angle + (c.daze ? .14 * Math.sin(t * 6) : 0);
       const k = .658 * (c.flee > 0 ? XA(c.flee / .37) : XA((c.appear + .01) / .26));
-      isBear ? root.scale.set(k * 1.1, k * 1.08, k * 1.1) : root.scale.set(k * 1.14, k, k);
+      isBear ? root.scale.set(k * 1.42, k * 1.4, k * 1.42) : root.scale.set(k * 1.14, k, k);
       wolf.ring.visible = c.daze > 0 && c.live;
       wolf.ring.scale.setScalar(1 + .086 * Math.sin(t * 7));
       blend = Rw(blend, XA(speed / 4.8), 1 - Math.exp(-dt * 15));
