@@ -18070,6 +18070,8 @@ void main() {
         chapter: 1,
         cleared: !1,
         tapestry: 0,
+        kilim: 0,
+        kilimV: 0,
         summit: false,
         checkpoint: 0
       },
@@ -18090,6 +18092,9 @@ void main() {
       A.tapestry = 1 | A.checkpoint << 1 | A.tapestry & 63;
     } else A.tapestry = A.checkpoint = 0;
     if (A.chapter === 2) A.introSeen = true;
+    // 8 parcali kilim: parca k = (k+1). haritanin gorevi. Eski kayit bitirilen haritalardan tasinir.
+    A.kilim = (A.kilim & 255) | (A.chapter === 2 || A.cleared ? 1 : 0) | (A.cleared ? 2 : 0) | (A.summit ? 4 : 0);
+    A.kilimV = 1;
     function Q() {
       try {
         localStorage.setItem(w, JSON.stringify(A));
@@ -19829,7 +19834,7 @@ void main() {
     _f = L => [Math.floor(L / 60), Math.floor(L) % 60].map(A => String(A).padStart(2, "0")).join(":"),
     _Q = wM(),
     cA = _Q.data;
-  globalThis.location?.search === "?vadi" && (cA.chapter = 2, cA.tapestry |= 1, cA.introSeen = !0, cA.total = Math.max(3, cA.total));
+  globalThis.location?.search === "?vadi" && (cA.chapter = 2, cA.tapestry |= 1, cA.kilim |= 1, cA.introSeen = !0, cA.total = Math.max(3, cA.total));
   var jg = cA.best;
   cA.volume = Math.min(100, Math.max(1, Math.round(cA.volume)));
   aA.volume = cA.volume;
@@ -20256,9 +20261,12 @@ void main() {
       l = [317, 475],
       n = [338, 1030],
       t1 = [646, 1138],
-      t2 = [893, 531];
-    const shapes = [[b, d, l, v, f, e], [e, f, n, j, bl], [h, t2, p, i, br, k, t1, u, g], [f, o, g, u, t1, k, j, n], [tl, a, w, z, m, d, b], [d, m, z, q, r, h, g, o, f, v, l], [a, tr, i, p, t2, h, r, q, z, w]];
-    const centers = [[150, 611], [146, 1065], [973, 880], [502, 1062], [248, 203], [508, 635], [864, 263]];
+      t2 = [893, 531],
+      x8 = [1254, 872],
+      y8 = [884, 905];
+    // parca k = (k+1). harita: 1 Col, 2 Vadi, 3 Daglar, 4 Yayla, 5 Tuz Golu, 6 Peribacalari, 7 Kara Orman, 8 Tezgah
+    const shapes = [[b, d, l, v, f, e], [d, m, z, q, r, h, g, o, f, v, l], [a, tr, i, p, t2, h, r, q, z, w], [tl, a, w, z, m, d, b], [e, f, n, j, bl], [f, o, g, u, t1, k, j, n], [h, t2, p, i, x8, y8, u, g], [u, y8, x8, br, k, t1]];
+    const centers = [[150, 611], [508, 635], [864, 263], [248, 203], [146, 1065], [502, 1062], [968, 700], [930, 1080]];
     const paths = shapes.map(shape => {
       let path = new Path2D();
       path.moveTo(...shape[0]);
@@ -20267,7 +20275,8 @@ void main() {
       return path;
     });
     const cues = [0, 3.36, 6.12, 8.96, 11.68, 14.56, 18.04, 21.80];
-    const lines = [['01    GÜNEŞ VADİSİ', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Yün tutamı', 'Bu deseni tanıyorum.', 'Sırtımdaki örtüde de var!'], ['02    SİSLİ VADİ', 'Kırık çan', 'Kilimdeki çanın aynısı!', 'Ama bu kırılmış.'], ['02    SİSLİ VADİ', 'Turkuaz iplik', 'Annem boynumdaki atkıyı', 'bu iplikle örmüştü.'], ['02    SİSLİ VADİ', 'Toynak izi', 'Bu izler kilimdeki iki zirveye', 'doğru gidiyor.'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimdeki yavru da benim!'], ['03    KARLI DAĞLAR', 'Babamın çanı', 'Babam beni böyle çağırırdı.', 'İki kısa, bir uzun.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
+    const lines = [['01    ÇÖL', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimdeki yavru da benim!'], ['03    KARLI DAĞLAR', 'Babamın çanı', 'Babam beni böyle çağırırdı.', 'İki kısa, bir uzun.'], ['04    BULUT YAYLASI', 'Kuş', 'Rüzgâr iplikleri çadırlara savurmuştu.', 'Kartalın gölgesinden hızlı koştum.'], ['05    TUZ GÖLÜ', 'Su yolu', 'Ay, tuzun üstünde yolu gösterdi.', 'Yansımadaki izi takip ettim.'], ['06    PERİBACALARI', 'Göz', 'Kayalar sesimi geri verdi.', 'Nazar deseni yolumu korudu.'], ['07    KARA ORMAN', 'Hayat ağacı', 'Irmağı kütüklerden geçtim.', 'Dallar eve doğru uzanıyor.'], ['08    ANNENİN TEZGÂHI', 'Bukağı', 'Annem son ilmeği attı.', 'Fırtınadan önceki gibi, hep birlikteyiz.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
+    const rpOldLines = [['01    GÜNEŞ VADİSİ', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Yün tutamı', 'Bu deseni tanıyorum.', 'Sırtımdaki örtüde de var!'], ['02    SİSLİ VADİ', 'Kırık çan', 'Kilimdeki çanın aynısı!', 'Ama bu kırılmış.'], ['02    SİSLİ VADİ', 'Turkuaz iplik', 'Annem boynumdaki atkıyı', 'bu iplikle örmüştü.'], ['02    SİSLİ VADİ', 'Toynak izi', 'Bu izler kilimdeki iki zirveye', 'doğru gidiyor.'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimdeki yavru da benim!'], ['03    KARLI DAĞLAR', 'Babamın çanı', 'Babam beni böyle çağırırdı.', 'İki kısa, bir uzun.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
     const smallMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const backing = document.createElement('canvas');
     backing.width = backing.height = 627;
@@ -20321,8 +20330,8 @@ void main() {
           let k = smallMotion ? 1 : XA(t / .69),
             blend = focus === -1 ? 1 : XA((t - .62) / .42);
           brush.drawImage(backing, 0, 0, 1254, 1254);
-          if (mask !== 127 || blend < 1) {
-            for (let patch of [0, 1, 2, 3, 4, 5, 6].filter(v => v !== focus).concat(focus >= 0 ? [focus] : [])) {
+          if (mask !== 255 || blend < 1) {
+            for (let patch of [0, 1, 2, 3, 4, 5, 6, 7].filter(v => v !== focus).concat(focus >= 0 ? [focus] : [])) {
               if (!(mask & 1 << patch)) continue;
               let pp = paths[patch],
                 [cx, cy] = centers[patch],
@@ -20345,7 +20354,7 @@ void main() {
               brush.restore();
             }
           }
-          if (mask === 127 && blend > 0) {
+          if (mask === 255 && blend > 0) {
             brush.globalAlpha = blend;
             brush.drawImage(pic, 0, 0, 1254, 1254);
             brush.globalAlpha = 1;
@@ -20361,7 +20370,7 @@ void main() {
               let age = t - times[seq],
                 far = seq > 2;
               if (age < 1.2) {
-                let [cx, cy] = far ? [204, 284] : [938, 915];
+                let [cx, cy] = far ? [560, 600] : [905, 330];
                 brush.save();
                 brush.globalAlpha = (1 - XA(age / 1.2)) * .94;
                 const glow = brush.createRadialGradient(cx, cy, 0, cx, cy, 165);
@@ -20393,7 +20402,7 @@ void main() {
     }
     function pop(mask, index) {
       draw('previewWeft', mask, index);
-      BA('weftCount').textContent = count(mask) + ' / 7';
+      BA('weftCount').textContent = count(mask) + ' / 8';
       BA('miniWeft').classList.add('live');
       clearTimeout(miniTimeout);
       miniTimeout = setTimeout(() => BA('miniWeft').classList.remove('live'), 2450);
@@ -21009,47 +21018,47 @@ void main() {
       rpTimers = [];
     }
     function rpBits() {
-      return I.trial ? rpTrialMask : cA.tapestry;
+      return I.trial ? rpTrialMask : cA.kilim;
     }
     function rpAdd(index) {
       const bit = 1 << index;
       if (I.trial) rpTrialMask |= bit;else {
-        cA.tapestry |= bit;
+        cA.kilim |= bit;
         _Q.store();
       }
     }
     function rpHomeSync() {
-      BA('albumTotal').textContent = rpCloth.count(cA.tapestry) + '/7';
+      BA('albumTotal').textContent = rpCloth.count(cA.kilim) + '/8';
       BA('snowState').textContent = cA.summit ? 'Tamamlandı' : cA.cleared ? 'Açık' : 'Dene';
-      if (cA.cleared) BA('skillDetail').textContent = cA.summit ? 'Hatıralar · Fırtınadan Önce tamamlandı.' : 'Karlı Dağlar · Son parçayı bul.';
+      if (cA.cleared) BA('skillDetail').textContent = cA.summit ? 'Hatıra Kilimi · ' + rpCloth.count(cA.kilim) + '/8 · Bulut Yaylası yakında.' : 'Karlı Dağlar · Son parçayı bul.';
       if (cA.summit) BA('play').querySelector('span').textContent = 'TEKRAR OYNA';
     }
     function rpLanding(where) {
       if (where === 'album' || where === 'tapestry') return;
       if (where === 'arrival') rpCloth.draw('gateCloth', 1, 0);
       if (where === 'complete') {
-        BA('bridgeCaption').textContent = I.trial ? 'Deneme  ·  6 / 7' : 'Hatıra Kilimi  ·  6 / 7';
+        BA('bridgeCaption').textContent = (I.trial ? 'Deneme  ·  ' : 'Hatıra Kilimi  ·  ') + rpCloth.count(rpBits()) + ' / 8';
         BA('continueSnow').textContent = I.trial ? 'Karlı Dağlar’ı dene' : 'Karlı Dağlar’a git';
-        rpCloth.draw('bridgeCloth', 63, 5);
+        rpCloth.draw('bridgeCloth', rpBits(), 1);
       }
       if (where === 'snowIntro') {
         BA('trialAlert').hidden = cA.cleared;
-        rpCloth.draw('snowCloth', 63);
+        rpCloth.draw('snowCloth', rpBits());
       }
-      if (where === 'options') BA('pauseTotal').textContent = (I.trial ? 'Deneme  ·  ' : '') + rpCloth.count(rpBits()) + '/7';
+      if (where === 'options') BA('pauseTotal').textContent = (I.trial ? 'Deneme  ·  ' : '') + rpCloth.count(rpBits()) + '/8';
     }
     function rpOpenAlbum(from) {
       rpFrom = from;
       rpTrialAlbum = from !== '' && !!I.trial;
-      rpAlbumBits = from === '' ? cA.tapestry : rpBits();
+      rpAlbumBits = from === '' ? cA.kilim : rpBits();
       i('album');
       let count = rpCloth.count(rpAlbumBits);
-      BA('albLabel').textContent = (rpTrialAlbum ? 'DENEME' : 'HATIRALAR') + '　·　' + count + ' / 7';
+      BA('albLabel').textContent = (rpTrialAlbum ? 'DENEME' : 'HATIRALAR') + '　·　' + count + ' / 8';
       BA('albReplay').hidden = !count;
       BA('albClose').textContent = from === 'tapestry' ? 'Ana ekran' : 'Geri dön';
       let bar = BA('patches');
       bar.replaceChildren();
-      for (let idx = 0; idx < 7; idx++) {
+      for (let idx = 0; idx < 8; idx++) {
         const part = document.createElement('button'),
           digit = document.createElement('span');
         part.disabled = !(rpAlbumBits & 1 << idx);
@@ -21073,25 +21082,25 @@ void main() {
       label.textContent = lines[1];
       words.replaceChildren(lines[2], document.createElement('br'), lines[3]);
       [...BA('patches').children].forEach((el, number) => el.setAttribute('aria-current', String(number === idx)));
-      rpCloth.draw('albWeave', bits, idx, idx === 6, note => {
+      rpCloth.draw('albWeave', bits, idx, idx === 2, note => {
         if (note === 3) {
-          label.textContent = rpCloth.lines[7][1];
-          words.replaceChildren(rpCloth.lines[7][2], document.createElement('br'), rpCloth.lines[7][3]);
+          label.textContent = rpCloth.lines[8][1];
+          words.replaceChildren(rpCloth.lines[8][2], document.createElement('br'), rpCloth.lines[8][3]);
         }
       });
-      if (idx === 6) rpBellOff = rpResonate();
+      if (idx === 2) rpBellOff = rpResonate();
     }
     function rpReplay() {
       rpEndAnimation();
       let now = 0,
         bits = 0;
-      for (let idx = 0; idx < 7; idx++) if (rpAlbumBits & 1 << idx) {
+      for (let idx = 0; idx < 8; idx++) if (rpAlbumBits & 1 << idx) {
         bits |= 1 << idx;
         const mask = bits;
         rpTimers.push(setTimeout(() => {
           if (_ !== 'album') return;
           rpShowPiece(idx, mask, true);
-          if (idx !== 6) aA.play('unlock', .35);
+          if (idx !== 2) aA.play('unlock', .35);
         }, now));
         now += 2400;
       }
@@ -21101,7 +21110,7 @@ void main() {
     }
     function rpEndScene() {
       i('tapestry');
-      BA('finishLabel').textContent = (I.trial ? 'DENEME' : 'HATIRA KİLİMİ') + '　·　7 / 7';
+      BA('finishLabel').textContent = (I.trial ? 'DENEME' : 'HATIRA KİLİMİ') + '　·　' + rpCloth.count(rpBits()) + ' / 8';
       let lights = [...BA('notes').children];
       lights.forEach(n => n.classList.remove('lit'));
       function phrase(idx) {
@@ -21109,10 +21118,10 @@ void main() {
         BA('lastTitle').textContent = data[1];
         BA('lastWords').replaceChildren(data[2], document.createElement('br'), data[3]);
       }
-      phrase(6);
-      rpCloth.draw('lastCloth', 127, 6, true, note => {
+      phrase(2);
+      rpCloth.draw('lastCloth', rpBits(), 2, true, note => {
         lights.forEach((dot, index) => dot.classList.toggle('lit', index <= note % 3));
-        if (note === 3) phrase(7);
+        if (note === 3) phrase(8);
       });
       rpBellOff = rpResonate();
     }
@@ -21124,7 +21133,7 @@ void main() {
       I.chapter = 3;
       I.goalK = I.kills, I.goalT = I.t;
       I.trial = !cA.cleared;
-      rpTrialMask = I.trial ? 63 : 0;
+      rpTrialMask = I.trial ? 3 : 0;
       I.canJump = true;
       I.canBomb = true;
       I.echo = 0;
@@ -21168,8 +21177,8 @@ void main() {
         I.complete = true;
         if (!I.trial) {
           cA.summit = true;
-          rpAdd(6);
-        } else rpTrialMask = 127;
+          rpAdd(2);
+        } else rpTrialMask = 7;
         t();
         rpEndScene();
       }
@@ -21180,11 +21189,11 @@ void main() {
       const g = rpGoal(I);
       return (I.bells === 2 ? 'SON PARÇA' : I.bells + 1 + '. ÇAN') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
+    var RP_IZ = ["YÜN TUTAMI", "KIRIK ÇAN", "TURKUAZ İPLİK", "TOYNAK İZİ", "ANNEMİN ATKISI"];
     function rpTrace() {
-      let mask = I.found,
-        tag = I.traceIndex + 1;
-      rpAdd(tag);
-      rpCloth.pop(1 | mask << 1, tag);
+      let mask = I.found;
+      I.toast = "İZ " + rpCloth.count(mask) + "/5  ·  " + (RP_IZ[I.traceIndex] || "");
+      I.notice = 2.4;
       if (!I.trial) {
         cA.checkpoint = mask;
         _Q.store();
@@ -21251,8 +21260,8 @@ void main() {
         cA.cleared = true;
         cA.checkpoint = 0;
         cA.tapestry |= 63;
-        _Q.store();
-      }
+        rpAdd(1);
+      } else rpTrialMask |= 2;
       t();
       aA.play('passage', .7);
       i('complete');
@@ -21364,7 +21373,7 @@ function rpMusicCore(ctx,dest){
  const duck=ctx.createBiquadFilter();duck.type='lowpass';duck.frequency.value=18000;duck.Q.value=.7;duck.connect(comp);
  const base=ctx.createGain(),chase=ctx.createGain();chase.gain.value=0;base.connect(duck);chase.connect(duck);
  // efekt yolu: muzik seviyesinden bagimsiz (gecis ve YANKI sesleri muzik kisikken de duyulur)
- const fxOut=ctx.createGain();fxOut.gain.value=.8;fxOut.connect(dest);
+ const fxOut=ctx.createGain();fxOut.gain.value=.4;fxOut.connect(dest);
  const rev=ctx.createConvolver(),wet=ctx.createGain();wet.gain.value=.32;
  {const len=Math.floor(ctx.sampleRate*2.6),b=ctx.createBuffer(2,len,ctx.sampleRate);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);let s=7+c*13;for(let i=0;i<len;i++){s=(s*16807)%2147483647;d[i]=((s/2147483647)*2-1)*Math.pow(1-i/len,3.2)}}
@@ -21512,7 +21521,7 @@ function rpMusicCore(ctx,dest){
    pending=n;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.3);
   },
   intensity(x,t=ctx.currentTime){chase.gain.setTargetAtTime(x,t,.7)},
-  level(x,t=ctx.currentTime){lvl=x;if(t<hold)return;if(!pending||pending===th)master.gain.setTargetAtTime(x,t,.5)},
+  level(x,t=ctx.currentTime){lvl=x;fxOut.gain.setTargetAtTime(x*.8,t,.3);if(t<hold)return;if(!pending||pending===th)master.gain.setTargetAtTime(x,t,.5)},
   reset(){next=0;step=0},
   // Bolum gecisi: kilim dokunurken firca sesi, sonraki bolumun gamindan arp, her satira bir cinlama, sonunda ezgi
   sting(kind,t=ctx.currentTime+.05){
@@ -21524,10 +21533,34 @@ function rpMusicCore(ctx,dest){
    if(kind===2){I.pan(fxOut,t+1.2,69,.9,.16);I.pan(fxOut,t+2.1,72,.6,.14);I.pan(fxOut,t+2.7,76,1.8,.16);I.bell(fxOut,t+4.6,57,.16);I.choir(fxOut,t+4.4,[57,64,69],1.8,.1)}
    else{I.ney(fxOut,t+1.2,62,.9,.16);I.ney(fxOut,t+2.1,65,.6,.14);I.ney(fxOut,t+2.7,69,1.8,.16);I.harp(fxOut,t+4.6,50,.2);I.pad(fxOut,t+4.4,[50,57,62],1.8,.1,900,.5)}
   },
+  // Uzak kurt ulumasi: yukselen, titreyen, yavasca dusen ses + nefes
+  howl(pan=0,v=.18,t=ctx.currentTime+.05){
+   const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
+   const g=ctx.createGain(),s=ctx.createGain();s.gain.value=.7;g.connect(p);p.connect(fxOut);p.connect(s);s.connect(fxWet);
+   const f0=380+Math.random()*60,dur=2.6+Math.random()*.8,o=ctx.createOscillator(),o2=ctx.createOscillator(),g2=ctx.createGain();
+   o.type='sine';o2.type='triangle';g2.gain.value=.18;
+   for(const x of [o,o2]){const fr=x.frequency,m=x===o2?2:1;fr.setValueAtTime(f0*.82*m,t);fr.exponentialRampToValueAtTime(f0*1.42*m,t+.55);fr.setValueAtTime(f0*1.42*m,t+dur*.62);fr.exponentialRampToValueAtTime(f0*.9*m,t+dur)}
+   const lfo=ctx.createOscillator(),ld=ctx.createGain();lfo.frequency.value=5.5;ld.gain.setValueAtTime(0,t);ld.gain.linearRampToValueAtTime(f0*.018,t+.8);lfo.connect(ld);ld.connect(o.frequency);
+   o.connect(g);o2.connect(g2);g2.connect(g);
+   const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f0*1.3;b.Q.value=3;const bg=ctx.createGain();bg.gain.value=.25;b.connect(bg);bg.connect(g);noiseSrc(t,t+dur+.2,b);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.35);g.gain.setValueAtTime(v*.95,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);
+   for(const x of [o,o2,lfo]){x.start(t);x.stop(t+dur+.1)}
+  },
+  // Uzak ayi homurtusu: alcak, titresimli hirlama
+  growl(pan=0,v=.22,t=ctx.currentTime+.05){
+   const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
+   const g=ctx.createGain(),s=ctx.createGain();s.gain.value=.5;g.connect(p);p.connect(fxOut);p.connect(s);s.connect(fxWet);
+   const dur=1.3+Math.random()*.5,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(520,t+dur*.4);lp.frequency.linearRampToValueAtTime(220,t+dur);lp.Q.value=4;lp.connect(g);
+   const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(72,t);o.frequency.linearRampToValueAtTime(96,t+dur*.4);o.frequency.linearRampToValueAtTime(64,t+dur);o.connect(lp);
+   noiseSrc(t,t+dur,lp);
+   const am=ctx.createOscillator(),ad=ctx.createGain();am.frequency.value=23;ad.gain.value=v*.45;am.connect(ad);ad.connect(g.gain);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.6,t+.18);g.gain.setValueAtTime(v*.6,t+dur*.6);g.gain.linearRampToValueAtTime(0,t+dur);
+   for(const x of [o,am]){x.start(t);x.stop(t+dur+.05)}
+  },
   // YANKI: alcak tok vurus + can, iki yana yansiyan eko; muzik bir an bogulup geri acilir
   echo(pings,t=ctx.currentTime+.02){
    duck.frequency.cancelScheduledValues(t);duck.frequency.setValueAtTime(18000,t);duck.frequency.exponentialRampToValueAtTime(650,t+.12);duck.frequency.setTargetAtTime(18000,t+.7,.55);
-   I.taiko(echoIn,t,.75);I.bell(echoIn,t+.02,th===3?57:62,.3);I.bell(echoIn,t+.02,(th===3?57:62)+19,.08);
+   I.taiko(echoIn,t,.5);I.bell(echoIn,t+.02,th===3?57:62,.2);I.bell(echoIn,t+.02,(th===3?57:62)+19,.06);
    I.whoosh(fxOut,t,.9,.1,1800,7000);
    for(const p of pings||[]){
     const at=t+p.delay;
@@ -21538,7 +21571,7 @@ function rpMusicCore(ctx,dest){
  };
 }
 
-const rpMusicFx={core:null,sting(k){try{this.core&&this.core.sting(k)}catch(e){}},echo(p){try{this.core&&this.core.echo(p)}catch(e){}}};
+const rpMusicFx={core:null,amb:0,sting(k){try{this.core&&this.core.sting(k)}catch(e){}},echo(p){try{this.core&&this.core.echo(p)}catch(e){}}};
 const rpMusic=(()=>{let core=null,li=-1,ll=-1;
  return (st,mode)=>{
   const bus=aA.bellBus&&aA.bellBus();if(!bus){rpMusicFx.core=null;return}
@@ -21553,6 +21586,17 @@ const rpMusic=(()=>{let core=null,li=-1,ll=-1;
   const lv=mode==='game'||mode==='enter'?.5:.3;
   if(lv!==ll){core.level(lv);ll=lv}
   core.schedule(core.ctx.currentTime+.35);
+  // ortam sesleri: vadide uzaktan kurt ulumasi, dagda ayi homurtusu (oyun surerken, 16-30 sn arayla)
+  if(play&&(st.chapter===2||st.chapter===3)){
+   const now=core.ctx.currentTime;
+   if(!rpMusicFx.amb||rpMusicFx.amb>now+40)rpMusicFx.amb=now+6+Math.random()*6;
+   if(now>=rpMusicFx.amb){
+    let src=null,best=1e9;for(const e of st.pursuers||[])if(e.live){const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<best){best=d;src=e}}
+    const pan=src?Math.max(-.85,Math.min(.85,(src.x-st.x)/14)):(Math.random()*1.6-.8),far=src?Math.max(.45,Math.min(1,22/(best+6))):.5;
+    st.chapter===2?core.howl(pan,.2*far):core.growl(pan,.26*far);
+    rpMusicFx.amb=now+16+Math.random()*14;
+   }
+  }else rpMusicFx.amb=0;
  }})();
 
 
