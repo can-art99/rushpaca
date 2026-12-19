@@ -19781,7 +19781,7 @@ void main() {
             let o = Math.hypot(e.x - c.x, e.z - c.z);
             e.live && !e.daze && !e.stun && !e.fennec && o < Y && (Y = o, n = e);
           }
-          n ? (c.chapter === 3 ? E("fox" + MM(2), .8 - .026 * Y, BM((n.x - c.x) / 7) * .76, .5) : n.wolf ? E("fox" + MM(2), .76 - .026 * Y, BM((n.x - c.x) / 7) * .76, .7) : J("fox", .74 - .026 * Y, BM((n.x - c.x) / 7) * .76), K = c.t + 7.4 + Math.random() * 6.2) : K = c.t + .65;
+          n ? (c.chapter === 3 ? rpMusicFx.growlNear(BM((n.x - c.x) / 7) * .76, .3 - .01 * Y) : n.wolf ? E("fox" + MM(2), .76 - .026 * Y, BM((n.x - c.x) / 7) * .76, .7) : J("fox", .74 - .026 * Y, BM((n.x - c.x) / 7) * .76), K = c.t + 7.4 + Math.random() * 6.2) : K = c.t + .65;
         }
         c.t >= v && (P && J("bird", .26 * P, Math.random() * 1.4 - .7), v = c.t + 20 + Math.random() * 12);
       }
@@ -21365,6 +21365,8 @@ const RP_SF = {
  celesta: ["@@asset:sf-celesta.mp3@@", 72, 4, 8, 1.8],
  taiko: ["@@asset:sf-taiko.mp3@@", 48, 7, 2, 1.2]
 };
+// Gercek hayvan sesleri (Pixabay / Universfield): kurt ulumasi, ayi homurtusu
+const RP_SFX = { howl: "@@asset:sfx-howl.mp3@@", growl: "@@asset:sfx-growl.mp3@@" };
 function rpMusicCore(ctx,dest){
  const mtof=m=>440*Math.pow(2,(m-69)/12);
  const master=ctx.createGain();master.gain.value=0;master.connect(dest);
@@ -21398,6 +21400,15 @@ function rpMusicCore(ctx,dest){
    const ok=buf=>{const d=buf.getChannelData(0);let i=0;const lim=Math.min(d.length,Math.floor(buf.sampleRate*.25));while(i<lim&&Math.abs(d[i])<.004)i++;
      SF[k].off=Math.max(0,i-16)/buf.sampleRate;SF[k].buf=buf};
    const p=ctx.decodeAudioData(bytes.buffer,ok,()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ const SFX={};
+ for(const k in RP_SFX){try{const bytes=Uint8Array.from(atob(RP_SFX[k]),q=>q.charCodeAt(0));const p=ctx.decodeAudioData(bytes.buffer,b=>{SFX[k]=b},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ // kayitli sesi uzaklik hissiyle cal: uzaktaysa kisik, boguk ve daha cok yankili
+ function sfx(name,t,pan,v,far=.5,rate=1){const b=SFX[name];if(!b)return false;
+  const src=ctx.createBufferSource();src.buffer=b;src.playbackRate.value=rate;
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200+9000*(1-far);
+  const g=ctx.createGain();g.gain.value=v;const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
+  const s=ctx.createGain();s.gain.value=.25+.7*far;
+  src.connect(lp);lp.connect(g);g.connect(p);p.connect(fxOut);p.connect(s);s.connect(fxWet);src.start(t);return true}
  function smp(name,bus,t,m,v,dur=0,send=.25,rel=.35,wetBus=wet,pan=0){
   const S=SF[name];if(!S||!S.buf)return false;
   const k=Math.max(0,Math.min(S.count-1,Math.round((m-S.first)/S.step))),root=S.first+k*S.step,rate=Math.pow(2,(m-root)/12);
@@ -21534,7 +21545,8 @@ function rpMusicCore(ctx,dest){
    else{I.ney(fxOut,t+1.2,62,.9,.16);I.ney(fxOut,t+2.1,65,.6,.14);I.ney(fxOut,t+2.7,69,1.8,.16);I.harp(fxOut,t+4.6,50,.2);I.pad(fxOut,t+4.4,[50,57,62],1.8,.1,900,.5)}
   },
   // Uzak kurt ulumasi: yukselen, titreyen, yavasca dusen ses + nefes
-  howl(pan=0,v=.18,t=ctx.currentTime+.05){
+  howl(pan=0,v=.18,t=ctx.currentTime+.05,far=.6){
+   if(sfx('howl',t,pan,v*3.2,far,.94+Math.random()*.12))return;
    const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
    const g=ctx.createGain(),s=ctx.createGain();s.gain.value=.7;g.connect(p);p.connect(fxOut);p.connect(s);s.connect(fxWet);
    const f0=380+Math.random()*60,dur=2.6+Math.random()*.8,o=ctx.createOscillator(),o2=ctx.createOscillator(),g2=ctx.createGain();
@@ -21547,7 +21559,8 @@ function rpMusicCore(ctx,dest){
    for(const x of [o,o2,lfo]){x.start(t);x.stop(t+dur+.1)}
   },
   // Uzak ayi homurtusu: alcak, titresimli hirlama
-  growl(pan=0,v=.22,t=ctx.currentTime+.05){
+  growl(pan=0,v=.22,t=ctx.currentTime+.05,far=.5){
+   if(sfx('growl',t,pan,v*3,far,.9+Math.random()*.15))return;
    const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
    const g=ctx.createGain(),s=ctx.createGain();s.gain.value=.5;g.connect(p);p.connect(fxOut);p.connect(s);s.connect(fxWet);
    const dur=1.3+Math.random()*.5,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(520,t+dur*.4);lp.frequency.linearRampToValueAtTime(220,t+dur);lp.Q.value=4;lp.connect(g);
@@ -21571,7 +21584,7 @@ function rpMusicCore(ctx,dest){
  };
 }
 
-const rpMusicFx={core:null,amb:0,sting(k){try{this.core&&this.core.sting(k)}catch(e){}},echo(p){try{this.core&&this.core.echo(p)}catch(e){}}};
+const rpMusicFx={core:null,amb:0,growlNear(pan,v){try{this.core&&this.core.growl(pan,v,undefined,.15)}catch(e){}},sting(k){try{this.core&&this.core.sting(k)}catch(e){}},echo(p){try{this.core&&this.core.echo(p)}catch(e){}}};
 const rpMusic=(()=>{let core=null,li=-1,ll=-1;
  return (st,mode)=>{
   const bus=aA.bellBus&&aA.bellBus();if(!bus){rpMusicFx.core=null;return}
@@ -21593,7 +21606,7 @@ const rpMusic=(()=>{let core=null,li=-1,ll=-1;
    if(now>=rpMusicFx.amb){
     let src=null,best=1e9;for(const e of st.pursuers||[])if(e.live){const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<best){best=d;src=e}}
     const pan=src?Math.max(-.85,Math.min(.85,(src.x-st.x)/14)):(Math.random()*1.6-.8),far=src?Math.max(.45,Math.min(1,22/(best+6))):.5;
-    st.chapter===2?core.howl(pan,.2*far):core.growl(pan,.26*far);
+    st.chapter===2?core.howl(pan,.2*far,undefined,1-far):core.growl(pan,.26*far,undefined,1-far);
     rpMusicFx.amb=now+16+Math.random()*14;
    }
   }else rpMusicFx.amb=0;
