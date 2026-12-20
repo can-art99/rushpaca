@@ -20795,14 +20795,49 @@ void main() {
         cracks.push([ex + (seed() - .5) * .3, ez + (seed() - .5) * .3, .95 + seed() * .2, -a + Math.PI / 2]);
       }
     }
-    const painters = [batch(mound, mounds), batch(crystals, shards), batch(crackGeo, cracks, true)];
-    // sig havuzlar: pembe-mavi su, kenarda tuz halkasi, icinde flamingolar
+    const painters = [batch(mound, mounds), batch(crystals, shards), batch(crackGeo, cracks.filter(([x,z]) => !inPool(x,z,1.4)), true)];
+    // Bake six different shallow salt pans into one atlas, once per map.
     const pools = hA(parent);
-    for (const p of RP_POOLS) {
-      const w = Jw(pools, 'f2b8c6', p.x, .03, p.z, p.r, .04, p.r, 22);
-      Jw(pools, 'bfe3ea', p.x, .045, p.z, p.r * .72, .04, p.r * .72, 22);
-      const ring = pw(pools, 'ffffff', p.x, .06, p.z, p.r + .15, .12, 34, 4);
-      ring.rotation.x = Math.PI / 2;
+    const tile = 192, atlas = document.createElement('canvas');
+    atlas.width = tile * 3;
+    atlas.height = tile * 2;
+    const ctx = atlas.getContext('2d'), pixels = ctx.createImageData(tile, tile);
+    const random = MQ(792), grid = Float32Array.from({length:4096}, () => random() * 2 - 1);
+    const mix = (a,b,t) => a + (b-a)*t;
+    const smooth = XA;
+    function noise(x,z) {
+      const i = Math.floor(x), j = Math.floor(z), u = smooth(x-i);
+      const k = (i+64*j)&4095;
+      return mix(mix(grid[k],grid[(k+1)&4095],u),
+                 mix(grid[(k+64)&4095],grid[(k+65)&4095],u),smooth(z-j));
+    }
+    const vertices = [], uv = [], indices = [];
+    for (const [id,p] of RP_POOLS.entries()) {
+      const col = id%3, row = Math.floor(id/3), span = p.r*1.55;
+      for (let j=0; j<tile; j++) for (let i=0; i<tile; i++) {
+        const x = ((i+.5)/tile-.5)*3.1, z = ((j+.5)/tile-.5)*3.1;
+        const a = x + 7*id, b = z + 13*id;
+        const broad = noise(a*2,b*2), mid = noise(a*6,b*6);
+        const fine = noise(a*19,b*19), grain = random()-.5;
+        const d = Math.hypot(x,z) - 1 - .22*broad - .083*mid - .034*fine - .022*grain;
+        const deep = smooth((-d+.08+.16*mid)/.68);
+        const rose = smooth(.38 + noise(1.7*a,1.7*b+5)*.95 + .26*mid - .45*deep);
+        const salt = smooth((d+.13+.04*fine)/.18);
+        const glint = smooth((noise(a*8,b*52+mid)-.56)*3)*15;
+        const light = glint + 4*fine + 6*grain + salt*(14*grain+7*fine);
+        const k = (i+tile*j)*4, c = pixels.data;
+        c[k] = mix(mix(202-39*deep,243,rose),248,salt)+light;
+        c[k+1] = mix(mix(230-16*deep,195,rose),239,salt)+light;
+        c[k+2] = mix(mix(226-11*deep,202,rose),228,salt)+light;
+        c[k+3] = 255*(1-smooth((d+.035)/.275));
+      }
+      ctx.putImageData(pixels,col*tile,row*tile);
+      const base = vertices.length/3;
+      for (const [u,v] of [[0,0],[0,1],[1,1],[1,0]]) {
+        vertices.push(p.x+(2*u-1)*span,.038,p.z+(2*v-1)*span);
+        uv.push((col+u)/3,1-(row+v)/2);
+      }
+      indices.push(base,base+1,base+2,base,base+2,base+3);
       const n = 2 + Math.floor(p.r / 1.6);
       for (let k = 0; k < n; k++) {
         const a = seed() * 6.28, rr = seed() * p.r * .7;
@@ -20810,6 +20845,26 @@ void main() {
       }
     }
     sw(pools);
+    const waterGeo = new ow(), waterMap = new IQ(atlas);
+    waterMap.colorSpace = UQ;
+    waterMap.needsUpdate = true;
+    waterGeo.setIndex(indices);
+    waterGeo.setAttribute('position',new Pw(vertices,3));
+    waterGeo.setAttribute('uv',new Pw(uv,2));
+    waterGeo.computeVertexNormals();
+    const brine = stage.surface(0);
+    brine.uniforms.lagoon = {value:waterMap};
+    brine.vertexColors = false;
+    brine.vertexShader = 'varying vec2 lakeUV;\n' + brine.vertexShader.replace('rgb=color;', 'rgb=vec3(1.); lakeUV=uv;');
+    brine.fragmentShader = 'varying vec2 lakeUV; uniform sampler2D lagoon;\n' + brine.fragmentShader
+      .replace('vec3 base=rgb;', 'vec4 pool=texture2D(lagoon,lakeUV); if(pool.a<.01) discard; vec3 base=pool.rgb;')
+      .replace('min(fog,.96)),1.);', 'min(fog,.96)),pool.a);');
+    brine.transparent = true;
+    brine.depthWrite = false;
+    const water = new kw(waterGeo,brine);
+    water.layers.set(1); // Receive sunlight and shadows without casting rectangular shadows.
+    parent.add(water);
+
     // uzak tepeler: soluk, alcak
     const hills = hA(parent);
     function ridge(x, z, rise, radius) {
