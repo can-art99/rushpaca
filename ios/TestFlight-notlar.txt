@@ -1,13 +1,7 @@
 Yenilikler
-• Yeni harita: 05 Tuz Gölü. Bembeyaz tuz düzlüğünde 3 tuz kervanına sırayla uğra. Çakallar sürüyle gelir; 15 çakalı uzaklaştır, 2 dakika dayan. Parçayı bulunca kervan yolu açılır.
-• Güneş tuza vurunca ekran kısa süre parlar, önce uyarı çıkar. Tükürüğü flamingolu pembe havuzlarda doldur.
-• Tuz Gölü'ne özel müzik (bağlama, ney, darbuka) ve gerçek çakal sesleri.
-• Bulut Yaylası daha zor: 10 kartal, 4 kartal birden, daha hızlı ve tahmin edilmesi zor pikeler.
-• Toplama sesleri yenilendi (berrak elmas tınısı).
-• Hayvan sesleri ortam seslerinin önünde. Nasıl Oynanır ekranındaki ikonlar yeniden çizildi.
-• Tuz Gölü'nde performans iyileştirmesi.
+• Tuz Gölü’ndeki altı flamingolu göletin kıyıları yenilendi. Pembe su, sığ kıyılardan beyaz tuz zeminine daha doğal geçiyor.
+• Tükürük doldurma alanları ve bölüm ilerlemesi aynı kaldı.
 
 Lütfen dene
-• Tuz Gölü akıcı mı, takılma var mı?
-• Çakal sürüsü ve parlama zorluğu
-• Yayla şimdi yeterince zor mu?
+• Göletlere farklı yönlerden yaklaşınca kıyılar doğal görünüyor mu?
+• Flamingoların yanında tükürük doluyor mu? Takılma oluyor mu?
