@@ -22,7 +22,7 @@
     }
   }
   // Her haritada hafif zorluk: bitis icin hem takipci uzaklastirma hem sure kosulu (bolume girildigi andan itibaren)
-  var RP_GOALS = { 2: { kills: 12, t: 90, name: "KURT" }, 3: { kills: 8, t: 120, name: "AYI" }, 4: { kills: 5, t: 120, name: "KARTAL" } };
+  var RP_GOALS = { 2: { kills: 12, t: 90, name: "KURT" }, 3: { kills: 8, t: 120, name: "AYI" }, 4: { kills: 10, t: 120, name: "KARTAL" }, 5: { kills: 15, t: 120, name: "ÇAKAL" } };
   function rpGoal(L) {
     let G = RP_GOALS[L.chapter];
     if (!G) return null;
@@ -17222,13 +17222,17 @@ void main() {
   // 16 yudum. Kendiliginden dolum bolume gore: col 2,6 sn, vadi 2 sn, karli daglar 1,5 sn'de 1 yudum (dagda su yok).
   // 360 derece donus kendi bekleme suresiyle calisir, seviyeyi harcamaz.
   var RP_WATER_MAX = 16,
-    RP_WATER_REGEN = [0, 1 / 2.6, 1 / 2, 1 / 1.5, 1 / 2.2],
+    RP_WATER_REGEN = [0, 1 / 2.6, 1 / 2, 1 / 1.5, 1 / 2.2, 1 / 2.4],
     RP_WATER_FILL = 6,
     RP_SHORE = 2.6,
     rpPonds = [];
   function rpNearWater(L) {
     if (L.chapter === 1) {
       for (let p of rpPonds) if (Math.hypot(L.x - p.x, L.z - p.z) < p.r + RP_SHORE) return !0;
+      return !1;
+    }
+    if (L.chapter === 5) {
+      for (let p of RP_POOLS) if (Math.hypot(L.x - p.x, L.z - p.z) < p.r + RP_SHORE * .6) return !0;
       return !1;
     }
     if (L.chapter === 4) {
@@ -17501,7 +17505,7 @@ void main() {
   // Pikeden sonra kisa sure alcakta kalir: o anda tukurukle vurulabilir.
   function rpEagle(L, E, w, g) {
     E.appear = Math.min(1, (E.appear || 0) + w);
-    if (!E.em) E.em = "circle", E.emt = 2.4 + Math.random() * 2, E.y = 7.5, E.cang = Math.atan2(E.x - L.x, E.z - L.z), E.pitch = 0;
+    if (!E.em) E.em = "circle", E.emt = 1.6 + Math.random() * 1.6, E.y = 7.5, E.cang = Math.atan2(E.x - L.x, E.z - L.z), E.pitch = 0;
     const go = (tx, tz, sp) => {
       const dx = tx - E.x, dz = tz - E.z, d = Math.hypot(dx, dz) || 1, v = Math.min(sp, d / Math.max(w, .001) * .9);
       E.vx = dx / d * v, E.vz = dz / d * v, E.x += E.vx * w, E.z += E.vz * w;
@@ -17519,18 +17523,21 @@ void main() {
       go(L.x + Math.sin(E.cang) * R, L.z + Math.cos(E.cang) * R, 12);
       E.y += (7.5 - E.y) * Math.min(1, w * 2), E.pitch += (0 - E.pitch) * Math.min(1, w * 5), E.roll = .38 * side;
       if (E.em === "circle" && E.emt <= 0) {
-        if (L.started && !L.complete && !L.pursuers.some(o => o !== E && o.live && (o.em === "aim" || o.em === "dive"))) {
-          E.em = "aim", E.emt = 1.3, E.tx = L.x + L.vx * .95, E.tz = L.z + L.vz * .95, g("eagleAim", E);
+        // ilk 30 sn tek tek, sonra ayni anda iki kartal pike yapabilir; hedef hizina gore degisken one alinir
+        const busy = L.pursuers.filter(o => o !== E && o.live && (o.em === "aim" || o.em === "dive")).length;
+        if (L.started && !L.complete && busy < (L.t - (L.goalT || 0) > 30 ? 2 : 1)) {
+          E.lead = .55 + Math.random() * .75;
+          E.em = "aim", E.emt = 1.05, E.tx = L.x + L.vx * E.lead, E.tz = L.z + L.vz * E.lead, g("eagleAim", E);
         } else E.emt = .8;
       } else if (E.em === "aim") {
         // golge hedefi alpakayi biraz izler; son 0.4 sn sabitlenir
-        if (E.emt > .4) E.tx += (L.x + L.vx * .7 - E.tx) * Math.min(1, w * 2.2), E.tz += (L.z + L.vz * .7 - E.tz) * Math.min(1, w * 2.2);
-        if (E.emt <= 0) E.em = "dive", E.emt = .62, E.sx = E.x, E.sz = E.z, E.sy = E.y;
+        if (E.emt > .28) E.tx += (L.x + L.vx * E.lead - E.tx) * Math.min(1, w * 3), E.tz += (L.z + L.vz * E.lead - E.tz) * Math.min(1, w * 3);
+        if (E.emt <= 0) E.em = "dive", E.emt = .55, E.sx = E.x, E.sz = E.z, E.sy = E.y;
       }
       return;
     }
     if (E.em === "dive") {
-      const p = 1 - Math.max(0, E.emt) / .62, e = p * p;
+      const p = 1 - Math.max(0, E.emt) / .55, e = p * p;
       E.x = E.sx + (E.tx - E.sx) * e, E.z = E.sz + (E.tz - E.sz) * e, E.y = E.sy + (.9 - E.sy) * e;
       E.angle = Math.atan2(E.tx - E.sx, E.tz - E.sz), E.pitch = .95 * Math.sin(Math.min(1, p * 1.3) * Math.PI * .5), E.roll = 0;
       if (E.emt <= 0) {
@@ -17552,7 +17559,7 @@ void main() {
     if (E.em === "rise") {
       go(E.x + Math.sin(E.angle) * 6, E.z + Math.cos(E.angle) * 6, 7);
       E.y += (7.5 - E.y) * Math.min(1, w * 2.2), E.pitch = -.35;
-      if (E.emt <= 0) E.em = "circle", E.emt = 3.4 + Math.random() * 3, E.cang = Math.atan2(E.x - L.x, E.z - L.z);
+      if (E.emt <= 0) E.em = "circle", E.emt = 2 + Math.random() * 2.2, E.cang = Math.atan2(E.x - L.x, E.z - L.z);
     }
   }
   // Ruzgar: 9-15 sn arayla 2.6 sn suren yan esinti alpakayi iter.
@@ -17604,7 +17611,8 @@ void main() {
     "Fern": [480, "@@asset:Fern-4db745b4.bin@@"],
     "Mushrooms": [1290, "@@asset:Mushrooms-7166e83c.bin@@"],
     "MossLog": [1046, "@@asset:MossLog-ec4e9cf1.bin@@"],
-    "Wildflower": [711, "@@asset:Wildflower-3d0ce3f9.bin@@"]
+    "Wildflower": [711, "@@asset:Wildflower-3d0ce3f9.bin@@"],
+    "Flamingo": [1116, "@@asset:Flamingo-6ff1ba9d.bin@@"]
   };
   // Blender assets share the same vertex colors, flat normals and axes as the GLBs.
   const rpCache = new Map();
@@ -17670,6 +17678,7 @@ void main() {
       wolfM = null,
       bearM = null,
       eagleM = null,
+      packM = {},
       eagleShade = null,
       eagleAim = null,
       phase = index * .214,
@@ -17679,6 +17688,7 @@ void main() {
     return (c, t, dt) => {
       if (!c.wolf) {
         if (eagleM) eagleM.root.visible = eagleShade.visible = eagleAim.visible = false;
+        for (const k in packM) packM[k].root.visible = false;
         if (wolfM) wolfM.root.visible = false;
         if (bearM) bearM.root.visible = false;
         wasWolf = false;
@@ -17695,8 +17705,7 @@ void main() {
         dazed = 0;
       }
       if (rpCh === 4) {
-        if (wolfM) wolfM.root.visible = false;
-        if (bearM) bearM.root.visible = false;
+        for (const k in packM) packM[k].root.visible = false;
         if (!eagleM) {
           eagleM = PM(parent, 'eagle', sL.eagle.palette);
           eagleShade = hA(parent);
@@ -17728,7 +17737,7 @@ void main() {
         eagleShade.scale.setScalar(.55 + .6 * XA(1 - y / 9));
         if (eagleAim.visible) {
           eagleAim.position.set(c.tx, .09, c.tz);
-          eagleAim.scale.setScalar(c.em === 'aim' ? .75 + .45 * XA(c.emt / 1.3) : .75);
+          eagleAim.scale.setScalar(c.em === 'aim' ? .75 + .45 * XA(c.emt / 1.05) : .75);
         }
         eagleM.ring.visible = c.daze > 0 && c.live;
         phase += dt;
@@ -17739,26 +17748,26 @@ void main() {
         } else {
           dazed = 0;
           const st = c.em || 'circle';
-          if (st === 'dive') eagleM.sample('Dive', .3 + .5 * (1 - XA(c.emt / .62)), 1, false);
+          if (st === 'dive') eagleM.sample('Dive', .3 + .5 * (1 - XA(c.emt / .55)), 1, false);
           else if (st === 'rise' || st === 'low' || !c.live) eagleM.sample('Fly', phase * 1.4 + index);
           else eagleM.sample('Glide', t * .9 + index * .7), eagleM.sample('Fly', phase + index, .25 + .25 * Math.sin(t * .7 + index));
         }
         return;
       } else if (eagleM) eagleM.root.visible = eagleShade.visible = eagleAim.visible = false;
       // Karli Daglar'da takipci kutup ayisi; vadide kurt.
-      const isBear = rpCh === 3;
-      if (isBear ? !bearM : !wolfM) {
-        const kind = isBear ? 'bear' : 'wolf',
-          made = PM(parent, kind, sL[kind].palette);
+      const isBear = rpCh === 3, kind = isBear ? 'bear' : rpCh === 5 ? 'jackal' : 'wolf';
+      if (!packM[kind]) {
+        const made = PM(parent, kind, sL[kind].palette);
         isBear ? xI(made.root, 0, 0, 0, 1.55, 3.1, .7) : xI(made.root, 0, 0, 0, 1.21, 2.54, .65);
         const ring = pw(made.root, "7df6ff", 0, .1, 0, isBear ? 1.9 : 1.61, .078, 34, 5);
         ring.rotation.x = Math.PI / 2;
         made.ring = ring;
-        isBear ? bearM = made : wolfM = made;
+        packM[kind] = made;
+        if (kind === 'bear') bearM = made;
+        if (kind === 'wolf') wolfM = made;
       }
-      wolf = isBear ? bearM : wolfM;
-      const other = isBear ? wolfM : bearM;
-      if (other) other.root.visible = false;
+      wolf = packM[kind];
+      for (const k in packM) if (k !== kind) packM[k].root.visible = false;
       const root = wolf.root;
       root.visible = (c.live || c.flee > 0) && c.inView !== false;
       if (!root.visible) {
@@ -17773,7 +17782,7 @@ void main() {
       root.position.set(c.x, .017, c.z);
       root.rotation.y = c.angle + (c.daze ? .14 * Math.sin(t * 6) : 0);
       const k = .658 * (c.flee > 0 ? XA(c.flee / .37) : XA((c.appear + .01) / .26));
-      isBear ? root.scale.set(k * 1.42, k * 1.4, k * 1.42) : root.scale.set(k * 1.14, k, k);
+      isBear ? root.scale.set(k * 1.42, k * 1.4, k * 1.42) : kind === 'jackal' ? root.scale.set(k * 1.38, k * 1.34, k * 1.38) : root.scale.set(k * 1.14, k, k);
       wolf.ring.visible = c.daze > 0 && c.live;
       wolf.ring.scale.setScalar(1 + .086 * Math.sin(t * 7));
       blend = Rw(blend, XA(speed / 4.8), 1 - Math.exp(-dt * 15));
@@ -18223,6 +18232,7 @@ void main() {
         kilimV: 0,
         summit: false,
         plateau: false,
+        salt: false,
         checkpoint: 0
       },
       old = globalThis.location?.search === "?vadi" ? "rushpaca.sungate.valley.1" : "rushpaca.sungate.desert.1",
@@ -18243,8 +18253,9 @@ void main() {
     } else A.tapestry = A.checkpoint = 0;
     if (A.chapter === 2) A.introSeen = true;
     // 8 parcali kilim: parca k = (k+1). haritanin gorevi. Eski kayit bitirilen haritalardan tasinir.
+    if (A.salt) A.plateau = true;
     if (A.plateau) A.summit = true;
-    A.kilim = (A.kilim & 255) | (A.chapter === 2 || A.cleared ? 1 : 0) | (A.cleared ? 2 : 0) | (A.summit ? 4 : 0) | (A.plateau ? 8 : 0);
+    A.kilim = (A.kilim & 255) | (A.chapter === 2 || A.cleared ? 1 : 0) | (A.cleared ? 2 : 0) | (A.summit ? 4 : 0) | (A.plateau ? 8 : 0) | (A.salt ? 16 : 0);
     A.kilimV = 1;
     function Q() {
       try {
@@ -18922,6 +18933,30 @@ void main() {
         }
       },
       "count": 1897
+    },
+    "jackal": {
+      "names": ["Coat", "Saddle", "Cream", "Leg", "Dark", "Eye", "Glint"],
+      "palette": ["c69353", "4f4237", "efdcb6", "d8ac6c", "1c1612", "141019", "ffffff"],
+      "indices": [0, 2, 1, 2, 0, 3, 4, 6, 5, 7, 8, 4, 1, 9, 7, 9, 1, 2, 10, 1, 11, 1, 10, 0, 5, 12, 4, 13, 4, 12, 4, 13, 7, 11, 7, 13, 7, 11, 1, 12, 14, 13, 15, 3, 16, 3, 15, 2, 17, 2, 15, 2, 17, 9, 18, 16, 19, 16, 18, 15, 20, 17, 21, 21, 15, 18, 15, 21, 17, 22, 24, 23, 25, 23, 24, 26, 27, 25, 28, 29, 26, 29, 28, 30, 31, 30, 28, 28, 32, 31, 32, 22, 33, 34, 36, 35, 37, 39, 38, 39, 37, 40, 41, 40, 37, 37, 42, 41, 43, 41, 42, 42, 34, 43, 44, 46, 45, 46, 44, 47, 46, 48, 45, 49, 50, 45, 44, 52, 51, 51, 53, 44, 52, 55, 54, 54, 51, 52, 56, 58, 57, 59, 47, 56, 47, 59, 46, 60, 46, 59, 61, 57, 62, 57, 61, 56, 63, 56, 61, 56, 63, 59, 64, 59, 63, 65, 63, 66, 66, 61, 67, 61, 66, 63, 67, 62, 68, 62, 67, 61, 69, 66, 67, 66, 69, 70, 71, 73, 72, 73, 71, 69, 74, 69, 71, 69, 74, 70, 75, 72, 76, 72, 75, 71, 77, 71, 75, 71, 77, 74, 76, 79, 78, 79, 76, 72, 80, 76, 81, 76, 80, 75, 82, 77, 83, 77, 82, 84, 83, 75, 80, 75, 83, 77, 16, 86, 85, 85, 19, 16, 16, 87, 86, 3, 0, 88, 88, 87, 3, 89, 88, 0, 90, 18, 91, 18, 90, 21, 81, 90, 80, 90, 81, 92, 80, 91, 83, 91, 80, 90, 83, 93, 82, 94, 96, 95, 94, 98, 97, 98, 94, 99, 98, 101, 100, 95, 99, 94, 99, 95, 102, 103, 49, 104, 104, 105, 103, 103, 50, 49, 106, 108, 107, 108, 106, 50, 55, 52, 50, 50, 106, 55, 103, 105, 101, 101, 98, 103, 99, 103, 98, 103, 99, 108, 102, 108, 99, 108, 102, 107, 47, 109, 58, 109, 47, 38, 36, 34, 110, 110, 111, 36, 34, 42, 53, 53, 110, 34, 42, 37, 44, 44, 53, 42, 44, 38, 47, 38, 44, 37, 69, 25, 73, 25, 69, 26, 73, 24, 112, 24, 22, 113, 113, 112, 24, 22, 32, 68, 68, 113, 22, 68, 28, 67, 28, 68, 32, 67, 26, 69, 26, 67, 28, 52, 44, 45, 48, 49, 45, 50, 52, 45, 114, 116, 115, 115, 117, 114, 103, 108, 50, 19, 93, 118, 118, 119, 19, 120, 19, 119, 19, 120, 18, 121, 18, 120, 18, 121, 91, 118, 91, 121, 91, 118, 93, 119, 118, 122, 122, 123, 119, 119, 124, 120, 125, 120, 124, 120, 125, 121, 118, 121, 125, 125, 122, 118, 123, 122, 126, 126, 127, 123, 123, 128, 124, 129, 124, 128, 124, 129, 125, 122, 125, 129, 129, 126, 122, 127, 126, 116, 116, 114, 127, 127, 117, 128, 115, 128, 117, 128, 115, 129, 126, 129, 115, 115, 116, 126, 130, 132, 131, 131, 133, 130, 85, 134, 93, 93, 19, 85, 135, 132, 130, 136, 138, 137, 133, 85, 130, 85, 133, 134, 138, 134, 133, 134, 138, 139, 130, 86, 135, 86, 130, 85, 136, 139, 138, 139, 136, 140, 141, 143, 142, 142, 144, 141, 145, 147, 146, 148, 149, 147, 149, 148, 143, 143, 141, 149, 150, 141, 144, 144, 151, 150, 152, 146, 147, 152, 147, 149, 149, 153, 152, 153, 149, 141, 141, 150, 153, 154, 153, 150, 154, 152, 153, 155, 142, 143, 142, 155, 156, 155, 143, 148, 148, 157, 155, 158, 156, 155, 155, 159, 158, 160, 162, 161, 159, 155, 157, 157, 161, 159, 163, 165, 164, 166, 167, 165, 168, 169, 167, 169, 171, 170, 170, 172, 169, 172, 170, 173, 173, 174, 172, 163, 164, 174, 175, 177, 176, 178, 180, 179, 179, 181, 178, 181, 179, 182, 182, 183, 181, 176, 182, 175, 182, 176, 183, 184, 186, 185, 185, 187, 184, 188, 186, 184, 184, 189, 188, 190, 184, 191, 192, 193, 187, 187, 194, 192, 54, 55, 193, 193, 192, 54, 185, 196, 195, 196, 185, 186, 186, 197, 196, 197, 186, 188, 198, 195, 196, 196, 199, 198, 199, 196, 197, 197, 200, 199, 200, 197, 201, 202, 200, 203, 204, 199, 200, 200, 202, 204, 205, 198, 199, 199, 204, 205, 204, 202, 206, 206, 207, 204, 208, 209, 207, 207, 210, 208, 210, 207, 206, 206, 211, 210, 212, 208, 210, 210, 213, 212, 213, 210, 211, 211, 214, 213, 212, 215, 208, 215, 212, 216, 217, 212, 213, 213, 218, 217, 219, 221, 220, 218, 213, 214, 214, 220, 218, 222, 86, 156, 156, 158, 222, 87, 156, 86, 88, 144, 142, 142, 87, 88, 144, 88, 89, 223, 159, 161, 161, 224, 223, 218, 224, 225, 225, 217, 218, 220, 223, 224, 224, 218, 220, 223, 220, 221, 96, 226, 95, 227, 229, 228, 228, 226, 227, 100, 101, 229, 95, 228, 102, 228, 95, 226, 104, 190, 230, 230, 105, 104, 230, 190, 191, 106, 231, 191, 231, 106, 107, 191, 193, 55, 55, 106, 191, 101, 105, 230, 230, 229, 101, 229, 230, 231, 231, 228, 229, 102, 231, 107, 231, 102, 228, 232, 233, 178, 178, 185, 232, 234, 176, 177, 176, 234, 235, 235, 183, 176, 183, 235, 194, 187, 181, 183, 183, 194, 187, 185, 178, 181, 181, 187, 185, 207, 167, 169, 167, 207, 209, 165, 209, 236, 236, 164, 165, 164, 236, 237, 205, 174, 164, 164, 237, 205, 204, 172, 174, 174, 205, 204, 207, 169, 172, 172, 204, 207, 193, 184, 187, 189, 184, 190, 191, 184, 193, 238, 240, 239, 239, 241, 238, 230, 191, 231, 242, 243, 158, 158, 244, 242, 244, 158, 159, 159, 245, 244, 245, 159, 223, 223, 246, 245, 243, 242, 246, 247, 242, 244, 242, 247, 248, 249, 244, 245, 246, 250, 249, 250, 246, 242, 242, 248, 250, 251, 248, 247, 247, 252, 251, 253, 247, 249, 253, 249, 250, 250, 254, 253, 254, 250, 248, 248, 251, 254, 240, 251, 252, 252, 239, 240, 241, 252, 253, 241, 253, 254, 254, 238, 241, 238, 254, 251, 251, 240, 238, 131, 132, 255, 255, 256, 131, 243, 257, 222, 222, 158, 243, 135, 255, 132, 136, 137, 258, 255, 222, 257, 257, 256, 255, 256, 257, 259, 259, 258, 256, 135, 86, 222, 222, 255, 135, 258, 259, 140, 140, 136, 258, 260, 262, 261, 260, 261, 263, 263, 264, 260, 262, 265, 261, 263, 261, 265, 265, 266, 263, 267, 268, 265, 266, 265, 268, 268, 269, 266, 269, 268, 270, 270, 271, 269, 272, 270, 268, 273, 275, 274, 275, 273, 270, 271, 270, 273, 273, 276, 271, 277, 274, 278, 274, 277, 273, 276, 273, 277, 277, 279, 276, 280, 278, 281, 278, 280, 277, 279, 277, 280, 280, 282, 279, 282, 280, 283, 283, 284, 282, 285, 287, 286, 260, 264, 288, 288, 289, 260, 290, 292, 291, 291, 293, 290, 285, 294, 284, 284, 283, 285, 263, 296, 295, 295, 264, 263, 296, 298, 297, 298, 296, 263, 263, 266, 298, 298, 300, 299, 300, 298, 266, 266, 269, 300, 301, 300, 269, 269, 271, 301, 300, 301, 302, 303, 302, 301, 301, 304, 303, 304, 301, 271, 271, 276, 304, 305, 303, 304, 304, 306, 305, 306, 304, 276, 276, 279, 306, 307, 305, 306, 306, 308, 307, 308, 306, 279, 279, 282, 308, 309, 307, 308, 310, 308, 282, 282, 311, 310, 310, 313, 312, 288, 264, 295, 295, 314, 288, 315, 312, 313, 291, 292, 316, 316, 317, 291, 311, 318, 313, 313, 310, 311, 319, 321, 320, 320, 323, 322, 324, 326, 325, 327, 324, 325, 328, 320, 329, 320, 328, 319, 329, 322, 330, 322, 329, 320, 331, 329, 332, 329, 331, 328, 330, 332, 329, 333, 335, 334, 335, 333, 336, 337, 336, 333, 336, 337, 338, 339, 334, 340, 334, 339, 333, 341, 333, 339, 333, 341, 337, 342, 344, 343, 344, 342, 345, 345, 346, 344, 346, 345, 347, 344, 346, 348, 348, 349, 344, 350, 344, 349, 344, 350, 343, 347, 352, 351, 351, 354, 353, 352, 345, 355, 345, 352, 347, 355, 342, 356, 342, 355, 345, 357, 352, 358, 352, 357, 359, 358, 355, 360, 355, 358, 352, 360, 356, 361, 356, 360, 355, 362, 364, 363, 364, 362, 365, 364, 366, 363, 366, 364, 367, 358, 368, 357, 366, 360, 363, 360, 366, 358, 363, 361, 362, 361, 363, 360, 369, 364, 370, 364, 369, 367, 370, 365, 371, 365, 370, 364, 372, 370, 373, 370, 372, 369, 373, 371, 374, 371, 373, 370, 375, 374, 376, 374, 375, 373, 377, 375, 378, 375, 377, 379, 378, 376, 380, 376, 378, 375, 381, 383, 382, 325, 384, 327, 384, 325, 385, 325, 386, 385, 386, 325, 326, 326, 387, 386, 387, 326, 319, 387, 328, 388, 328, 387, 319, 388, 331, 389, 331, 388, 328, 390, 331, 391, 331, 390, 389, 391, 332, 392, 332, 391, 331, 392, 394, 393, 394, 392, 332, 380, 391, 378, 391, 380, 390, 378, 392, 377, 392, 378, 391, 395, 397, 396, 396, 399, 398, 400, 402, 401, 402, 400, 403, 401, 405, 404, 405, 401, 402, 406, 401, 407, 401, 406, 400, 407, 404, 408, 404, 407, 401, 351, 340, 347, 340, 351, 339, 409, 369, 410, 352, 359, 351, 358, 366, 368, 411, 413, 412, 414, 412, 415, 416, 415, 417, 418, 420, 419, 418, 419, 421, 422, 424, 423, 424, 425, 423, 426, 419, 420, 419, 426, 427, 428, 421, 419, 419, 427, 428, 429, 427, 426, 427, 429, 430, 431, 428, 427, 432, 434, 433, 434, 432, 435, 436, 433, 437, 433, 436, 432, 438, 435, 432, 435, 438, 439, 440, 432, 436, 432, 440, 438, 342, 442, 441, 442, 342, 343, 441, 444, 443, 444, 441, 442, 445, 444, 442, 444, 445, 446, 350, 442, 343, 442, 350, 445, 443, 448, 447, 449, 448, 450, 447, 441, 443, 441, 447, 451, 451, 342, 441, 342, 451, 356, 452, 447, 449, 449, 453, 452, 452, 451, 447, 451, 452, 454, 454, 356, 451, 356, 454, 361, 362, 455, 365, 455, 362, 456, 455, 458, 457, 458, 455, 456, 452, 453, 459, 458, 454, 452, 454, 458, 456, 456, 361, 454, 361, 456, 362, 460, 455, 457, 455, 460, 461, 461, 365, 455, 365, 461, 371, 462, 461, 460, 461, 462, 463, 463, 371, 461, 371, 463, 374, 464, 374, 463, 374, 464, 376, 465, 464, 466, 464, 465, 467, 467, 376, 464, 376, 467, 380, 468, 381, 469, 423, 384, 385, 384, 423, 425, 423, 386, 422, 386, 423, 385, 422, 387, 420, 387, 422, 386, 387, 426, 420, 426, 387, 388, 388, 429, 426, 429, 388, 389, 390, 429, 389, 429, 390, 470, 470, 430, 429, 430, 470, 471, 472, 431, 430, 430, 471, 472, 380, 470, 390, 470, 380, 467, 467, 471, 470, 471, 467, 465, 473, 475, 474, 476, 474, 477, 478, 480, 479, 480, 478, 481, 481, 482, 480, 482, 481, 483, 484, 481, 478, 481, 484, 485, 485, 483, 481, 483, 485, 486, 448, 439, 438, 439, 448, 443, 460, 488, 487, 447, 448, 449, 452, 459, 458, 489, 491, 490, 491, 493, 492, 490, 495, 494, 494, 497, 496, 498, 500, 499, 499, 501, 498, 502, 498, 501, 498, 502, 503, 504, 503, 502, 503, 504, 505, 506, 505, 504, 505, 506, 507, 508, 507, 506, 506, 509, 508, 500, 508, 509, 509, 499, 500, 501, 499, 510, 510, 511, 501, 512, 501, 511, 501, 512, 502, 513, 502, 512, 502, 513, 504, 514, 504, 513, 504, 514, 506, 509, 506, 514, 514, 515, 509, 499, 509, 515, 515, 510, 499, 511, 510, 516, 511, 517, 512, 512, 518, 513, 510, 515, 519, 520, 522, 521, 521, 523, 520, 524, 520, 523, 520, 524, 525, 526, 525, 524, 525, 526, 527, 528, 527, 526, 527, 528, 529, 530, 529, 528, 528, 531, 530, 522, 530, 531, 531, 521, 522, 523, 521, 532, 532, 533, 523, 534, 523, 533, 523, 534, 524, 535, 524, 534, 524, 535, 526, 536, 526, 535, 526, 536, 528, 531, 528, 536, 536, 537, 531, 521, 531, 537, 537, 532, 521, 533, 532, 538, 538, 539, 533, 540, 535, 541, 535, 540, 536, 537, 536, 540, 540, 542, 537, 532, 537, 542, 542, 538, 532, 539, 538, 543, 522, 520, 544, 544, 545, 522, 544, 525, 546, 525, 544, 520, 546, 527, 547, 527, 546, 525, 547, 529, 548, 529, 547, 527, 529, 530, 549, 549, 548, 529, 530, 522, 545, 545, 549, 530, 545, 544, 550, 550, 551, 545, 544, 546, 552, 552, 550, 544, 546, 547, 553, 553, 552, 546, 553, 548, 554, 548, 553, 547, 549, 554, 548, 545, 555, 549, 551, 552, 555, 552, 551, 550, 555, 553, 554, 553, 555, 552, 500, 498, 556, 556, 557, 500, 556, 503, 558, 503, 556, 498, 558, 505, 559, 505, 558, 503, 559, 507, 560, 507, 559, 505, 557, 556, 561, 561, 562, 557, 556, 558, 563, 563, 561, 556, 558, 559, 564, 564, 563, 558, 564, 560, 565, 560, 564, 559, 566, 564, 565, 564, 566, 563, 562, 563, 566, 563, 562, 561, 567, 569, 568, 569, 567, 570, 571, 568, 572, 568, 571, 567, 573, 572, 574, 572, 573, 571, 573, 574, 575, 575, 576, 573, 576, 575, 577, 577, 578, 576, 578, 577, 569, 569, 570, 578, 579, 570, 567, 570, 579, 580, 581, 567, 571, 567, 581, 579, 582, 571, 573, 571, 582, 581, 582, 573, 576, 576, 583, 582, 583, 576, 578, 578, 584, 583, 584, 578, 570, 570, 580, 584, 585, 580, 579, 586, 579, 581, 587, 581, 582, 588, 584, 580, 589, 591, 590, 591, 589, 592, 593, 590, 594, 590, 593, 589, 595, 594, 596, 594, 595, 593, 595, 596, 597, 597, 598, 595, 598, 597, 599, 599, 600, 598, 600, 599, 591, 591, 592, 600, 601, 592, 589, 592, 601, 602, 603, 589, 593, 589, 603, 601, 604, 593, 595, 593, 604, 603, 604, 595, 598, 598, 605, 604, 605, 598, 600, 600, 606, 605, 606, 600, 592, 592, 602, 606, 607, 602, 601, 602, 607, 608, 609, 604, 605, 605, 610, 609, 610, 605, 606, 606, 611, 610, 608, 606, 602, 606, 608, 611, 612, 608, 607, 613, 590, 591, 590, 613, 614, 614, 594, 590, 594, 614, 615, 615, 596, 594, 596, 615, 616, 617, 597, 596, 596, 616, 617, 618, 599, 597, 597, 617, 618, 613, 591, 599, 599, 618, 613, 619, 614, 613, 614, 619, 620, 621, 615, 614, 614, 620, 621, 622, 616, 615, 615, 621, 622, 623, 617, 616, 616, 622, 623, 623, 618, 617, 624, 613, 618, 619, 621, 620, 621, 619, 624, 624, 622, 621, 622, 624, 623, 625, 568, 569, 568, 625, 626, 626, 572, 568, 572, 626, 627, 627, 574, 572, 574, 627, 628, 629, 575, 574, 574, 628, 629, 630, 626, 625, 626, 630, 631, 632, 627, 626, 626, 631, 632, 633, 628, 627, 627, 632, 633, 634, 629, 628, 628, 633, 634, 635, 633, 632, 633, 635, 634, 630, 632, 631, 632, 630, 635, 636, 638, 637, 638, 636, 639, 640, 642, 641, 642, 640, 643, 644, 638, 645, 639, 645, 638, 645, 639, 646, 647, 648, 642, 642, 643, 647, 640, 647, 643, 647, 640, 649, 641, 649, 640, 648, 647, 650, 651, 653, 652, 654, 642, 655, 642, 654, 641, 645, 653, 656, 652, 645, 646, 645, 652, 653, 642, 648, 657, 657, 655, 642, 655, 657, 658, 658, 654, 655, 658, 641, 654, 659, 657, 648, 660, 662, 661, 661, 663, 660, 660, 664, 662, 660, 665, 664, 660, 663, 665, 661, 666, 663, 662, 667, 661, 664, 668, 662, 665, 669, 664, 663, 670, 665, 661, 667, 666, 662, 668, 667, 664, 669, 668, 665, 670, 669, 663, 666, 670, 667, 671, 666, 668, 671, 667, 669, 671, 668, 670, 671, 669, 666, 671, 670, 672, 674, 673, 673, 675, 672, 672, 676, 674, 672, 677, 676, 672, 675, 677, 673, 678, 675, 674, 679, 673, 676, 680, 674, 677, 681, 676, 675, 682, 677, 673, 679, 678, 674, 680, 679, 676, 681, 680, 677, 682, 681, 675, 678, 682, 679, 683, 678, 680, 683, 679, 681, 683, 680, 682, 683, 681, 678, 683, 682, 684, 686, 685, 685, 687, 684, 684, 688, 686, 684, 689, 688, 684, 687, 689, 685, 690, 687, 686, 691, 685, 688, 692, 686, 689, 693, 688, 687, 694, 689, 685, 691, 690, 686, 692, 691, 688, 693, 692, 689, 694, 693, 687, 690, 694, 691, 695, 690, 692, 695, 691, 693, 695, 692, 694, 695, 693, 690, 695, 694, 696, 698, 697, 697, 699, 696, 696, 700, 698, 696, 701, 700, 696, 699, 701, 697, 702, 699, 698, 703, 697, 700, 704, 698, 701, 705, 700, 699, 706, 701, 697, 703, 702, 698, 704, 703, 700, 705, 704, 701, 706, 705, 699, 702, 706, 703, 707, 702, 704, 707, 703, 705, 707, 704, 706, 707, 705, 702, 707, 706, 708, 710, 709, 709, 711, 708, 708, 712, 710, 708, 713, 712, 708, 711, 713, 709, 714, 711, 710, 715, 709, 712, 716, 710, 713, 717, 712, 711, 718, 713, 709, 715, 714, 710, 716, 715, 712, 717, 716, 713, 718, 717, 711, 714, 718, 715, 719, 714, 716, 719, 715, 717, 719, 716, 718, 719, 717, 714, 719, 718],
+      "swatches": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
+      "clips": {
+        "Idle": {
+          "time": 2.0,
+          "count": 49,
+          "raw": "@@asset:JackalIdle-44c63049.bin@@"
+        },
+        "Gallop": {
+          "time": 0.6666666666666666,
+          "count": 17,
+          "raw": "@@asset:JackalGallop-fee62107.bin@@"
+        },
+        "Idle_HitReact_Left": {
+          "time": 0.5833333333333334,
+          "count": 15,
+          "raw": "@@asset:JackalIdle_HitReact_Left-09f2232a.bin@@"
+        }
+      },
+      "count": 720
     }
   };
   for (let L of Object.values(sL)) for (let A of Object.values(L.clips)) {
@@ -19828,7 +19863,37 @@ void main() {
       haste: [392, 493.88, 587.33],
       unlock: [329.63, 440, 554.37, 659.25]
     };
+  // Toplama sesleri: berrak "elmas" cini (temiz sinus + oktav + hafif can tinisi + gec gelen pirilti)
+  var rpGemSet = {
+    suncoin: [[3136, 0, .62, .2]],
+    shield: [[2349, 0, .55, .17], [3520, .11, .85, .19]],
+    haste: [[2093, 0, .3, .13], [2637, .065, .3, .14], [3136, .13, .7, .18]],
+    triple: [[2637, 0, .35, .14], [3136, .06, .35, .15], [3951, .12, .75, .17]],
+    unlock: [[2093, 0, .45, .13], [2637, .09, .45, .14], [3136, .18, .45, .15], [4186, .27, 1, .17]]
+  };
+  function rpGem(notes) {
+    const sr = 24e3, end = Math.max(...notes.map(n => n[1] + n[2])) + .05,
+      P = new Float32Array(Math.ceil(sr * end));
+    let seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (const [f, at, dur, amp] of notes) {
+      const k0 = Math.round(at * sr), n = Math.round(dur * sr),
+        sh = [f * 2.51, f * 3.07, f * 3.38].filter(x => x < 11200), ph = sh.map(() => rnd() * 6.28);
+      for (let v = 0; v < n && k0 + v < P.length; v++) {
+        const t = v / sr, w = 2 * Math.PI * t,
+          att = Math.min(1, t / .003), tail = Math.min(1, (dur - t) / .06),
+          body = Math.exp(-t / (dur * .42)),
+          main = Math.sin(w * f) + .22 * Math.sin(w * f * 2) * Math.exp(-t / .12) + .05 * Math.sin(w * f * 2.76) * Math.exp(-t / .08);
+        let glit = 0;
+        const ge = Math.min(1, Math.max(0, (t - .045) / .05)) * Math.exp(-Math.max(0, t - .07) / (dur * .38));
+        sh.forEach((x, i) => glit += Math.sin(w * x + ph[i]) * (.55 + .45 * Math.sin(w * (11 + i * 7) + ph[i])));
+        P[k0 + v] += amp * att * tail * (main * body + .16 * ge * glit / Math.max(1, sh.length));
+      }
+    }
+    return P;
+  }
   function EM(L) {
+    if (rpGemSet[L]) return rpGem(rpGemSet[L]);
     let A = wG[L];
     if (!A) return;
     let w = L === "suncoin",
@@ -19954,7 +20019,7 @@ void main() {
       return E(c, n, Y);
     }
     function C(c) {
-      H = c, L && (c && Q && P && !F && (F = [E("wind0", .36, -.63, 1, !0), E("wind1", .295, .66, .967, !0)]), s(w, c ? P : 0, c ? .21 : .05), (!c || !Q || !P) && (F?.forEach(n => {
+      H = c, L && (c && Q && P && !F && (F = [E("wind0", .36, -.63, 1, !0), E("wind1", .295, .66, .967, !0)]), s(w, c ? P : 0, c ? .13 : .04), (!c || !Q || !P) && (F?.forEach(n => {
         n && n.stop(L.currentTime + .19);
       }), F = null));
     }
@@ -19967,9 +20032,9 @@ void main() {
             let o = Math.hypot(e.x - c.x, e.z - c.z);
             e.live && !e.daze && !e.stun && !e.fennec && o < Y && (Y = o, n = e);
           }
-          n ? (c.chapter === 3 ? globalThis.rpMusicFx && globalThis.rpMusicFx.growlNear(BM((n.x - c.x) / 7) * .76, .36 - .012 * Y) : n.wolf ? E("fox" + MM(2), .76 - .026 * Y, BM((n.x - c.x) / 7) * .76, .7) : J("fox", .74 - .026 * Y, BM((n.x - c.x) / 7) * .76), K = c.t + 7.4 + Math.random() * 6.2) : K = c.t + .65;
+          n ? (c.chapter === 5 ? globalThis.rpMusicFx && globalThis.rpMusicFx.yip(BM((n.x - c.x) / 7) * .76, .34 - .012 * Y) : c.chapter === 4 ? 0 : c.chapter === 3 ? globalThis.rpMusicFx && globalThis.rpMusicFx.growlNear(BM((n.x - c.x) / 7) * .76, .36 - .012 * Y) : n.wolf ? E("fox" + MM(2), .76 - .026 * Y, BM((n.x - c.x) / 7) * .76, .7) : J("fox", .74 - .026 * Y, BM((n.x - c.x) / 7) * .76), K = c.t + 7.4 + Math.random() * 6.2) : K = c.t + .65;
         }
-        c.t >= v && (P && J("bird", .26 * P, Math.random() * 1.4 - .7), v = c.t + 20 + Math.random() * 12);
+        c.t >= v && (P && J("bird", .17 * P, Math.random() * 1.4 - .7), v = c.t + 20 + Math.random() * 12);
       }
     }
     function rpWake() {
@@ -20056,6 +20121,237 @@ void main() {
     z: -80,
     radius: 2.7
   }];
+  // ---- 05 TUZ GOLU: bembeyaz tuz duzlugu, sig pembe havuzlar, flamingolar, tuz kervani ----
+  // Uc kervan durağı sirayla: ilk ikisinde iplik, ucuncusunde kilim parcasi; parca bulununca kervan yolu acilir.
+  var RP_CARAVAN = [{x: 9, z: -24, radius: 2.9}, {x: -10, z: -55, radius: 2.9}, {x: 6, z: -84, radius: 2.7}];
+  var RP_POOLS = [{x: -8, z: -8, r: 4.2}, {x: 14, z: -38, r: 5.2}, {x: -15, z: -36, r: 3.6}, {x: 2, z: -66, r: 4.6}, {x: -17, z: -78, r: 4}, {x: 19, z: -70, r: 3.4}];
+  function rpSalt(stage, parent) {
+    const seed = MQ(5521),
+      reserve = [],
+      near = [],
+      path = z => 6 * Math.sin(-Math.PI * z / 48 + .6);
+    const floor = new Ww(260, 280, 150, 170);
+    floor.rotateX(-Math.PI / 2);
+    const bed = ew(parent, floor, (x, yy, z) => {
+      const n = .5 + .2 * Math.sin(x * .37 + z * .23) + .14 * Math.cos(z * .61 - x * .31) + .07 * Math.sin(x * 1.9 + z * 1.4);
+      let g = bw('e9e4da', 'fbf8f1', n);
+      g = bw(g, 'f3d9d2', XA((n - .72) * 3) * .45);
+      for (const p of RP_POOLS) {
+        const d = Math.hypot(x - p.x, z - p.z) - p.r;
+        if (d < 2.2) g = bw(g, 'd8cbb8', XA(1 - Math.abs(d - .9) / 1.3) * .55);
+      }
+      const dist = Math.abs(x - path(z));
+      return bw(g, 'ddd2c0', XA((2.4 - dist) / 1.4) * .5);
+    });
+    bed.material = stage.surface(1);
+    const geoFrom = build => {
+      let dummy = new yQ();
+      build(dummy);
+      return sw(dummy).geometry;
+    };
+    // tuz tumsegi (beyaz koni kumesi) ve tuz kristali obegi
+    const mound = geoFrom(root => {
+      Jw(root, 'f6f3ec', 0, .55, 0, .08, 1.1, 1.05, 7);
+      Jw(root, 'ece6da', .75, .32, .35, .05, .64, .6, 6);
+      Jw(root, 'fbfaf6', -.6, .26, -.3, .04, .52, .5, 6);
+    });
+    const crystals = geoFrom(root => {
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05, r = .18 + (i % 2) * .26;
+        const c = mA(root, ['ffffff', 'f4eee8', 'fde3ea', 'eaf6fb'][i % 4], Math.sin(a) * r, .22 + (i % 3) * .08, Math.cos(a) * r, .16, .44 + (i % 3) * .16, .16, .03);
+        c.rotation.set(.3 * Math.sin(a), a, .3 * Math.cos(a));
+      }
+    });
+    // catlak: tuz kabugundaki altigen desenin kenari
+    const crackGeo = geoFrom(root => mA(root, 'cbbfae', 0, .025, 0, 1.75, .02, .07, 0));
+    function batch(geo, points, flat) {
+      const mesh = new OQ(geo, Cw, points.length),
+        temp = new aw();
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(kQ);
+      parent.add(mesh);
+      let lx = 1e9, lz = 1e9;
+      return state => {
+        // duz catlaklar: oyuncu 2 m'den az kaydiysa yeniden hesaplama
+        if (flat && Math.abs(state.x - lx) < 2 && Math.abs(state.z - lz) < 2) return;
+        lx = state.x, lz = state.z;
+        mesh.count = 0;
+        for (let [x, z, size, angle] of points) {
+          if (Math.abs(x - state.x) > (flat ? 27 : 25) || z - state.z > (flat ? 28 : 26) || z - state.z < (flat ? -47 : -45)) continue;
+          let reduc = !flat && z > state.z && Math.abs(x - state.x) < 2.5 ? .28 + .72 * XA(Math.abs(x - state.x) / 2.5) : 1;
+          temp.position.set(x, 0, z);
+          temp.rotation.y = angle;
+          temp.scale.set(size, size * reduc, size);
+          temp.updateMatrix();
+          mesh.setMatrixAt(mesh.count++, temp.matrix);
+        }
+        mesh.instanceMatrix.clearUpdateRanges();
+        if (mesh.count) {
+          mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16);
+          mesh.instanceMatrix.needsUpdate = true;
+        }
+      };
+    }
+    const inPool = (x, z, pad) => RP_POOLS.some(p => Math.hypot(x - p.x, z - p.z) < p.r + pad);
+    const mounds = [],
+      shards = [],
+      cracks = [];
+    for (let x = -106; x < 107; x += 5.2) for (let z = -117; z < 119; z += 5.2) {
+      const val = seed(), px = x + seed() * 3, pz = z + seed() * 3, s = .6 + seed() * .7;
+      if (val > .55 || Math.abs(px - path(pz)) < 4.4 || inPool(px, pz, 1.8) || RP_CARAVAN.some(v => Math.hypot(px - v.x, pz - v.z) < 7.5) || Math.abs(px) < 3 && pz > -10) continue;
+      if (val < .2) mounds.push([px, pz, s, seed() * 6]), reserve.push({x: px, z: pz, r: s * 1.05});
+      else shards.push([px, pz, s * .9, seed() * 6]);
+    }
+    // altigen catlak agi (yolun cevresinde)
+    const cs = 3.4, hh = cs * Math.sqrt(3) / 2;
+    for (let q = -14; q <= 14; q++) for (let r = -40; r <= 6; r++) {
+      const cx = q * cs * 1.5, cz = r * hh * 2 + (q & 1 ? hh : 0);
+      if (Math.abs(cx) > 42 || inPool(cx, cz, 0)) continue;
+      for (let e = 0; e < 3; e++) {
+        const a = e * Math.PI / 3 + Math.PI / 6, ex = cx + Math.cos(a) * hh, ez = cz + Math.sin(a) * hh;
+        if (seed() < .12) continue;
+        cracks.push([ex + (seed() - .5) * .3, ez + (seed() - .5) * .3, .95 + seed() * .2, -a + Math.PI / 2]);
+      }
+    }
+    const painters = [batch(mound, mounds), batch(crystals, shards), batch(crackGeo, cracks, true)];
+    // sig havuzlar: pembe-mavi su, kenarda tuz halkasi, icinde flamingolar
+    const pools = hA(parent);
+    for (const p of RP_POOLS) {
+      const w = Jw(pools, 'f2b8c6', p.x, .03, p.z, p.r, .04, p.r, 22);
+      Jw(pools, 'bfe3ea', p.x, .045, p.z, p.r * .72, .04, p.r * .72, 22);
+      const ring = pw(pools, 'ffffff', p.x, .06, p.z, p.r + .15, .12, 34, 4);
+      ring.rotation.x = Math.PI / 2;
+      const n = 2 + Math.floor(p.r / 1.6);
+      for (let k = 0; k < n; k++) {
+        const a = seed() * 6.28, rr = seed() * p.r * .7;
+        rpPlace(pools, 'Flamingo', p.x + Math.sin(a) * rr, .04, p.z + Math.cos(a) * rr, .85 + seed() * .35, seed() * 6.28);
+      }
+    }
+    sw(pools);
+    // uzak tepeler: soluk, alcak
+    const hills = hA(parent);
+    function ridge(x, z, rise, radius) {
+      const t = Jw(hills, bw('d9c6a8', 'efe2cc', seed()), x, rise / 2, z, radius * .25, rise, radius, 7);
+      t.rotation.y = seed() * 3;
+      reserve.push({x, z, r: radius * .85});
+    }
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < 11; i++) ridge(side * (24 + seed() * 8), 6 - i * 10, 1.5 + seed() * 3, 6 + seed() * 3);
+      for (let x = 0; x < 4; x++) ridge(side * (x * 9 + 4), -106, 2 + seed() * 3, 8);
+    }
+    sw(hills);
+    // kervan duragi: tuz arabasi, cuvallar, kilim ortulu sandik
+    function camp(root, big) {
+      const cart = hA(root, 0, 0, -1.1);
+      mA(cart, '8a5a34', 0, .95, 0, 2.6, .25, 1.5, .03);
+      for (const sx of [-1.35, 1.35]) mA(cart, '6e4528', sx, 1.25, 0, .12, .55, 1.5, 0);
+      for (const sz of [-.55, .55]) for (const sx of [-1.4, 1.4]) {
+        const wh = pw(cart, '5a3a22', sx, .55, sz, .45, .09, 14, 5);
+        wh.rotation.y = Math.PI / 2;
+      }
+      for (let k = 0; k < (big ? 5 : 3); k++) BL(cart, k % 2 ? 'f7f4ee' : 'e8e1d4', -.8 + k * .4, 1.35 + (k % 2) * .1, (k % 3 - 1) * .35, .4, .32, .34, 6, 3);
+      mA(cart, '7a5534', 0, .9, 2, .1, .1, 2.2, 0).rotation.x = .15;
+      for (let k = 0; k < 4; k++) mA(root, ['c8362b', 'f2c14e', '1f8e8a', 'f7eddc'][k], 1.9, .2 + k * .12, .4, .9, .1, .9, 0);
+      Jw(root, 'c9b38a', -1.9, .4, .6, .38, .8, .42, 8);
+      Jw(root, 'b49a72', -2.4, .32, -.1, .32, .64, .36, 8);
+    }
+    const guides = RP_CARAVAN.map(({x, z}, idx) => {
+      const root = hA(parent, x, 0, z),
+        fixed = hA(root),
+        prize = hA(root, 0, 2.2, 3.1);
+      camp(fixed, idx === 2);
+      reserve.push({x, z: z - 1.1, r: 2});
+      if (idx < 2) rpPlace(prize, 'Thread', 0, -.4, 0, 1.6);
+      else {
+        const textile = hA(prize);
+        textile.rotation.x = -.51;
+        mA(textile, 'df5c33', 0, 0, 0, 2.15, 1.83, .12, 0);
+        for (const side of [-1, 1]) mA(textile, 'ffd885', side * .94, 0, .071, .074, 1.83, .03, 0);
+        for (let j = 0; j < 3; j++) {
+          const v = 1.01 - j * .23;
+          mA(textile, ['153d50', 'edca72', '18b5ad'][j], 0, 0, .09 + j * .02, v, v, .034, 0).rotation.z = .785;
+        }
+        sw(textile);
+      }
+      sw(fixed);
+      let glow = pw(root, 'ffc965', 0, .12, 3.1, 2.3, .1, 30, 5),
+        halo = pw(root, 'fff5ae', 0, .13, 3.1, 1, .055, 30, 4);
+      glow.rotation.x = halo.rotation.x = Math.PI / 2;
+      return {root, prize, glow, halo};
+    });
+    const beam = hA(parent);
+    for (let k = 0; k < 6; k++) rpChevron(beam, RP_K.ink, k * 1.72, 1.08, .26, .07), rpChevron(beam, k % 2 ? RP_K.cream : RP_K.gold, k * 1.72, 1, .15, .1);
+    rpDiamond(beam, RP_K.teal, 0, .1, 6 * 1.72 + .2, .5, .06);
+    sw(beam);
+    const echoRing = rpEchoRing(parent);
+    // kervan yolu kapisi: iki tuz tasi direk, uzerinde kilim kusak
+    const exitGate = hA(parent);
+    {
+      const fixed = hA(exitGate);
+      for (const sx of [-1.9, 1.9]) mA(fixed, 'f4efe4', sx, 1.6, 0, .55, 3.2, .55, .08), BL(fixed, 'e2d8c6', sx, .2, 0, .8, .4, .7, 6, 3);
+      mA(fixed, 'e9e1d2', 0, 3.35, 0, 4.7, .4, .6, .06);
+      for (let k = 0; k < 5; k++) mA(fixed, ['c8362b', 'f2c14e', '1f8e8a', 'f7eddc', 'c8362b'][k], 0, 3 - k * .2, .32, 3.2, .2, .05, 0);
+      rpDiamond(fixed, RP_K.teal, 0, 2.6, .36, .34, .06);
+      sw(fixed);
+    }
+    const exitGlow = pw(exitGate, 'ffc965', 0, .12, 0, 2.2, .1, 30, 5),
+      exitHalo = pw(exitGate, 'fff5ae', 0, .13, 0, 1, .055, 30, 4);
+    exitGlow.rotation.x = exitHalo.rotation.x = Math.PI / 2;
+    exitGate.visible = false;
+    let exitAt = null;
+    const goalPoint = idx => idx === 3 ? exitAt && {x: exitAt.x, z: exitAt.z, radius: 2.2} : RP_CARAVAN[idx] && {x: RP_CARAVAN[idx].x, z: RP_CARAVAN[idx].z + 3.1, radius: RP_CARAVAN[idx].radius};
+    const loot = mf(parent, reserve, RP_CARAVAN.map(t => ({x: t.x, z: t.z + 3.1, radius: t.radius})));
+    return {
+      reset() {
+        loot.reset();
+        exitAt = null;
+        exitGate.visible = false;
+      },
+      openExit(s) {
+        for (let w = 0; w < 120; w++) {
+          const a = s.angle + w * 2.4, r = 13 + Math.floor(w / 24) * 3,
+            x = s.x + r * Math.sin(a), z = s.z + r * Math.cos(a);
+          if (Math.abs(x) > 60 || z > 8 || z < -98 || inPool(x, z, 2.5) || reserve.some(f => Math.hypot(f.x - x, f.z - z) < f.r + 3.2) || RP_CARAVAN.some(t => Math.hypot(t.x - x, t.z - z) < 5)) continue;
+          exitAt = {x, z};
+          exitGate.position.set(x, 0, z);
+          exitGate.rotation.y = Math.atan2(s.x - x, s.z - z);
+          exitGate.visible = true;
+          return exitAt;
+        }
+        exitAt = {x: s.x, z: s.z - 8};
+        exitGate.position.set(exitAt.x, 0, exitAt.z), exitGate.visible = true;
+        return exitAt;
+      },
+      goalPoint,
+      around(s) {
+        near.length = 0;
+        for (let stone of reserve) if (!stone.open && Math.abs(s.x - stone.x) < 32 + stone.r && Math.abs(s.z - stone.z) < 36 + stone.r) near.push(stone);
+        return near;
+      },
+      update(s, t, collect) {
+        for (let paint of painters) paint(s);
+        if (!s.complete) loot.update(s, t, collect);
+        const point = goalPoint(s.tents);
+        guides.forEach(({root, prize, glow, halo}, j) => {
+          root.visible = Math.abs(s.z - root.position.z) < 55;
+          glow.visible = halo.visible = j === s.tents && !s.complete;
+          halo.scale.setScalar(1 + t * .72 % 1 * 1.42);
+          prize.visible = j >= s.tents && !(j === 2 && s.complete);
+          prize.rotation.y = .5 * Math.sin(t * 1.7 + j);
+          prize.position.y = 2.2 + .18 * Math.sin(t * 2.4 + j);
+        });
+        echoRing(s, t);
+        if (exitGate.visible) exitHalo.scale.setScalar(1 + t * .72 % 1 * 1.42), exitGlow.visible = exitHalo.visible = !s.complete;
+        beam.visible = s.echo > 0 && !!point && !s.complete;
+        if (beam.visible) {
+          const ang = Math.atan2(point.x - s.x, point.z - s.z);
+          beam.position.set(s.x + Math.sin(ang) * 2.6, .045, s.z + Math.cos(ang) * 2.6);
+          beam.rotation.y = ang;
+          beam.scale.z = Math.min(1, Math.hypot(point.x - s.x, point.z - s.z) / 12);
+        }
+      }
+    };
+  }
   function rpPlateau(stage, parent) {
     const seed = MQ(4421),
       reserve = [],
@@ -20754,7 +21050,7 @@ void main() {
       return path;
     });
     const cues = [0, 3.36, 6.12, 8.96, 11.68, 14.56, 18.04, 21.80];
-    const lines = [['01    ÇÖL', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimde de aynı turkuaz atkı var!'], ['03    KARLI DAĞLAR', 'İkiz Zirveler', 'Zirvede babamın çanını duydum.', 'İki kısa, bir uzun.'], ['04    BULUT YAYLASI', 'Sırt kilimi', 'Rüzgâr iplikleri çadırlara savurmuştu.', 'Çadırdaki kilim sırtımdakinin aynısı.'], ['05    TUZ GÖLÜ', 'Su yolu', 'Ay, tuzun üstünde yolu gösterdi.', 'Yansımadaki izi takip ettim.'], ['06    PERİBACALARI', 'Göz', 'Kayalar sesimi geri verdi.', 'Nazar deseni yolumu korudu.'], ['07    KARA ORMAN', 'Hayat ağacı', 'Irmağı kütüklerden geçtim.', 'Dallar eve doğru uzanıyor.'], ['08    ANNENİN TEZGÂHI', 'Bukağı', 'Annem son ilmeği attı.', 'Fırtınadan önceki gibi, hep birlikteyiz.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
+    const lines = [['01    ÇÖL', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimde de aynı turkuaz atkı var!'], ['03    KARLI DAĞLAR', 'İkiz Zirveler', 'Zirvede babamın çanını duydum.', 'İki kısa, bir uzun.'], ['04    BULUT YAYLASI', 'Sırt kilimi', 'Rüzgâr iplikleri çadırlara savurmuştu.', 'Çadırdaki kilim sırtımdakinin aynısı.'], ['05    TUZ GÖLÜ', 'Göl kıyısı', 'Tuz kervanı parçayı taşımış.', 'Kilimin köşesinde gölün kayaları var.'], ['06    PERİBACALARI', 'Göz', 'Kayalar sesimi geri verdi.', 'Nazar deseni yolumu korudu.'], ['07    KARA ORMAN', 'Hayat ağacı', 'Irmağı kütüklerden geçtim.', 'Dallar eve doğru uzanıyor.'], ['08    ANNENİN TEZGÂHI', 'Bukağı', 'Annem son ilmeği attı.', 'Fırtınadan önceki gibi, hep birlikteyiz.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
     const rpOldLines = [['01    GÜNEŞ VADİSİ', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Yün tutamı', 'Bu deseni tanıyorum.', 'Sırtımdaki örtüde de var!'], ['02    SİSLİ VADİ', 'Kırık çan', 'Kilimdeki çanın aynısı!', 'Ama bu kırılmış.'], ['02    SİSLİ VADİ', 'Turkuaz iplik', 'Annem boynumdaki atkıyı', 'bu iplikle örmüştü.'], ['02    SİSLİ VADİ', 'Toynak izi', 'Bu izler kilimdeki iki zirveye', 'doğru gidiyor.'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimdeki yavru da benim!'], ['03    KARLI DAĞLAR', 'Babamın çanı', 'Babam beni böyle çağırırdı.', 'İki kısa, bir uzun.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
     const smallMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const backing = document.createElement('canvas');
@@ -21039,7 +21335,7 @@ void main() {
     function i(X = "") {
       rpEndAnimation();
       _ = X, rA(), eA(), aA.atmosphere(!X && h === "game");
-      for (let vA of ["options", "how", "result", "sounds", "story", "lesson", "selectChapter", "arrival", "complete", "snowIntro", "plateauIntro", "album", "tapestry"]) BA(vA).hidden = vA !== X;
+      for (let vA of ["options", "how", "result", "sounds", "story", "lesson", "selectChapter", "arrival", "complete", "snowIntro", "plateauIntro", "saltIntro", "album", "tapestry"]) BA(vA).hidden = vA !== X;
       dA("veil", !X), Kw = jA = 0, UA = !0;
       rpLanding(X);
     }
@@ -21070,11 +21366,13 @@ void main() {
       fl && (fl.classList.remove("on"), void fl.offsetWidth, fl.classList.add("on"));
       so && (so.classList.remove("fire"), void so.offsetWidth, so.classList.add("fire"));
     }
-    function gA(X = !1, vA = cA.summit ? 4 : cA.cleared ? 3 : cA.chapter) {
+    function gA(X = !1, vA = cA.plateau ? 5 : cA.summit ? 4 : cA.cleared ? 3 : cA.chapter) {
       if (rpSnowField) rpSnowField.visible = false;
       if (rpPlateField) rpPlateField.visible = false;
+      if (rpSaltField) rpSaltField.visible = false;
+      BA('glare').style.opacity = 0;
       rpTrialMask = 0;
-      h = X ? "game" : "enter", l = X ? 1 : 0, I = NI(cA.total, !1), I.suit = "oasis", J.set(0, 0, 0), AA = S = x = W = HA = 0, b = [0, 1, -1][IA], F = K, H.visible = !0, f.visible = v.visible = !1, vA === 4 ? rpStartPlateau() : vA === 3 ? rpStartRange() : vA === 2 ? (wK(I), j(), rpEnterValley(), cA.chapter === 1 && (I.trial = true, I.canJump = true, Object.assign(I.pursuers[0], {
+      h = X ? "game" : "enter", l = X ? 1 : 0, I = NI(cA.total, !1), I.suit = "oasis", J.set(0, 0, 0), AA = S = x = W = HA = 0, b = [0, 1, -1][IA], F = K, H.visible = !0, f.visible = v.visible = !1, vA === 5 ? rpStartSalt() : vA === 4 ? rpStartPlateau() : vA === 3 ? rpStartRange() : vA === 2 ? (wK(I), j(), rpEnterValley(), cA.chapter === 1 && (I.trial = true, I.canJump = true, Object.assign(I.pursuers[0], {
         live: true,
         x: 3.58,
         z: 3.41,
@@ -21171,7 +21469,7 @@ void main() {
       if (X === "eagleAim") aA.play("lip", .28), globalThis.rpMusicFx && globalThis.rpMusicFx.cry && globalThis.rpMusicFx.cry(Math.max(-.7, Math.min(.7, (vA.x - I.x) / 9)), .3);
       if (X === "eagleMiss") M.burst("dirt", vA.tx, .2, vA.tz, 12, 2.2), aA.play("step", .6);
       if (X === "gust") I.notice < .4 && (I.notice = 1.4, I.toast = "RÜZGÂR  ·  " + (vA.windX > 0 ? "SAĞA" : "SOLA") + " İTİYOR");
-      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter === 4 ? "KARTAL KA\xC7TI" : I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
+      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter === 5 ? "ÇAKAL KA\xC7TI" : I.chapter === 4 ? "KARTAL KA\xC7TI" : I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter === 5 ? "ÇAKAL" : I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
     }
     function q(X) {
       if (I.complete) return;
@@ -21214,7 +21512,7 @@ void main() {
     for (let X of ["pointerup", "pointercancel", "lostpointercapture"]) gQ.addEventListener(X, QA);
     window.addEventListener("keydown", X => {
       if (X.code === "Escape") {
-        _ === "album" ? rpCloseAlbum() : _ === "snowIntro" || _ === "plateauIntro" ? i("selectChapter") : _ === "tapestry" ? $() : _ === "sounds" ? KA() : ["options", "how", "story", "lesson", "selectChapter", "arrival"].includes(_) ? i() : !_ && h === "game" && !I.ended && i("options");
+        _ === "album" ? rpCloseAlbum() : _ === "snowIntro" || _ === "plateauIntro" || _ === "saltIntro" ? i("selectChapter") : _ === "tapestry" ? $() : _ === "sounds" ? KA() : ["options", "how", "story", "lesson", "selectChapter", "arrival"].includes(_) ? i() : !_ && h === "game" && !I.ended && i("options");
         return;
       }
       h !== "game" || _ || I.ended || ((X.code === "Space" || X.code.startsWith("Arrow")) && X.preventDefault(), !X.repeat && (aA.unlock(), G.add(X.code), X.code === "Space" && (k = -2, Iw()), X.code === "KeyE" && wA(), X.code === "KeyB" && pA(), X.code === "KeyJ" && VA(), ["ShiftLeft", "ShiftRight", "KeyF"].includes(X.code) && oA()));
@@ -21273,7 +21571,7 @@ void main() {
         Fw = .17,
         PQ = (.5 + .5 * tw.x + Math.cos(ZA) * Fw) * 100,
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
-      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter === 2), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("eagle", I.chapter === 4), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
+      vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter === 2), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("eagle", I.chapter === 4), vw.classList.toggle("jackal", I.chapter === 5), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
     // Gecit acilinca yon isareti: gecit ekrandaysa ustunde ziplayan altin ok, degilse alpakanin yaninda yonu gosteren rozet.
     function rpGateHud() {
@@ -21367,7 +21665,7 @@ void main() {
       }
       iA("pack", I.pursuers.reduce((ZA, Fw) => ZA + (Fw.live ? 1 : 0), 0)), iA("kills", I.kills);
       let vA = I.z > 39 ? "KIZIL KANYON" : I.x < -42 ? "TUZ D\xDCZL\xDC\u011E\xDC" : I.z < -50 ? "KUZEY VAHALARI" : I.x > 22 ? "TA\u015E GE\xC7\u0130T" : "G\xDCNE\u015E VAD\u0130S\u0130";
-      BA("sonar").hidden = I.chapter < 2, I.chapter >= 2 && iA("echoTime", I.echoCD > 0 ? String(Math.ceil(I.echoCD)) : "YANKI"), iA("animal", I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : I.chapter === 2 ? "TAK\u0130P\xC7\u0130" : "T\u0130LK\u0130"), iA("points", aL(I) + " P"), iA("zone", I.chapter === 4 ? rpBrief4() : I.chapter === 3 ? rpBrief() : I.gate ? mP(I) : I.chapter === 2 ? bI(I) : I.kills >= 10 ? "GE\xC7\u0130T \xB7 " + Math.min(I.kills, 20) + "/20 T\u0130LK\u0130 \xB7 " + (I.t >= 90 ? "S\xDCRE TAMAM" : "01:30") : vA);
+      BA("sonar").hidden = I.chapter < 2, I.chapter >= 2 && iA("echoTime", I.echoCD > 0 ? String(Math.ceil(I.echoCD)) : "YANKI"), iA("animal", I.chapter === 5 ? "ÇAKAL" : I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : I.chapter === 2 ? "TAK\u0130P\xC7\u0130" : "T\u0130LK\u0130"), iA("points", aL(I) + " P"), iA("zone", I.chapter === 5 ? rpBrief5() : I.chapter === 4 ? rpBrief4() : I.chapter === 3 ? rpBrief() : I.gate ? mP(I) : I.chapter === 2 ? bI(I) : I.kills >= 10 ? "GE\xC7\u0130T \xB7 " + Math.min(I.kills, 20) + "/20 T\u0130LK\u0130 \xB7 " + (I.t >= 90 ? "S\xDCRE TAMAM" : "01:30") : vA);
       for (let [ZA, Fw] of [["shield", "KALKAN"], ["triple", "\xDC\xC7L\xDC"], ["haste", "DEPAR"]]) BA(ZA).hidden = !I[ZA], I[ZA] && iA(ZA, Fw + " " + Math.ceil(I[ZA]) + "s");
       BA("toast").hidden = !I.notice, iA("toast", I.toast), iA("count", I.coins);
       let WA = BA("bomb");
@@ -21462,10 +21760,10 @@ void main() {
         let vg = AK(I, dP);
         vg && aA.play(vg === "open" ? "passage" : "unlock", .7), vg === "open" && (v.position.set(I.gate.x, 0, I.gate.z), v.visible = !0), vg === "enter" && (cA.chapter = 2, cA.introSeen = true, rpAdd(0), j(), rpEnterValley(), i("arrival"), rpTransition(1));
         let WP = uI(I);
-        WP === "clue" && (aA.play("unlock", .65), rpTrace()), WP === "finish" && rpFinishBridge(), I.chapter === 3 && rpRoute(), I.chapter === 4 && rpRoute4(), I.ended && (W = .79, rA());
+        WP === "clue" && (aA.play("unlock", .65), rpTrace()), WP === "finish" && rpFinishBridge(), I.chapter === 3 && rpRoute(), I.chapter === 4 && rpRoute4(), I.chapter === 5 && (rpRoute5(), rpGlare(X)), I.ended && (W = .79, rA());
       }
       rpFood(false, []);
-      k === null && !U && (c = null), rpAimAng = c !== null && !_ && !I.ended ? c : null, e.visible = !1, rpDust(I.chapter === 3 && vA > .43, m, N()), rpWorld(I, m, vA > .43, N()), rpMusic(I, h), Cw.uniforms.snowMode.value += ((I.chapter === 3 && vA > .43 ? 1 : 0) - Cw.uniforms.snowMode.value) * .06, L.mist(I.chapter >= 2 && vA > .43 ? I.echo ? .082 : I.chapter === 3 ? .36 : I.chapter === 4 ? .2 : .55 : 0), GA(X, vA), w.visible && g(m), Q.visible && (v.visible && v.scale.setScalar(1 + .045 * EA(m * 4)), F.update(I, m, q), s.forEach((hw, FQ) => hw(I.pursuers[FQ], m, WA ? X : 0)));
+      k === null && !U && (c = null), rpAimAng = c !== null && !_ && !I.ended ? c : null, e.visible = !1, rpDust(I.chapter === 3 && vA > .43, m, N()), rpWorld(I, m, vA > .43, N()), rpMusic(I, h), Cw.uniforms.snowMode.value += ((I.chapter === 3 && vA > .43 ? 1 : 0) - Cw.uniforms.snowMode.value) * .06, L.mist(I.chapter >= 2 && vA > .43 ? I.echo ? .082 : I.chapter === 3 ? .36 : I.chapter >= 4 ? .2 : .55 : 0), GA(X, vA), w.visible && g(m), Q.visible && (v.visible && v.scale.setScalar(1 + .045 * EA(m * 4)), F.update(I, m, q), s.forEach((hw, FQ) => hw(I.pursuers[FQ], m, WA ? X : 0)));
       let Aw = w.visible,
         ZA = WA && !I.ended ? uw(Math.hypot(I.vx, I.vz) / 8.2) : 0;
       WA && !_ && k !== null && Iw();
@@ -21490,6 +21788,8 @@ void main() {
       rpSnowField = null,
       rpPlate = null,
       rpPlateField = null,
+      rpSaltW = null,
+      rpSaltField = null,
       rpEndIdx = 2,
       rpTrialMask = 0,
       rpFrom = '',
@@ -21518,9 +21818,9 @@ void main() {
     const rpLockMode = !/\/test\//.test(location.pathname);
     function rpLockSync() {
       if (!rpLockMode) return;
-      const open = [true, cA.chapter >= 2 || cA.cleared, cA.cleared, cA.summit],
-        done = [cA.chapter >= 2 || cA.cleared || cA.summit, cA.cleared, cA.summit, cA.plateau],
-        ids = [['chooseDesert', 'desertState'], ['chooseValley', 'chapterState'], ['chooseSnow', 'snowState'], ['choosePlateau', 'plateauState']];
+      const open = [true, cA.chapter >= 2 || cA.cleared, cA.cleared, cA.summit, cA.plateau],
+        done = [cA.chapter >= 2 || cA.cleared || cA.summit, cA.cleared, cA.summit, cA.plateau, cA.salt],
+        ids = [['chooseDesert', 'desertState'], ['chooseValley', 'chapterState'], ['chooseSnow', 'snowState'], ['choosePlateau', 'plateauState'], ['chooseSalt', 'saltState']];
       ids.forEach(([btn, label], k) => {
         BA(btn).disabled = !open[k];
         BA(btn).classList.toggle('locked', !open[k]);
@@ -21532,8 +21832,9 @@ void main() {
       BA('albumTotal').textContent = rpCloth.count(cA.kilim) + '/8';
       BA('snowState').textContent = cA.summit ? 'Tamamlandı' : cA.cleared ? 'Açık' : 'Dene';
       BA('plateauState').textContent = cA.plateau ? 'Tamamlandı' : cA.summit ? 'Açık' : 'Dene';
-      if (cA.cleared) BA('skillDetail').textContent = cA.summit ? 'Hatıra Kilimi · ' + rpCloth.count(cA.kilim) + '/8 · ' + (cA.plateau ? 'Tuz Gölü yakında.' : 'Bulut Yaylası açık.') : 'Karlı Dağlar · Son parçayı bul.';
-      if (cA.summit) BA('play').querySelector('span').textContent = cA.plateau ? 'TEKRAR OYNA' : 'MACERAYA DEVAM ET';
+      BA('saltState').textContent = cA.salt ? 'Tamamlandı' : cA.plateau ? 'Açık' : 'Dene';
+      if (cA.cleared) BA('skillDetail').textContent = cA.summit ? 'Hatıra Kilimi · ' + rpCloth.count(cA.kilim) + '/8 · ' + (cA.salt ? 'Peribacaları yakında.' : cA.plateau ? 'Tuz Gölü açık.' : 'Bulut Yaylası açık.') : 'Karlı Dağlar · Son parçayı bul.';
+      if (cA.summit) BA('play').querySelector('span').textContent = cA.salt ? 'TEKRAR OYNA' : 'MACERAYA DEVAM ET';
       rpLockSync();
     }
     function rpLanding(where) {
@@ -21547,6 +21848,10 @@ void main() {
       if (where === 'snowIntro') {
         BA('trialAlert').hidden = cA.cleared;
         rpCloth.draw('snowCloth', rpBits());
+      }
+      if (where === 'saltIntro') {
+        BA('saltAlert').hidden = cA.plateau;
+        rpCloth.draw('saltCloth', cA.kilim | 15);
       }
       if (where === 'plateauIntro') {
         BA('plateauAlert').hidden = cA.summit;
@@ -21616,12 +21921,15 @@ void main() {
       if (rpFrom === 'tapestry') $();else i(rpFrom);
     }
     function rpEndScene(idx) {
-      idx = idx === 3 ? 3 : 2;
+      idx = idx === 3 || idx === 4 ? idx : 2;
       rpEndIdx = idx;
       i('tapestry');
-      BA('tapestry').querySelector('h2').textContent = idx === 3 ? 'Bulut Yaylası' : 'İkiz Zirveler';
-      BA('goPlateau').hidden = idx === 3;
-      BA('notes').hidden = idx === 3;
+      BA('tapestry').querySelector('h2').textContent = ['', '', 'İkiz Zirveler', 'Bulut Yaylası', 'Tuz Gölü'][idx];
+      // sonraki harita hazirsa gecis dugmesi
+      const NEXT = {2: ['Bulut Yaylası’nı dene', 'Bulut Yaylası’na git', 'summit'], 3: ['Tuz Gölü’nü dene', 'Tuz Gölü’ne git', 'plateau']}[idx];
+      BA('goPlateau').hidden = !NEXT;
+      if (NEXT) BA('goPlateau').textContent = I.trial && !cA[NEXT[2]] ? NEXT[0] : NEXT[1];
+      BA('notes').hidden = idx !== 2;
       BA('finishLabel').textContent = (I.trial ? 'DENEME' : 'HATIRA KİLİMİ') + '　·　' + rpCloth.count(rpBits()) + ' / 8';
       let lights = [...BA('notes').children];
       lights.forEach(n => n.classList.remove('lit'));
@@ -21630,14 +21938,13 @@ void main() {
         BA('lastTitle').textContent = data[1];
         BA('lastWords').replaceChildren(data[2], document.createElement('br'), data[3]);
       }
-      if (idx === 3) {
-        phrase(3);
-        rpCloth.draw('lastCloth', rpBits(), 3);
-        BA('lastWords').append(document.createElement('br'), I.trial ? 'Deneme turu: kayıt değişmedi.' : 'Devamı yakında: Tuz Gölü.');
+      if (idx >= 3) {
+        phrase(idx);
+        rpCloth.draw('lastCloth', rpBits(), idx);
+        BA('lastWords').append(document.createElement('br'), I.trial ? 'Deneme turu: kayıt değişmedi.' : idx === 4 ? 'Devamı yakında: Peribacaları.' : 'Sırada: Tuz Gölü.');
         aA.play('unlock', .5);
         return;
       }
-      BA('goPlateau').textContent = I.trial && !cA.summit ? 'Bulut Yaylası’nı dene' : 'Bulut Yaylası’na git';
       phrase(2);
       rpCloth.draw('lastCloth', rpBits(), 2, true, note => {
         lights.forEach((dot, index) => dot.classList.toggle('lit', index <= note % 3));
@@ -21734,10 +22041,11 @@ void main() {
         wolf: true,
         em: null,
         y: 7.5,
-        again: index < 3 ? 4 + index * 9 : Infinity
+        again: index < 4 ? 3 + index * 7 : Infinity
       }));
       H.visible = f.visible = v.visible = false;
       if (rpSnowField) rpSnowField.visible = false;
+      if (rpSaltField) rpSaltField.visible = false;
       rpPlateField.visible = true;
       F = rpPlate;
       F.reset();
@@ -21790,6 +22098,105 @@ void main() {
       if (I.tents === 3) return 'YAYLA GEÇİDİ  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m';
       return (I.tents === 2 ? 'KİLİM PARÇASI' : I.tents + 1 + '. ÇADIR') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
+    function rpStartSalt() {
+      if (!rpSaltW) {
+        rpSaltField = hA(Q);
+        rpSaltW = rpSalt(L, rpSaltField);
+      }
+      I.chapter = 5;
+      I.goalK = I.kills, I.goalT = I.t;
+      I.trial = !cA.plateau;
+      rpTrialMask = I.trial ? 15 : 0;
+      I.canJump = true;
+      I.canBomb = true;
+      I.echo = 0;
+      I.echoCD = 0;
+      I.tents = 0;
+      I.exit = null;
+      I.immune = 3;
+      I.glare = 0, I.glareNext = 14;
+      I.toast = 'İLK KERVANA KOŞ  ·  ÇAKALLAR SÜRÜYLE GELİR';
+      I.notice = 3;
+      I.complete = false;
+      // cakal surusu: 5 cakal, birbirine yakin zamanda gelir
+      I.pursuers.forEach((hunter, index) => Object.assign(hunter, {
+        live: false,
+        wolf: true,
+        em: null,
+        y: 0,
+        again: index < 5 ? 3 + index * 2.6 : Infinity
+      }));
+      H.visible = f.visible = v.visible = false;
+      if (rpSnowField) rpSnowField.visible = false;
+      if (rpPlateField) rpPlateField.visible = false;
+      rpSaltField.visible = true;
+      F = rpSaltW;
+      F.reset();
+      M.reset();
+    }
+    // Parlama: tuz gunesi yansitir, ekran kisa sure beyazlar (once uyari gelir)
+    function rpGlare(dt) {
+      const el = BA('glare');
+      if (!I.started || I.ended || I.complete) {
+        el.style.opacity = 0;
+        return;
+      }
+      if (I.glare > 0) {
+        I.glare -= dt;
+        const k = I.glare > 2.1 ? 0 : Math.min(1, (2.1 - I.glare) / .35, I.glare / .6);
+        el.style.opacity = (.78 * k).toFixed(3);
+        if (I.glare <= 0) I.glareNext = I.t + 15 + Math.random() * 8;
+      } else if (I.t >= I.glareNext) {
+        I.glare = 2.9;
+        I.notice < .5 && (I.notice = 1.2, I.toast = 'PARLAMA  ·  GÖZÜNÜ KIS');
+      } else el.style.opacity = 0;
+    }
+    function rpRoute5() {
+      if (I.ended || I.complete || !I.started) return;
+      const target = rpSaltW.goalPoint(I.tents);
+      if (!target || Math.hypot(target.x - I.x, target.z - I.z) > target.radius) return;
+      if (I.tents === 3) return rpExit5();
+      if (I.tents < 2) {
+        I.tents++;
+        I.notice = 2.2;
+        I.toast = I.tents === 1 ? 'İPLİK 1 / 2  ·  SIRADAKİ KERVAN' : 'İPLİK 2 / 2  ·  PARÇA SON KERVANDA';
+        I.echoCD = 0;
+        I.echo = 3;
+        I.immune = Math.max(I.immune, 1.7);
+        aA.play('unlock', .7);
+        M.burst('sun', target.x, 1.5, target.z, 14, 2.9);
+      } else {
+        let g = rpGoal(I);
+        if (g) {
+          I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
+          return;
+        }
+        I.tents = 3;
+        I.exit = rpSaltW.openExit(I);
+        I.notice = 2.6;
+        I.toast = 'KİLİM PARÇASI 5 / 8  ·  KERVAN YOLU AÇILDI';
+        I.immune = Math.max(I.immune, 2);
+        I.echo = 3;
+        aA.play('passage', .7);
+        M.burst('sun', target.x, 1.5, target.z, 18, 3.2);
+      }
+    }
+    function rpExit5() {
+      I.complete = true;
+      if (!I.trial) {
+        cA.salt = true;
+        rpAdd(4);
+      } else rpTrialMask = 31;
+      t();
+      rpEndScene(4);
+    }
+    function rpBrief5() {
+      const point = rpSaltW.goalPoint(Math.min(3, I.tents));
+      BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
+      const g = rpGoal(I), m = Math.ceil(Math.hypot(I.x - point.x, I.z - point.z));
+      if (I.tents === 3) return 'KERVAN YOLU  ·  ' + m + ' m';
+      return (I.tents === 2 ? 'KİLİM PARÇASI' : I.tents + 1 + '. KERVAN') + '  ·  ' + m + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
+    }
     var RP_IZ = ["YÜN TUTAMI", "KIRIK ÇAN", "TURKUAZ İPLİK", "TOYNAK İZİ", "ANNEMİN ATKISI"];
     function rpTrace() {
       let mask = I.found;
@@ -21813,6 +22220,7 @@ void main() {
     // Bolum gecisi ara sahnesi: oyun arkada duraklatilmis sayfanin ustunde oynar, dokununca gecilir.
     const RP_TRANS = {
       1: ["01  →  02", "Kumdan sise", "Güneş Kapısı ardımda usulca kapandı.", "Kumların ötesinde serin bir sis yükseliyordu.", "Annemin kilimindeki desen beni vadiye çağırıyor."],
+      4: ["04  →  05", "Yayladan tuza", "Çadırların ışığı arkamda kaldı.", "Uzakta bembeyaz bir göl parlıyor.", "Kervanlar tuzu taşıyor; belki kilimi de."],
       3: ["03  →  04", "Kardan yaylaya", "Zirvede babamın çanı, uzaktan bir ses daha.", "Rüzgâr kilimin ipliklerini aşağı savurmuş.", "Çadırların ışığı yanıyor; belki ailem orada."],
       2: ["02  →  03", "Sisten kara", "Taş köprü geride kaldı, atkı rüzgârda dalgalandı.", "İzler karlı zirvelere doğru uzanıyor.", "Çanların sesini izlersem aileme ulaşacağım."]
     };
@@ -21889,12 +22297,16 @@ void main() {
       PA('finalHome', $);
       PA('hear', () => rpEndScene(rpEndIdx));
       PA('choosePlateau', () => i('plateauIntro'));
+      PA('chooseSalt', () => i('saltIntro'));
+      PA('backSalt', () => i('selectChapter'));
+      PA('startSalt', () => gA(false, 5));
       PA('backPlateau', () => i('selectChapter'));
       PA('startPlateau', () => gA(false, 4));
       PA('goPlateau', () => {
         aA.unlock();
         rpEndAnimation();
-        rpTransition(3, () => gA(true, 4));
+        const next = rpEndIdx + 2;
+        rpTransition(rpEndIdx + 1, () => gA(true, next));
       });
       PA('seeAlbum', () => rpOpenAlbum('tapestry'));
     }
@@ -21984,7 +22396,7 @@ const RP_SF = {
  taiko: ["@@asset:sf-taiko.mp3@@", 48, 7, 2, 1.2]
 };
 // Gercek hayvan sesleri (Pixabay / Universfield): kurt ulumasi, ayi homurtusu
-const RP_SFX = { howl: "@@asset:sfx-howl.mp3@@", growl: "@@asset:sfx-growl.mp3@@", cry: "@@asset:sfx-cry.mp3@@" };
+const RP_SFX = { howl: "@@asset:sfx-howl.mp3@@", growl: "@@asset:sfx-growl.mp3@@", cry: "@@asset:sfx-cry.mp3@@", jackal: "@@asset:sfx-jackal.mp3@@", yip: "@@asset:sfx-yip.mp3@@" };
 function rpMusicCore(ctx,dest){
  const mtof=m=>440*Math.pow(2,(m-69)/12);
  const master=ctx.createGain();master.gain.value=0;master.connect(dest);
@@ -22024,7 +22436,7 @@ function rpMusicCore(ctx,dest){
  function sfx(name,t,pan,v,far=.5,rate=1){const b=SFX[name];if(!b)return false;
   const src=ctx.createBufferSource();src.buffer=b;src.playbackRate.value=rate;
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200+9000*(1-far);
-  const g=ctx.createGain();g.gain.value=v;const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
+  const g=ctx.createGain();g.gain.value=Math.min(1.6,v*1.55);const p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=pan;
   const s=ctx.createGain();s.gain.value=.25+.7*far;
   src.connect(lp);lp.connect(g);g.connect(p);p.connect(dest);p.connect(s);s.connect(fxWet);src.start(t);return true}
  function smp(name,bus,t,m,v,dur=0,send=.25,rel=.35,wetBus=wet,pan=0){
@@ -22103,6 +22515,10 @@ function rpMusicCore(ctx,dest){
  const yCh=[[40,52,55,59],[36,52,55,60],[38,50,54,57],[35,51,54,59]];
  const yKav={0:[[0,76,6],[6,74,2],[8,71,8]],1:[[0,72,4],[4,71,4],[8,69,8]],2:[[0,74,6],[6,76,2],[8,78,8]],3:[[0,75,4],[4,71,12]],
   8:[[0,79,4],[4,78,4],[8,76,8]],9:[[0,76,6],[6,74,2],[8,72,8]],10:[[0,74,4],[4,72,4],[8,69,4],[12,71,4]],11:[[0,71,15]]};
+ // ---------- 05 Tuz Gölü: D hicaz, baglama (pluck) + ney (pan) + pad + darbuka ----------
+ const tCh=[[38,50,54,57],[38,50,54,57],[43,55,58,62],[45,57,61,64]];
+ const tNey={0:[[0,69,6],[6,70,2],[8,66,8]],1:[[0,67,4],[4,66,4],[8,63,8]],2:[[0,62,12]],3:[[4,63,4],[8,66,4],[12,69,4]],
+  4:[[0,74,6],[6,72,2],[8,70,8]],5:[[0,69,4],[4,70,4],[8,66,8]],6:[[0,67,4],[4,66,4],[8,63,4],[12,62,4]],7:[[0,62,14]]};
  const themes=[null,
   {bpm:112,bars:8,play(bar,s,t,d){
     const B=base,C=chase,ph=dPh[dOrder[bar%8]][s];
@@ -22143,9 +22559,19 @@ function rpMusicCore(ctx,dest){
     if(s===0||s===8)I.doum(B,t,.32);if(s===12&&bar%2)I.tek(B,t,.12);
     if(s===0||s===10)I.kick(C,t,.45);if(s%2===0)I.shaker(C,t,.07+(s%4===2?.04:0));if(s===4||s===12)I.tek(C,t,.2);
     if(s%4===2)I.pluck(C,t,ch[0]+12,.13,.05);
+  }},
+  {bpm:92,bars:16,play(bar,s,t,d){
+    const B=base,C=chase,ch=tCh[bar%4];
+    if(s===0){I.pad(B,t,ch.slice(1),d*16,.07,900,.45);I.bass(B,t,ch[0],d*12,.2)}
+    const sc=[62,63,66,67,69,70,72,74];
+    if(s%2===0){const k=[0,2,4,2,1,2,0,4][(s>>1)];I.pluck(B,t,(s===0?ch[1]:sc[k]),.12+(s===0?.04:0),.06)}
+    const n=tNey[bar%8];if(bar%16>=8&&n)for(const [st,m,len] of n)if(st===s)I.pan(B,t,m,len*d,.11);
+    if(s===0||s===6||s===10)I.doum(B,t,s===0?.34:.24);if(s===4||s===12)I.tek(B,t,.16);if(s===14&&bar%2)I.tek(B,t,.09);
+    if(s===0||s===8)I.kick(C,t,.4);if(s%2===1)I.shaker(C,t,.05);if(s===4||s===12)I.tek(C,t,.2);
+    if(s===8&&bar%4===3)I.harp(C,t,ch[3]+12,.08);
   }}
  ];
- const KEYS=[null,[62,66,69,74,78,81],[62,65,69,72,74,77],[57,60,64,69,72,76],[64,67,71,76,79,83]];
+ const KEYS=[null,[62,66,69,74,78,81],[62,65,69,72,74,77],[57,60,64,69,72,76],[64,67,71,76,79,83],[62,63,66,69,74,75]];
  let th=1,step=0,next=0,pending=0,lvl=0,hold=0;
  return {
   get ctx(){return ctx},
@@ -22159,7 +22585,7 @@ function rpMusicCore(ctx,dest){
    }
   },
   theme(n,t=ctx.currentTime){
-   n=Math.max(1,Math.min(4,n|0));if(n===(pending||th))return;
+   n=Math.max(1,Math.min(5,n|0));if(n===(pending||th))return;
    if(n===th){pending=0;master.gain.setTargetAtTime(lvl,t,.5);return}
    pending=n;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.3);
   },
@@ -22168,12 +22594,13 @@ function rpMusicCore(ctx,dest){
   reset(){next=0;step=0},
   // Bolum gecisi: kilim dokunurken firca sesi, sonraki bolumun gamindan arp, her satira bir cinlama, sonunda ezgi
   sting(kind,t=ctx.currentTime+.05){
-   const k=kind===3?4:kind===2?3:2,sc=KEYS[k];
+   const k=kind===4?5:kind===3?4:kind===2?3:2,sc=KEYS[k];
    hold=t+6;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(lvl*.18,t,.25);master.gain.setTargetAtTime(lvl,t+5.6,.8);
    I.whoosh(fxOut,t,1.25,.22);I.whoosh(fxOut,t+5.7,.9,.12,400,2200);
    for(let i=0;i<10;i++)I.harp(fxOut,t+.1+i*.085,sc[i%6]+12*Math.floor(i/6)-12,.16-i*.006);
    [1.9,2.9,3.9].forEach((x,i)=>I.bell(fxOut,t+x,sc[[3,4,5][i]]+12,.07));
-   if(kind===3){I.pan(fxOut,t+1.2,71,.9,.16);I.pan(fxOut,t+2.1,74,.6,.14);I.pan(fxOut,t+2.7,76,1.8,.16);I.harp(fxOut,t+4.6,52,.2);I.pad(fxOut,t+4.4,[52,59,64],1.8,.1,1000,.5);this.cry(.5,.12,t+3.4)}
+   if(kind===4){I.pluck(fxOut,t+1.1,62,.16,.12);I.pluck(fxOut,t+1.4,63,.14,.1);I.pluck(fxOut,t+1.7,66,.16,.12);I.pan(fxOut,t+2.2,69,1.4,.15);I.pan(fxOut,t+3.7,67,.5,.12);I.pan(fxOut,t+4.2,66,1.6,.14);I.pad(fxOut,t+4.4,[50,57,62],1.8,.1,900,.5)}
+   else if(kind===3){I.pan(fxOut,t+1.2,71,.9,.16);I.pan(fxOut,t+2.1,74,.6,.14);I.pan(fxOut,t+2.7,76,1.8,.16);I.harp(fxOut,t+4.6,52,.2);I.pad(fxOut,t+4.4,[52,59,64],1.8,.1,1000,.5);this.cry(.5,.12,t+3.4)}
    else if(kind===2){I.pan(fxOut,t+1.2,69,.9,.16);I.pan(fxOut,t+2.1,72,.6,.14);I.pan(fxOut,t+2.7,76,1.8,.16);I.bell(fxOut,t+4.6,57,.16);I.choir(fxOut,t+4.4,[57,64,69],1.8,.1)}
    else{I.ney(fxOut,t+1.2,62,.9,.16);I.ney(fxOut,t+2.1,65,.6,.14);I.ney(fxOut,t+2.7,69,1.8,.16);I.harp(fxOut,t+4.6,50,.2);I.pad(fxOut,t+4.4,[50,57,62],1.8,.1,900,.5)}
   },
@@ -22191,6 +22618,9 @@ function rpMusicCore(ctx,dest){
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.35);g.gain.setValueAtTime(v*.95,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);
    for(const x of [o,o2,lfo]){x.start(t);x.stop(t+dur+.1)}
   },
+  // Cakal surusu: uzaktan koro, yakindan kisa havlama
+  jackal(pan=0,v=.2,t=ctx.currentTime+.05,far=.6){sfx('jackal',t,pan,v*2.2,far,.94+Math.random()*.12)},
+  yip(pan=0,v=.2,t=ctx.currentTime+.02){sfx('yip',t,pan,v*2.2,.15,.95+Math.random()*.15)},
   // Kartal cigligi: tiz, titreyen, asagi kayan iki kisa haykiris
   cry(pan=0,v=.18,t=ctx.currentTime+.05,far=.4){
    if(sfx('cry',t,pan,v*2.6,far,.95+Math.random()*.1))return;
@@ -22233,7 +22663,7 @@ function rpMusicCore(ctx,dest){
  };
 }
 
-const rpMusicFx={core:null,amb:0,cry(pan,v){try{this.core&&this.core.cry(pan,v)}catch(e){}},growlNear(pan,v){try{this.core&&this.core.growl(pan,v,undefined,.15)}catch(e){}},sting(k){try{this.core&&this.core.sting(k)}catch(e){}},echo(p){try{this.core&&this.core.echo(p)}catch(e){}}};
+const rpMusicFx={core:null,amb:0,yip(pan,v){try{this.core&&this.core.yip(pan,v)}catch(e){}},cry(pan,v){try{this.core&&this.core.cry(pan,v)}catch(e){}},growlNear(pan,v){try{this.core&&this.core.growl(pan,v,undefined,.15)}catch(e){}},sting(k){try{this.core&&this.core.sting(k)}catch(e){}},echo(p){try{this.core&&this.core.echo(p)}catch(e){}}};
 globalThis.rpMusicFx=rpMusicFx; // ses motoru (ayri kapsam) buradan ulasir
 const rpMusic=(()=>{let core=null,li=-1,ll=-1;
  return (st,mode)=>{
@@ -22250,13 +22680,13 @@ const rpMusic=(()=>{let core=null,li=-1,ll=-1;
   if(lv!==ll){core.level(lv);ll=lv}
   core.schedule(core.ctx.currentTime+.35);
   // ortam sesleri: vadide uzaktan kurt ulumasi, dagda ayi homurtusu (oyun surerken, 16-30 sn arayla)
-  if(play&&st.chapter>=2&&st.chapter<=4){
+  if(play&&st.chapter>=2&&st.chapter<=5){
    const now=core.ctx.currentTime;
    if(!rpMusicFx.amb||rpMusicFx.amb>now+40)rpMusicFx.amb=now+6+Math.random()*6;
    if(now>=rpMusicFx.amb){
     let src=null,best=1e9;for(const e of st.pursuers||[])if(e.live){const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<best){best=d;src=e}}
     const pan=src?Math.max(-.85,Math.min(.85,(src.x-st.x)/14)):(Math.random()*1.6-.8),far=src?Math.max(.45,Math.min(1,22/(best+6))):.5;
-    st.chapter===4?core.cry(pan,.16*far):st.chapter===2?core.howl(pan,.28*far,undefined,1-far):core.growl(pan,.32*far,undefined,1-far);
+    st.chapter===5?core.jackal(pan,.2*far,undefined,1-far):st.chapter===4?core.cry(pan,.16*far):st.chapter===2?core.howl(pan,.28*far,undefined,1-far):core.growl(pan,.32*far,undefined,1-far);
     rpMusicFx.amb=now+16+Math.random()*14;
    }
   }else rpMusicFx.amb=0;
