@@ -18364,7 +18364,7 @@ void main() {
       root.position.set(c.x, .017, c.z);
       root.rotation.y = c.angle + (c.daze ? .14 * Math.sin(t * 6) : 0);
       const k = .658 * (c.flee > 0 ? XA(c.flee / .37) : XA((c.appear + .01) / .26));
-      isBear ? root.scale.set(k * 1.42, k * 1.4, k * 1.42) : kind === 'jackal' ? root.scale.set(k * 1.16, k * 1.12, k * 1.16) : root.scale.set(k * 1.14, k, k);
+      isBear ? root.scale.set(k * 1.42, k * 1.4, k * 1.42) : kind === 'jackal' ? root.scale.set(k * 1.38, k * 1.34, k * 1.38) : root.scale.set(k * 1.14, k, k);
       wolf.ring.visible = c.daze > 0 && c.live;
       wolf.ring.scale.setScalar(1 + .086 * Math.sin(t * 7));
       blend = Rw(blend, XA(speed / 4.8), 1 - Math.exp(-dt * 15));
@@ -20752,10 +20752,14 @@ void main() {
       mesh.frustumCulled = false;
       mesh.instanceMatrix.setUsage(kQ);
       parent.add(mesh);
+      let lx = 1e9, lz = 1e9;
       return state => {
+        // duz catlaklar: oyuncu 2 m'den az kaydiysa yeniden hesaplama
+        if (flat && Math.abs(state.x - lx) < 2 && Math.abs(state.z - lz) < 2) return;
+        lx = state.x, lz = state.z;
         mesh.count = 0;
         for (let [x, z, size, angle] of points) {
-          if (Math.abs(x - state.x) > 25 || z - state.z > 26 || z - state.z < -45) continue;
+          if (Math.abs(x - state.x) > (flat ? 27 : 25) || z - state.z > (flat ? 28 : 26) || z - state.z < (flat ? -47 : -45)) continue;
           let reduc = !flat && z > state.z && Math.abs(x - state.x) < 2.5 ? .28 + .72 * XA(Math.abs(x - state.x) / 2.5) : 1;
           temp.position.set(x, 0, z);
           temp.rotation.y = angle;
@@ -20793,7 +20797,7 @@ void main() {
     }
     const painters = [batch(mound, mounds), batch(crystals, shards), batch(crackGeo, cracks, true)];
     // sig havuzlar: pembe-mavi su, kenarda tuz halkasi, icinde flamingolar
-    const pools = hA(parent), birds = [];
+    const pools = hA(parent);
     for (const p of RP_POOLS) {
       const w = Jw(pools, 'f2b8c6', p.x, .03, p.z, p.r, .04, p.r, 22);
       Jw(pools, 'bfe3ea', p.x, .045, p.z, p.r * .72, .04, p.r * .72, 22);
@@ -20802,13 +20806,14 @@ void main() {
       const n = 2 + Math.floor(p.r / 1.6);
       for (let k = 0; k < n; k++) {
         const a = seed() * 6.28, rr = seed() * p.r * .7;
-        const bird = rpPlace(pools, 'Flamingo', p.x + Math.sin(a) * rr, .04, p.z + Math.cos(a) * rr, .85 + seed() * .35, seed() * 6.28);
-        birds.push({m: bird, ph: seed() * 6.28});
+        rpPlace(pools, 'Flamingo', p.x + Math.sin(a) * rr, .04, p.z + Math.cos(a) * rr, .85 + seed() * .35, seed() * 6.28);
       }
     }
+    sw(pools);
     // uzak tepeler: soluk, alcak
+    const hills = hA(parent);
     function ridge(x, z, rise, radius) {
-      const t = Jw(parent, bw('d9c6a8', 'efe2cc', seed()), x, rise / 2, z, radius * .25, rise, radius, 7);
+      const t = Jw(hills, bw('d9c6a8', 'efe2cc', seed()), x, rise / 2, z, radius * .25, rise, radius, 7);
       t.rotation.y = seed() * 3;
       reserve.push({x, z, r: radius * .85});
     }
@@ -20816,6 +20821,7 @@ void main() {
       for (let i = 0; i < 11; i++) ridge(side * (24 + seed() * 8), 6 - i * 10, 1.5 + seed() * 3, 6 + seed() * 3);
       for (let x = 0; x < 4; x++) ridge(side * (x * 9 + 4), -106, 2 + seed() * 3, 8);
     }
+    sw(hills);
     // kervan duragi: tuz arabasi, cuvallar, kilim ortulu sandik
     function camp(root, big) {
       const cart = hA(root, 0, 0, -1.1);
@@ -20918,11 +20924,6 @@ void main() {
         });
         echoRing(s, t);
         if (exitGate.visible) exitHalo.scale.setScalar(1 + t * .72 % 1 * 1.42), exitGlow.visible = exitHalo.visible = !s.complete;
-        // flamingolar hafifce sallanir
-        for (const b of birds) {
-          if (Math.abs(b.m.position.z - s.z) > 40) continue;
-          b.m.rotation.z = .04 * Math.sin(t * 1.3 + b.ph);
-        }
         beam.visible = s.echo > 0 && !!point && !s.complete;
         if (beam.visible) {
           const ang = Math.atan2(point.x - s.x, point.z - s.z);

@@ -1,14 +1,13 @@
 Yenilikler
-• Yeni harita: 04 Bulut Yaylası. Yörük çadırlarına sırayla uğra; gökyüzünde kartallar dolaşıyor. Kırmızı halka pikenin düşeceği yer, yana kaç. Tükürük uçan kartalı da vurur. Rüzgâr esince seni yana iter. Tükürüğü taş çeşmelerde doldur.
-• Parçayı bulunca yayla geçidi açılır; yön işareti geçide götürür.
-• Hatıra Kilimi artık 8 parça: her harita 1 parça. Parçalar kenarlardan başlıyor, yüzler en sonda.
-• Bölümler sırayla açılıyor: öncekini bitirmeden sonraki seçilemez.
-• Uyarı işaretinde her hayvanın kendi çizimi var: tilki, kurt, ayı, kartal.
-• Gerçek kurt uluması, ayı homurtusu ve kartal çığlığı. Yaylaya özel yeni müzik.
-• Harita geçişinde ses artık birden yükselmiyor. Tükürüğün çarpma ve düşme sesi daha yumuşak.
-• Ayılar daha büyük ve karda daha iyi görünüyor; saldırı sırasında takılma ve kaybolma düzeltildi.
+• Yeni harita: 05 Tuz Gölü. Bembeyaz tuz düzlüğünde 3 tuz kervanına sırayla uğra. Çakallar sürüyle gelir; 15 çakalı uzaklaştır, 2 dakika dayan. Parçayı bulunca kervan yolu açılır.
+• Güneş tuza vurunca ekran kısa süre parlar, önce uyarı çıkar. Tükürüğü flamingolu pembe havuzlarda doldur.
+• Tuz Gölü'ne özel müzik (bağlama, ney, darbuka) ve gerçek çakal sesleri.
+• Bulut Yaylası daha zor: 10 kartal, 4 kartal birden, daha hızlı ve tahmin edilmesi zor pikeler.
+• Toplama sesleri yenilendi (berrak elmas tınısı).
+• Hayvan sesleri ortam seslerinin önünde. Nasıl Oynanır ekranındaki ikonlar yeniden çizildi.
+• Tuz Gölü'nde performans iyileştirmesi.
 
 Lütfen dene
-• Kartalın pikesi çok mu kolay, çok mu zor?
-• Rüzgârın gücü
-• Ayı ve kurt sesleri yeterince duyuluyor mu?
+• Tuz Gölü akıcı mı, takılma var mı?
+• Çakal sürüsü ve parlama zorluğu
+• Yayla şimdi yeterince zor mu?
