@@ -248,7 +248,8 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #foxAlert .ptr,#foxAlert .badge{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #foxAlert .tip{fill:#ff4b2b;stroke:#14282d;stroke-width:2;stroke-linejoin:round}
 #foxAlert .disc{fill:#14282dd9;stroke:var(--ring);stroke-width:3.4}
-#foxAlert .head,#foxAlert .bearhead,#foxAlert .wolfhead,#foxAlert .eaglehead,#foxAlert .jackalhead{position:absolute;left:24%;top:24%;width:52%;height:52%;transform:rotate(var(--a,0rad))}
+#foxAlert .head,#foxAlert .bearhead,#foxAlert .wolfhead,#foxAlert .eaglehead,#foxAlert .jackalhead,#foxAlert .lynxhead{position:absolute;left:24%;top:24%;width:52%;height:52%;transform:rotate(var(--a,0rad))}
+#foxAlert .lynxhead,#foxAlert.lynx .head{display:none}#foxAlert.lynx .lynxhead{display:block}
 #foxAlert .bearhead,#foxAlert .wolfhead,#foxAlert .eaglehead,#foxAlert .jackalhead{display:none}
 #foxAlert .wolfhead .mask{fill:#5d6d7e}
 #foxAlert .eaglehead .nape{fill:#d9a24a;stroke:#14282d;stroke-width:1;stroke-linejoin:round}
@@ -421,7 +422,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
   <button id="pause" class="orb" aria-label="Duraklat"><svg class="ico"><use href="#pauseIcon"/></svg></button>
  </div>
  <div id="zone"></div><div id="powers"><b id="shield" hidden></b><b id="haste" hidden></b><b id="triple" hidden></b></div><div id="toast" hidden></div><div id="tip">Kaçmak için sürükle</div>
- <div id="foxAlert" hidden aria-hidden="true"><svg class="ptr" viewBox="0 0 48 48"><path class="tip" d="M39 17.5L47 24L39 30.5Z"/></svg><svg class="badge" viewBox="0 0 48 48"><circle class="disc" cx="24" cy="24" r="15"/></svg><svg class="head" viewBox="0 0 24 24"><path class="fur" d="M3.5 2.8L9 8.2H15L20.5 2.8L20.2 12.2L12 20.6L3.8 12.2Z"/><path class="ear" d="M5.3 5.3L7.9 8H5.5Z M18.7 5.3L16.1 8H18.5Z"/><path class="cheek" d="M5 12.4L10 13.9L12 16.2L14 13.9L19 12.4L12 19.6Z"/><ellipse class="eye" cx="9" cy="11.2" rx="1" ry="1.25"/><ellipse class="eye" cx="15" cy="11.2" rx="1" ry="1.25"/><path class="nose" d="M10.6 17H13.4L12 18.7Z"/></svg><svg class="wolfhead" viewBox="0 0 24 24"><path class="fur" d="M4.2 1.6L8.6 7.2H15.4L19.8 1.6L20.6 10.6L18.2 14.6L12 21.4L5.8 14.6L3.4 10.6Z"/><path class="ear" d="M5.4 4.2L7.6 7.4H5.7Z M18.6 4.2L16.4 7.4H18.3Z"/><path class="cheek" d="M4.6 11.2L9.4 13.4L10.8 16.2H13.2L14.6 13.4L19.4 11.2L17.6 14.8L12 20.6L6.4 14.8Z"/><path class="mask" d="M8.2 7.6L12 10.2L15.8 7.6L13.4 11.6L12 15.2L10.6 11.6Z"/><path class="eye" d="M7.2 10.2L10 10.9L7.8 12Z M16.8 10.2L14 10.9L16.2 12Z"/><path class="nose" d="M10.6 17.2H13.4L12 19Z"/></svg><svg class="jackalhead" viewBox="0 0 24 24"><path class="fur" d="M5 .8L9.2 7.4H14.8L19 .8L20 10.4L17.6 14.6L12 21.6L6.4 14.6L4 10.4Z"/><path class="ear" d="M6.2 3.8L8.2 7.4H6.4Z M17.8 3.8L15.8 7.4H17.6Z"/><path class="saddle" d="M8.6 7.6L12 9.4L15.4 7.6L14.2 10.4H9.8Z"/><path class="cheek" d="M5 11L9.6 13.2L10.8 16.4H13.2L14.4 13.2L19 11L17.2 14.6L12 20.8L6.8 14.6Z"/><path class="eye" d="M7.4 10.4L10.2 11.1L8 12.2Z M16.6 10.4L13.8 11.1L16 12.2Z"/><path class="nose" d="M10.7 17.6H13.3L12 19.4Z"/></svg><svg class="eaglehead" viewBox="0 0 24 24"><path class="fur" d="M4.5 6.5L8 3.2H16L19.5 6.5L20.6 11.5L17.5 15.2H6.5L3.4 11.5Z"/><path class="nape" d="M3.4 11.5L4.5 6.5L6.6 8.4L6.8 13.3Z M20.6 11.5L19.5 6.5L17.4 8.4L17.2 13.3Z"/><path class="beak" d="M9 11.6H15L14.6 15.4L12 21.2L11 18.8L9.4 15.4Z"/><path class="hook" d="M11.4 18.2L12 21.2L13 18.8Z"/><path class="eye" d="M6.6 9.4L10.2 10.4L7.6 11.6Z M17.4 9.4L13.8 10.4L16.4 11.6Z"/><path class="brow" d="M5.8 8.4L10.6 9.8 M18.2 8.4L13.4 9.8"/></svg><svg class="bearhead" viewBox="0 0 24 24"><circle class="fur" cx="5.2" cy="5.6" r="2.7"/><circle class="fur" cx="18.8" cy="5.6" r="2.7"/><path class="fur" d="M4 8.5L8 4.8H16L20 8.5L20.5 14L16.5 19.8H7.5L3.5 14Z"/><path class="cheek" d="M8.6 14.2L12 12.6L15.4 14.2L14.2 18.3H9.8Z"/><path class="eye" d="M7.4 10.4L9.9 11.1L7.9 12.1Z M16.6 10.4L14.1 11.1L16.1 12.1Z"/><path class="nose" d="M10.5 14.2H13.5L12 16Z"/><path class="brow" d="M7 9.3L10.3 10.2 M17 9.3L13.7 10.2"/></svg></div>
+ <div id="foxAlert" hidden aria-hidden="true"><svg class="lynxhead" viewBox="0 0 40 40"><path fill="#db9447" d="M5 18 2 1 15 10Q20 8 25 10L38 1 35 18 40 26 32 33 20 39 8 33 0 26Z"/><path fill="#fff0ce" d="M1 23 14 26 20 23 26 26 39 23 32 34 20 39 8 34Z"/><path fill="#291f23" d="M2 0 11 9 6 13ZM38 0 29 9 34 13ZM7 16 17 20Q12 26 7 16M33 16 23 20Q28 26 33 16M16 26H24L20 31Z"/></svg><svg class="ptr" viewBox="0 0 48 48"><path class="tip" d="M39 17.5L47 24L39 30.5Z"/></svg><svg class="badge" viewBox="0 0 48 48"><circle class="disc" cx="24" cy="24" r="15"/></svg><svg class="head" viewBox="0 0 24 24"><path class="fur" d="M3.5 2.8L9 8.2H15L20.5 2.8L20.2 12.2L12 20.6L3.8 12.2Z"/><path class="ear" d="M5.3 5.3L7.9 8H5.5Z M18.7 5.3L16.1 8H18.5Z"/><path class="cheek" d="M5 12.4L10 13.9L12 16.2L14 13.9L19 12.4L12 19.6Z"/><ellipse class="eye" cx="9" cy="11.2" rx="1" ry="1.25"/><ellipse class="eye" cx="15" cy="11.2" rx="1" ry="1.25"/><path class="nose" d="M10.6 17H13.4L12 18.7Z"/></svg><svg class="wolfhead" viewBox="0 0 24 24"><path class="fur" d="M4.2 1.6L8.6 7.2H15.4L19.8 1.6L20.6 10.6L18.2 14.6L12 21.4L5.8 14.6L3.4 10.6Z"/><path class="ear" d="M5.4 4.2L7.6 7.4H5.7Z M18.6 4.2L16.4 7.4H18.3Z"/><path class="cheek" d="M4.6 11.2L9.4 13.4L10.8 16.2H13.2L14.6 13.4L19.4 11.2L17.6 14.8L12 20.6L6.4 14.8Z"/><path class="mask" d="M8.2 7.6L12 10.2L15.8 7.6L13.4 11.6L12 15.2L10.6 11.6Z"/><path class="eye" d="M7.2 10.2L10 10.9L7.8 12Z M16.8 10.2L14 10.9L16.2 12Z"/><path class="nose" d="M10.6 17.2H13.4L12 19Z"/></svg><svg class="jackalhead" viewBox="0 0 24 24"><path class="fur" d="M5 .8L9.2 7.4H14.8L19 .8L20 10.4L17.6 14.6L12 21.6L6.4 14.6L4 10.4Z"/><path class="ear" d="M6.2 3.8L8.2 7.4H6.4Z M17.8 3.8L15.8 7.4H17.6Z"/><path class="saddle" d="M8.6 7.6L12 9.4L15.4 7.6L14.2 10.4H9.8Z"/><path class="cheek" d="M5 11L9.6 13.2L10.8 16.4H13.2L14.4 13.2L19 11L17.2 14.6L12 20.8L6.8 14.6Z"/><path class="eye" d="M7.4 10.4L10.2 11.1L8 12.2Z M16.6 10.4L13.8 11.1L16 12.2Z"/><path class="nose" d="M10.7 17.6H13.3L12 19.4Z"/></svg><svg class="eaglehead" viewBox="0 0 24 24"><path class="fur" d="M4.5 6.5L8 3.2H16L19.5 6.5L20.6 11.5L17.5 15.2H6.5L3.4 11.5Z"/><path class="nape" d="M3.4 11.5L4.5 6.5L6.6 8.4L6.8 13.3Z M20.6 11.5L19.5 6.5L17.4 8.4L17.2 13.3Z"/><path class="beak" d="M9 11.6H15L14.6 15.4L12 21.2L11 18.8L9.4 15.4Z"/><path class="hook" d="M11.4 18.2L12 21.2L13 18.8Z"/><path class="eye" d="M6.6 9.4L10.2 10.4L7.6 11.6Z M17.4 9.4L13.8 10.4L16.4 11.6Z"/><path class="brow" d="M5.8 8.4L10.6 9.8 M18.2 8.4L13.4 9.8"/></svg><svg class="bearhead" viewBox="0 0 24 24"><circle class="fur" cx="5.2" cy="5.6" r="2.7"/><circle class="fur" cx="18.8" cy="5.6" r="2.7"/><path class="fur" d="M4 8.5L8 4.8H16L20 8.5L20.5 14L16.5 19.8H7.5L3.5 14Z"/><path class="cheek" d="M8.6 14.2L12 12.6L15.4 14.2L14.2 18.3H9.8Z"/><path class="eye" d="M7.4 10.4L9.9 11.1L7.9 12.1Z M16.6 10.4L14.1 11.1L16.1 12.1Z"/><path class="nose" d="M10.5 14.2H13.5L12 16Z"/><path class="brow" d="M7 9.3L10.3 10.2 M17 9.3L13.7 10.2"/></svg></div>
  <div id="gateMark" hidden aria-hidden="true"><svg viewBox="0 0 40 44"><path class="glow" d="M20 4L36 20H26V40H14V20H4Z"/><path class="arr" d="M20 6L33 19H24.5V37H15.5V19H7Z"/></svg></div><div id="gatePoint" hidden aria-hidden="true"><svg class="ptr" viewBox="0 0 48 48"><path class="tip" d="M38.5 16.5L47.5 24L38.5 31.5Z"/></svg><svg class="badge" viewBox="0 0 48 48"><circle class="disc" cx="24" cy="24" r="15"/></svg><svg class="gico" viewBox="0 0 24 24"><path class="arch" d="M4.5 21V11A7.5 7.5 0 0 1 19.5 11V21H15.5V11.5A3.5 3.5 0 0 0 8.5 11.5V21Z"/><circle class="sun" cx="12" cy="4.2" r="2.1"/></svg></div><div id="echoFlash" aria-hidden="true"></div><div id="spitArc" hidden aria-hidden="true"><svg><defs><linearGradient id="rpArcFade" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6e8" stop-opacity=".15"/><stop offset=".35" stop-color="#fff6e8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6e8"/></linearGradient></defs><path class="arc" d=""/><path class="r1" d=""/><path class="r2" d=""/></svg></div>
  <div id="impact" class="layer"></div>
  <div id="driving"><i><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M4 20 19 5 M6 5h13v13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3" fill="none"/></svg></i><span>YÖN VER</span></div><div id="pad"><svg viewBox="0 0 100 100"><g fill="#fff8de"><path d="M43 16 L50 9 L57 16Z M43 84 L50 91 L57 84Z M16 43 L9 50 L16 57Z M84 43 L91 50 L84 57Z"/></g></svg><div id="nub"></div></div>
@@ -17687,7 +17688,7 @@ void main() {
       let M = K * L.vx + v * L.vz;
       M < 0 && (L.vx -= K * M, L.vz -= v * M);
     }
-    L.x = TL(L.x, -zL.x, zL.x), L.z = TL(L.z, -zL.z, zL.z);
+    if (rpCh===6) {L.x=TL(L.x,-27,27);L.z=TL(L.z,-105,13)}else{    L.x = TL(L.x, -zL.x, zL.x), L.z = TL(L.z, -zL.z, zL.z);}
   }
   function NI(L = 0, A = !0) {
     return {
@@ -18367,7 +18368,7 @@ void main() {
       if(kind==="lynx"){
        const tr=wolf.trail;tr.visible=c.live&&c.mode==='mark'&&!c.daze&&!c.stun;
        tr.position.set(c.x,0,c.z);tr.rotation.y=c.aim||0;tr.scale.z=c.range||1;
-       root.visible=root.visible&&(c.mode!=='hide'||!!c.daze);
+       wolf.body.scale.y=c.mode==='hide'?.82:1;
        root.position.y=0;
       }
       if (!root.visible) {
@@ -18556,6 +18557,7 @@ void main() {
       g = [],
       P = (F, B) => w && (Math.abs(B + 77) < 5 || w.some(I => (F - I.x) ** 2 + (B - I.z) ** 2 < 8)),
       H = (F, B, I) => {
+        if (w?.capValley && (Math.abs(B)>25 || I < -103 || I>11)) return;
         P(B, I) || A.some(s => Xw(s, {
           x: B,
           z: I
@@ -21027,9 +21029,15 @@ function capSpawn(s,e,ob){
  for(let j=0;j<candidates.length;j++){
  const o=candidates[(e.idx+j+s.arrivals)%candidates.length],a=Math.atan2(s.x-o.x,s.z-o.z)+(j%2?1:-1)*1.88;
  const x=o.x+Math.sin(a)*(o.r+.8),z=o.z+Math.cos(a)*(o.r+.8);
- if(ob.every(k=>Math.hypot(x-k.x,z-k.z)>k.r+.45)&&s.pursuers.every(k=>!k.live||Math.hypot(x-k.x,z-k.z)>3)){p={x,z};break}
+ if(Math.abs(x)<26&&z>-104&&z<12&&Math.hypot(x-s.x,z-s.z)>5&&ob.every(k=>Math.hypot(x-k.x,z-k.z)>k.r+.45)&&s.pursuers.every(k=>k===e||!k.live||Math.hypot(x-k.x,z-k.z)>3)){p={x,z};break}
  }
- WE(s,e,ob); if(p)Object.assign(e,p,{live:true,appear:0,stun:0,daze:0,blind:0,flee:0,vx:0,vz:0});
+ if(!p)for(let j=0;j<48;j++){
+   const a=j*2.4+e.idx, x=s.x+Math.sin(a)*12,z=s.z+Math.cos(a)*12;
+   if(Math.abs(x)<25&&z>-103&&z<11&&ob.every(k=>Math.hypot(x-k.x,z-k.z)>k.r+.6)&&s.pursuers.every(k=>k===e||!k.live||Math.hypot(x-k.x,z-k.z)>3)){p={x,z};break}
+ }
+ if(!p){e.live=false;e.again=s.t+.6;return}
+ s.arrivals++;
+ Object.assign(e,p,{live:true,wolf:true,angle:Math.atan2(s.x-p.x,s.z-p.z),appear:0,stun:0,daze:0,blind:0,flee:0,vx:0,vz:0,avoidance:0,lastX:undefined,rest:0,warn:0,rush:0});
  Object.assign(e,{mode:'hide',cd:.75+.3*e.idx,fennec:false});
 }
 function capHunt(s,e,w,ob){
@@ -21045,7 +21053,7 @@ function capHunt(s,e,w,ob){
  if(d<8.5&&d>.001&&!ob.some(o=>{let t=TL(((o.x-e.x)*(s.x-e.x)+(o.z-e.z)*(s.z-e.z))/(d*d),0,1);return Math.hypot(o.x-e.x-t*(s.x-e.x),o.z-e.z-t*(s.z-e.z))<o.r+.25})){
  e.mode='mark';e.cd=1.1;e.aim=Math.atan2(s.x-e.x,s.z-e.z);e.angle=e.aim;e.vx=e.vz=0;e.range=Math.max(2.3,d+.7);
  if(!s.lastGrowl||s.t-s.lastGrowl>1.5){globalThis.rpMusicFx?.core?.lynx(TL((e.x-s.x)/9,-1,1));s.lastGrowl=s.t}
- }else{Zs(s,e,w,ob,()=>{},null);if(e.cd<0&&d>9)capSpawn(s,e,ob)}
+ }else{Zs(s,e,w,ob,()=>{},null);if(e.cd<0&&d>21)capSpawn(s,e,ob)}
  }else if(e.mode==='mark'){
  if(e.cd<=0){e.mode='leap';e.cd=e.range/14}
  }else if(e.mode==='leap'){
@@ -21054,26 +21062,39 @@ function capHunt(s,e,w,ob){
  }
 }
 function capCat(parent){
- const root=hA(parent),body=hA(root),head=hA(body,0,1.12,.84),legs=[],fur='c68a50',black='362534',white='ffe5bf';
+ const root=hA(parent),body=hA(root),head=hA(body,0,1.19,.85),legs=[],fur='d18b49',black='30202a',white='fff0d7';
+ const tail=hA(body,0,.92,-.82);
+ BL(tail,fur,0,.07,-.19,.155,.147,.33);
+ BL(tail,black,0,.12,-.43,.152,.15,.178);sw(tail);
  BL(body,fur,0,.84,0,.48,.48,.99);
  BL(body,white,0,.84,.57,.43,.43,.49);
- BL(body,black,0,.9,-1.12,.13,.13,.25).rotation.x=.45;
+ BL(body,fur,0,.88,-.52,.50,.51,.58);
+ BL(body,'b06837',0,1.23,-.08,.135,.103,.72);
  BL(head,fur,0,.03,0,.51,.45,.47);
  for(const k of [-1,1]){
- Jw(head,black,k*.31,.41,0,.035,.47,.19,5).rotation.z=-k*.22;
- Jw(head,black,k*.38,.71,0,.008,.28,.044,5).rotation.z=-k*.26;
+ Jw(head,black,k*.32,.44,0,.038,.55,.23,5).rotation.z=-k*.28;
+ BL(head,white,k*.36,.47,-.095,.083,.116,.046);
+ Jw(head,black,k*.431,.818,0,.002,.39,.064,5).rotation.z=-k*.32;
  BL(head,'f2ae78',k*.31,.37,.1,.08,.12,.04);
- BL(head,white,k*.34,-.13,.19,.2,.22,.2);
+ BL(head,white,k*.39,-.13,.14,.233,.22,.205);
+ Jw(head,white,k*.505,-.17,.09,.154,.49,.018,6).rotation.z=k*.54;
+ BL(head,'76452e',k*.37,.14,.244,.14,.05,.105).rotation.z=k*.36;
  BL(head,black,k*.196,.09,.396,.112,.081,.064);
  BL(head,'f9cf57',k*.196,.09,.447,.046,.054,.026);
  BL(head,white,k*.095,-.09,.455,.136,.105,.12);
- for(let i=0;i<9;i++)BL(body,'66412d',k*.34,.98+i%2*.17,i*.16-.68,.094,.075,.06,6,4);
+ for(let i=0;i<7;i++){
+   const z=i*.2-.72, x=k*(.19+.048*Math.sin(i*3+k));
+   const y=.84+.48*Math.sqrt(Math.max(0,1-(x/.48)**2-z*z));
+   BL(body,'633725',x,Math.max(y,z<-.3?1.32:0),z,.067,.055,.085,7,4);
+   BL(body,'713d26',k*.413,1.013,z*.79,.069,.083,.07,7,4)
+ }
  for(let z of [-.58,.56]){
  const leg=hA(root,k*.28,.8,z);
  BL(leg,fur,0,-.23,0,.175,.4,.21);BL(leg,'986242',0,-.58,.015,.118,.21,.128);BL(leg,black,0,-.718,.08,.145,.084,.21);sw(leg);legs.push(leg)
  }
  }
- BL(head,black,0,-.015,.558,.087,.058,.044);sw(body);
+ BL(head,black,0,-.015,.558,.087,.058,.044);sw(head);
+ const torso=hA(body);for(const child of [...body.children])if(child.isMesh)torso.add(child);sw(torso);
  const trail=hA(root.parent);
  for(let j=0;j<6;j++){
  const x=j%2?.18:-.18,z=j*.16+.13;
@@ -21081,7 +21102,12 @@ function capCat(parent){
  for(let k=-1;k<=1;k++)BL(trail,'ee5429',x+k*.094,.059,z+.036-Math.abs(k)*.008,.05,.023,.011,6,4)
  }
  sw(trail);trail.visible=false;
- return {root,trail,legs,body,sample(name,t,b=0){legs.forEach((l,i)=>l.rotation.x=b*Math.sin(t*6.28+i*2.8)*.73);body.position.y=.035*Math.sin(t*6.28)}}
+ return {root,trail,legs,body,sample(name,t,b=0){
+ const phase=t*Math.PI*2;
+ legs.forEach((l,i)=>{const a=phase+[0,3.45,3.14,.31][i];l.rotation.x=b*Math.sin(a)*.72;l.position.y=.8+.085*b*Math.max(0,Math.cos(a))});
+ body.position.y=(.019+.065*b)*Math.sin(phase*2);head.rotation.x=.045*Math.sin(phase*2+.8)-.08*b;
+ tail.rotation.y=.27*Math.sin(phase);tail.rotation.x=.1+.23*b;
+ }}
 }
 function capMap(stage,parent){
  const seed=MQ(614),near=[],reserve=[],towers=[],painters=[],inPool=(x,z,pad)=>capWells.some(([a,b])=>Math.hypot(x-a,z-b)<1.6+pad);
@@ -21118,6 +21144,17 @@ function capMap(stage,parent){
  if(!inPool(x,z,r)&&!CAP_STOPS.some(p=>Math.hypot(x-p.x,z-p.z-1)<r+4))tower(x,z,r,4.4+seed()*4.2,j%3===1);
  }
  for(let side of [-1,1])for(let j=0;j<18;j++)tower(side*(16+seed()*6),7-j*6.5,2.3+seed(),6+seed()*7,j%3===0);
+ const rim=hA(parent);
+ function cliff(x,z,side){
+   const h=(z>13?1.8:4.6)+seed()*1.5;
+   for(const [y,r,c] of [[.28,1,'ad6246'],[.62,.89,'cd825d'],[.82,.8,'e7a676'],[.94,.72,'f4c18b']]){
+     const m=Jw(rim,c,x,h*y,z,3.8*r,h*(y===.28?.65:.33),4.35*r,9);
+     m.scale.set(side?1:1.3,1,side?1.3:1);
+   }
+ }
+ for(let j=-110;j<=18;j+=6)for(const sign of [-1,1])cliff(sign*31,j,true);
+ for(let j=-30;j<=30;j+=6){cliff(j,-109,false);cliff(j,17,false)}
+ sw(rim);
  const brush=hA(parent);
  for(let j=0;j<490;j++){
  const z=12-seed()*124,x=seed()*54-27;if(Math.abs(x-capPath(z))<2.7)continue;
@@ -21148,16 +21185,20 @@ function capMap(stage,parent){
  }
  const marker=pw(parent,'34fff5',0,.13,0,1,.088,36,5);marker.rotation.x=Math.PI/2;
  painters.push(s=>{
- marker.visible=!!s.cloak;marker.position.set(s.x,.13,s.z);
+ marker.visible=s.cloak>0;marker.position.set(s.x,.13,s.z);
+ const delta=Math.min(.1,Math.max(0,s.t-(s.capLastFrame??s.t-.06)));s.capLastFrame=s.t;
  for(const {x,z,h,o} of towers){
- o.visible=Math.abs(z-s.z)<48&&Math.abs(x-s.x)<33;
- o.scale.y=z>s.z&&z-s.z<h*1.7?Math.min(1,.12+.88*XA((Math.abs(x-s.x)-1)/2.7)):1
+ const occlusion=XA((z-s.z+.5)/1.4)*XA((h*1.55+2-(z-s.z))/2)*XA((4.2-Math.abs(x-s.x))/2.7);
+ o.scale.y+=(1-.72*occlusion-o.scale.y)*(1-Math.exp(-16*delta));
+
  }
  balloons.forEach(({balloon,shadow},i)=>{
  const {x,z}=capWind(i,s.t);shadow.position.set(x,.041,z);balloon.position.set(x+5,4.8+.64*Math.sin(s.t+i),z+5);
  balloon.rotation.z=.055*Math.sin(s.t+i);balloon.rotation.y=s.t*.12+i;
- let fade=XA((Math.max(Math.abs(x-s.x+5),s.z-z-5)-2.8)/1.6);balloon.visible=Math.abs(z-s.z)<40&&fade>.01;balloon.scale.setScalar(fade);
- shadow.visible=Math.abs(z-s.z)<28
+ const overlap=XA((5-Math.abs(z+5-s.z-6.5))/3)*XA((5-Math.abs(x+5-s.x))/3);
+ balloon.scale.setScalar(1-.7*overlap);
+ balloon.position.z+=3.8*overlap;
+
  })
  });
  function camp(root,big){
@@ -21206,7 +21247,9 @@ function capMap(stage,parent){
     exitGate.visible = false;
     let exitAt = null;
     const goalPoint = idx => idx === 3 ? exitAt && {x: exitAt.x, z: exitAt.z, radius: 2.2} : CAP_STOPS[idx] && {x: CAP_STOPS[idx].x, z: CAP_STOPS[idx].z + 3.1, radius: CAP_STOPS[idx].radius};
-    const loot = mf(parent, reserve, CAP_STOPS.map(t => ({x: t.x, z: t.z + 3.1, radius: t.radius})));
+    const stops=CAP_STOPS.map(t=>({x:t.x,z:t.z+3.1,radius:t.radius}));
+    stops.capValley=true;
+    const loot=mf(parent,reserve,stops);
     return {
       reset() {
         loot.reset();
@@ -21217,7 +21260,7 @@ function capMap(stage,parent){
         for (let w = 0; w < 120; w++) {
           const a = s.angle + w * 2.4, r = 13 + Math.floor(w / 24) * 3,
             x = s.x + r * Math.sin(a), z = s.z + r * Math.cos(a);
-          if (Math.abs(x) > 60 || z > 8 || z < -98 || inPool(x, z, 2.5) || reserve.some(f => Math.hypot(f.x - x, f.z - z) < f.r + 3.2) || CAP_STOPS.some(t => Math.hypot(t.x - x, t.z - z) < 5)) continue;
+          if (Math.abs(x) > 24 || z > 8 || z < -98 || inPool(x, z, 2.5) || reserve.some(f => Math.hypot(f.x - x, f.z - z) < f.r + 3.2) || CAP_STOPS.some(t => Math.hypot(t.x - x, t.z - z) < 5)) continue;
           exitAt = {x, z};
           exitGate.position.set(x, 0, z);
           exitGate.rotation.y = Math.atan2(s.x - x, s.z - z);
@@ -22479,6 +22522,7 @@ function capMap(stage,parent){
         Fw = .17,
         PQ = (.5 + .5 * tw.x + Math.cos(ZA) * Fw) * 100,
         hw = (.5 - .5 * tw.y + Math.sin(ZA) * Fw * A.aspect) * 100;
+      vw.classList.toggle("lynx",I.chapter===6);
       vw.hidden = !1, vw.style.left = PQ.toFixed(2) + "%", vw.style.top = hw.toFixed(2) + "%", vw.style.transform = "translate(-50%,-50%) rotate(" + ZA.toFixed(3) + "rad)", vw.style.setProperty("--a", (-ZA).toFixed(3) + "rad"), vw.classList.toggle("wolf", !!vA.wolf && I.chapter === 2), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("eagle", I.chapter === 4), vw.classList.toggle("jackal", I.chapter === 5), vw.classList.toggle("near", Aw), vw.style.opacity = String(Math.min(1, .58 + (26 - WA) * .03));
     }
     // Gecit acilinca yon isareti: gecit ekrandaysa ustunde ziplayan altin ok, degilse alpakanin yaninda yonu gosteren rozet.
@@ -22680,7 +22724,7 @@ function capMap(stage,parent){
       P.root.position.set(Aw ? 0 : I.x, 0, Aw ? 0 : I.z), P.animate(m, X, vA, {
         yaw: c === null ? I.turn * .37 : uw(fg(c - I.angle), -1.87, 1.87),
         pitch: I.spit ? .137 : -.015
-      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = Aw||!I.cloak, rpShield(P.root, Aw ? 0 : I.immune, m), WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
+      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = true, rpShield(P.root, Aw ? 0 : I.immune, m), WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
     }
     function VQ(X) {
       if (requestAnimationFrame(VQ), document.hidden || _ && !UA) return;
@@ -23141,6 +23185,7 @@ function capMap(stage,parent){
       H.visible = f.visible = v.visible = false;
       if (rpSnowField) rpSnowField.visible = false;
       if (rpPlateField) rpPlateField.visible = false;
+      if (rpSaltField) rpSaltField.visible = false;
       capField.visible = true;
       F = capW;
       F.reset();
