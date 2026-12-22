@@ -17962,11 +17962,11 @@ void main() {
   }
   function Zs(L, A, w, Q, g, P) {
     let H = Xw(L, A);
-    if (H > 39) {
+    if (H > 39 && L.chapter !== 6) {
       WE(L, A, Q);
       return;
     }
-    if (A.appear += w, A.stun || A.daze) {
+    if (L.chapter!==6 && (A.appear += w), A.stun || A.daze) {
       A.rush = A.warn = 0, A.rest = 1.85;
       let f = Math.exp(-w * 9);
       A.vx *= f, A.vz *= f;
@@ -18000,7 +18000,7 @@ void main() {
         s = fg(F + B - A.angle),
         G = (A.idx % 2 ? 3.44 : 3.17) + FL(.84, L.t * .008) + I * 3.25;
       A.angle += TL(s, -G * w, G * w);
-      let T = ps(L.t) * (A.wolf ? A.rest ? .78 : 1.08 : 1) * (M ? .48 : 1) * (xw(s) > 1.1 ? .53 : 1) * (A.blind ? .34 : 1) * (1 - .42 * I),
+      let T = ps(L.t) * (L.chapter===6 ? 1+.62*XA((H-14)/12) : 1) * (A.wolf ? A.rest ? .78 : 1.08 : 1) * (M ? .48 : 1) * (xw(s) > 1.1 ? .53 : 1) * (A.blind ? .34 : 1) * (1 - .42 * I),
         E = 1 - Math.exp(-w * 6.2);
       A.vx += (BQ(A.angle) * T - A.vx) * E, A.vz += (LQ(A.angle) * T - A.vz) * E;
     }
@@ -21044,7 +21044,7 @@ function capHunt(s,e,w,ob){
  e.appear+=w;e.cd-=w;
  if(s.cloak||e.blind||e.stun||e.daze||s.complete){e.vx=e.vz=0;e.mode='lost';e.cd=.7;return}
  const d=Xw(s,e);
- if(d>25){capSpawn(s,e,ob);return}
+ 
  if(e.mode==='hide'||e.mode==='lost'){
  if(e.cd>0)return;
  e.mode='stalk';e.cd=5;
@@ -21053,7 +21053,7 @@ function capHunt(s,e,w,ob){
  if(d<8.5&&d>.001&&!ob.some(o=>{let t=TL(((o.x-e.x)*(s.x-e.x)+(o.z-e.z)*(s.z-e.z))/(d*d),0,1);return Math.hypot(o.x-e.x-t*(s.x-e.x),o.z-e.z-t*(s.z-e.z))<o.r+.25})){
  e.mode='mark';e.cd=1.1;e.aim=Math.atan2(s.x-e.x,s.z-e.z);e.angle=e.aim;e.vx=e.vz=0;e.range=Math.max(2.3,d+.7);
  if(!s.lastGrowl||s.t-s.lastGrowl>1.5){globalThis.rpMusicFx?.core?.lynx(TL((e.x-s.x)/9,-1,1));s.lastGrowl=s.t}
- }else{Zs(s,e,w,ob,()=>{},null);if(e.cd<0&&d>21)capSpawn(s,e,ob)}
+ }else{Zs(s,e,w,ob,()=>{},null)}
  }else if(e.mode==='mark'){
  if(e.cd<=0){e.mode='leap';e.cd=e.range/14}
  }else if(e.mode==='leap'){
@@ -21062,39 +21062,44 @@ function capHunt(s,e,w,ob){
  }
 }
 function capCat(parent){
- const root=hA(parent),body=hA(root),head=hA(body,0,1.19,.85),legs=[],fur='d18b49',black='30202a',white='fff0d7';
+ const root=hA(parent),body=hA(root),head=hA(body,0,1.27,.84),legs=[],fur='d18b49',black='30202a',white='fff0d7';
  const tail=hA(body,0,.92,-.82);
  BL(tail,fur,0,.07,-.19,.155,.147,.33);
  BL(tail,black,0,.12,-.43,.152,.15,.178);sw(tail);
- BL(body,fur,0,.84,0,.48,.48,.99);
- BL(body,white,0,.84,.57,.43,.43,.49);
- BL(body,fur,0,.88,-.52,.50,.51,.58);
+ BL(body,fur,0,.92,0,.435,.413,1.045,24,14);
+ BL(body,white,0,.94,.57,.397,.428,.456,16,10);
+ BL(body,fur,0,.953,-.55,.452,.46,.536,18,12);
  BL(body,'b06837',0,1.23,-.08,.135,.103,.72);
  BL(head,fur,0,.03,0,.51,.45,.47);
  for(const k of [-1,1]){
- Jw(head,black,k*.32,.44,0,.038,.55,.23,5).rotation.z=-k*.28;
+ Jw(head,black,k*.308,.428,0,.04,.49,.211,5).rotation.z=-k*.28;
  BL(head,white,k*.36,.47,-.095,.083,.116,.046);
- Jw(head,black,k*.431,.818,0,.002,.39,.064,5).rotation.z=-k*.32;
+ Jw(head,black,k*.402,.736,0,.002,.328,.061,5).rotation.z=-k*.32;
  BL(head,'f2ae78',k*.31,.37,.1,.08,.12,.04);
- BL(head,white,k*.39,-.13,.14,.233,.22,.205);
- Jw(head,white,k*.505,-.17,.09,.154,.49,.018,6).rotation.z=k*.54;
+ BL(head,white,k*.376,-.104,.14,.206,.188,.182);
+ Jw(head,white,k*.475,-.154,.09,.15,.425,.016,6).rotation.z=k*.54;
  BL(head,'76452e',k*.37,.14,.244,.14,.05,.105).rotation.z=k*.36;
  BL(head,black,k*.196,.09,.396,.112,.081,.064);
  BL(head,'f9cf57',k*.196,.09,.447,.046,.054,.026);
  BL(head,white,k*.095,-.09,.455,.136,.105,.12);
- for(let i=0;i<7;i++){
-   const z=i*.2-.72, x=k*(.19+.048*Math.sin(i*3+k));
-   const y=.84+.48*Math.sqrt(Math.max(0,1-(x/.48)**2-z*z));
-   BL(body,'633725',x,Math.max(y,z<-.3?1.32:0),z,.067,.055,.085,7,4);
-   BL(body,'713d26',k*.413,1.013,z*.79,.069,.083,.07,7,4)
- }
  for(let z of [-.58,.56]){
- const leg=hA(root,k*.28,.8,z);
- BL(leg,fur,0,-.23,0,.175,.4,.21);BL(leg,'986242',0,-.58,.015,.118,.21,.128);BL(leg,black,0,-.718,.08,.145,.084,.21);sw(leg);legs.push(leg)
+ const leg=hA(root,k*.252,.918,z);
+ const rear=z<0;
+ BL(leg,fur,0,-.211,rear?.045:0,.16,.422,rear?.227:.166);
+ BL(leg,'ad7043',0,-.589,-.036,.112,.286,.12).rotation.x=rear?.23:-.08;
+ BL(leg,'68402f',0,-.815,.048,.14,.104,.195);sw(leg);legs.push(leg)
  }
  }
  BL(head,black,0,-.015,.558,.087,.058,.044);sw(head);
- const torso=hA(body);for(const child of [...body.children])if(child.isMesh)torso.add(child);sw(torso);
+ const torso=hA(body);for(const child of [...body.children])if(child.isMesh)torso.add(child);
+ const coat=sw(torso).geometry.attributes;
+ // Tint vertices on the flanks and back so markings stay flush with the coat.
+ for(let i=0;i<coat.position.count;i++){
+   const x=coat.position.getX(i),y=coat.position.getY(i),z=coat.position.getZ(i);
+   if(y<.8||z>.67||Math.abs(x)<.09)continue;
+   const u=z*20+Math.cos(18*x),v=Math.atan2(x,y-.92)*5.6+.45*Math.sin(10*z);
+   if(Math.cos(u)+Math.sin(v)>1.08)coat.color.setXYZ(i,.108,.042,.021);
+ }
  const trail=hA(root.parent);
  for(let j=0;j<6;j++){
  const x=j%2?.18:-.18,z=j*.16+.13;
@@ -21104,18 +21109,29 @@ function capCat(parent){
  sw(trail);trail.visible=false;
  return {root,trail,legs,body,sample(name,t,b=0){
  const phase=t*Math.PI*2;
- legs.forEach((l,i)=>{const a=phase+[0,3.45,3.14,.31][i];l.rotation.x=b*Math.sin(a)*.72;l.position.y=.8+.085*b*Math.max(0,Math.cos(a))});
+ legs.forEach((l,i)=>{const a=phase+[0,3.45,3.14,.31][i];l.rotation.x=b*Math.sin(a)*.72;l.position.y=.918+.085*b*Math.max(0,Math.cos(a))});
  body.position.y=(.019+.065*b)*Math.sin(phase*2);head.rotation.x=.045*Math.sin(phase*2+.8)-.08*b;
  tail.rotation.y=.27*Math.sin(phase);tail.rotation.x=.1+.23*b;
  }}
 }
 function capMap(stage,parent){
- const seed=MQ(614),near=[],reserve=[],towers=[],painters=[],inPool=(x,z,pad)=>capWells.some(([a,b])=>Math.hypot(x-a,z-b)<1.6+pad);
- const floor=new Ww(260,280,190,215);floor.rotateX(-Math.PI/2);
+ const seed=MQ(614),near=[],reserve=[],painters=[],inPool=(x,z,pad)=>capWells.some(([a,b])=>Math.hypot(x-a,z-b)<1.6+pad);
+ const floor=new Ww(156,260,104,176);floor.rotateX(-Math.PI/2);
  const bed=ew(parent,floor,(x,y,z)=>{
  let n=.46+.2*Math.sin(.42*x+.3*z)+.14*Math.cos(.6*z-.27*x)+.08*Math.cos(1.6*x+z);
  return bw(bw('c6805b','edbc87',n),'f7ce99',XA((3.4-Math.abs(x-capPath(z))+.32*Math.sin(z*2+x))/1.65)*.81)
- });bed.material=stage.surface(1);
+ });bed.material=stage.surface(1);bed.layers.set(1);
+ // Open a soft, stippled sight line without moving scenery or its shadow.
+ const sight=stage.surface(0),focus=vQ();
+ sight.uniforms.capFocus={value:focus};
+ sight.fragmentShader='uniform vec3 capFocus;\n'+sight.fragmentShader.replace('void main(){',`void main(){
+   vec3 ray=normalize(cameraPosition-capFocus),offset=w-capFocus;
+   float front=dot(offset,ray);
+   if(front>0.0){
+     float r=length(offset-front*ray);
+     float pattern=fract(0.06711056*gl_FragCoord.x+0.00583715*gl_FragCoord.y);
+     if(fract(52.982*pattern)<.86*(1.-smoothstep(.92,2.25,r))*smoothstep(0.,.8,front))discard;
+   }`);
  function tower(x,z,r,h,house){
  const o=hA(parent,x,0,z),a=seed()*.6-.3;
  o.rotation.y=a;
@@ -21137,7 +21153,7 @@ function capMap(stage,parent){
  for(let i=0;i<3;i++)mA(o,'d69561',0,.08+i*.13,r*1.2-i*.19,1.4-i*.13,.17,.5,0)
  }
  for(let j=0;j<4;j++){let b=j*1.6;BL(o,'d7956b',r*.91*Math.cos(b),.18,r*.91*Math.sin(b),r*.34,.3,r*.38,7,4)}
- sw(o);towers.push({x,z,o,h});reserve.push({x,z,r:r*.98,tower:true})
+ sw(o).material=sight;reserve.push({x,z,r:r*.98,tower:true})
  }
  for(let j=0;j<23;j++)for(const side of [-1,1]){
  const z=4-j*5.1+seed()*1.5,x=capPath(z)+side*(j%4===2?3.68:5.8+seed()*3),r=1.5+seed()*.84;
@@ -21154,7 +21170,7 @@ function capMap(stage,parent){
  }
  for(let j=-110;j<=18;j+=6)for(const sign of [-1,1])cliff(sign*31,j,true);
  for(let j=-30;j<=30;j+=6){cliff(j,-109,false);cliff(j,17,false)}
- sw(rim);
+ sw(rim).material=sight;
  const brush=hA(parent);
  for(let j=0;j<490;j++){
  const z=12-seed()*124,x=seed()*54-27;if(Math.abs(x-capPath(z))<2.7)continue;
@@ -21164,7 +21180,7 @@ function capMap(stage,parent){
  Jw(brush,'a86646',x,.06,z,1.62,.12,1.73);Jw(brush,'f3cc95',x,.13,z,1.5,.09,1.57);Jw(brush,'34bfbb',x,.19,z,1.32,.04,1.36,28);
  for(let i=0;i<8;i++){let a=i*.78;BL(brush,'e1b381',x+1.5*Math.cos(a),.18,z+1.5*Math.sin(a),.29,.22,.24,7,4)}
  }
- sw(brush);
+ sw(brush).layers.set(1);
  const balloons=[];
  for(let i=0;i<13;i++){
  const balloon=hA(parent),colors=i%2?['d93d2d','ffbd32']:['109d9d','d94330'];
@@ -21178,7 +21194,7 @@ function capMap(stage,parent){
  for(let k of [-1,1])for(let j of [-1,1])mA(balloon,'49332c',k*.24,.6,j*.24,.04,1,.04,0);
  mA(balloon,'955335',0,.15,0,.66,.49,.66,.05);mA(balloon,'ffcf86',0,.35,0,.72,.09,.72,0);
  Jw(balloon,'ffce6b',0,1.13,0,.43,.17,.34);
- sw(balloon);
+ sw(balloon).material=sight;
  const shadow=BL(parent,'544051',0,.041,0,3.46,.02,3.08,36,5);
  let mat=stage.surface(0);mat.transparent=true;mat.depthWrite=false;mat.fragmentShader=mat.fragmentShader.replace('min(fog,.96)),1.);','min(fog,.96)),.37);');shadow.material=mat;shadow.layers.set(1);
  balloons.push({balloon,shadow})
@@ -21186,18 +21202,11 @@ function capMap(stage,parent){
  const marker=pw(parent,'34fff5',0,.13,0,1,.088,36,5);marker.rotation.x=Math.PI/2;
  painters.push(s=>{
  marker.visible=s.cloak>0;marker.position.set(s.x,.13,s.z);
- const delta=Math.min(.1,Math.max(0,s.t-(s.capLastFrame??s.t-.06)));s.capLastFrame=s.t;
- for(const {x,z,h,o} of towers){
- const occlusion=XA((z-s.z+.5)/1.4)*XA((h*1.55+2-(z-s.z))/2)*XA((4.2-Math.abs(x-s.x))/2.7);
- o.scale.y+=(1-.72*occlusion-o.scale.y)*(1-Math.exp(-16*delta));
-
- }
+ focus.set(s.x,1+(s.lift||0),s.z);
  balloons.forEach(({balloon,shadow},i)=>{
  const {x,z}=capWind(i,s.t);shadow.position.set(x,.041,z);balloon.position.set(x+5,4.8+.64*Math.sin(s.t+i),z+5);
  balloon.rotation.z=.055*Math.sin(s.t+i);balloon.rotation.y=s.t*.12+i;
- const overlap=XA((5-Math.abs(z+5-s.z-6.5))/3)*XA((5-Math.abs(x+5-s.x))/3);
- balloon.scale.setScalar(1-.7*overlap);
- balloon.position.z+=3.8*overlap;
+
 
  })
  });
@@ -21220,7 +21229,7 @@ function capMap(stage,parent){
         BL(prize,'84462e',0,-.65,0,.22);
         pw(prize,'ce7139',0,.63,0,.23,.082);
       }
-      sw(fixed);
+      sw(fixed).material=sight;
       let glow = pw(root, 'ffc965', 0, .12, 3.1, 2.3, .1, 30, 5),
         halo = pw(root, 'fff5ae', 0, .13, 3.1, 1, .055, 30, 4);
       glow.rotation.x = halo.rotation.x = Math.PI / 2;
@@ -21274,7 +21283,7 @@ function capMap(stage,parent){
       goalPoint,
       around(s) {
         near.length = 0;
-        for (let stone of reserve) if (!stone.open && Math.abs(s.x - stone.x) < 32 + stone.r && Math.abs(s.z - stone.z) < 36 + stone.r) near.push(stone);
+        for (let stone of reserve) if (!stone.open) near.push(stone);
         return near;
       },
       update(s, t, collect) {
@@ -23652,8 +23661,8 @@ function rpMusicCore(ctx,dest){
    else{I.ney(fxOut,t+1.2,62,.9,.16);I.ney(fxOut,t+2.1,65,.6,.14);I.ney(fxOut,t+2.7,69,1.8,.16);I.harp(fxOut,t+4.6,50,.2);I.pad(fxOut,t+4.4,[50,57,62],1.8,.1,900,.5)}
   },
   lynx(pan){
-   const t=ctx.currentTime,p=ctx.createStereoPanner(),b=ctx.createBiquadFilter(),g=ctx.createGain(),o=ctx.createOscillator(),l=ctx.createOscillator(),m=ctx.createGain();
-   p.pan.value=pan;b.type='lowpass';b.frequency.value=530;o.type='sawtooth';o.frequency.setValueAtTime(122,t);o.frequency.exponentialRampToValueAtTime(50,t+.58);
+   const t=ctx.currentTime,p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain(),b=ctx.createBiquadFilter(),g=ctx.createGain(),o=ctx.createOscillator(),l=ctx.createOscillator(),m=ctx.createGain();
+   if(p.pan)p.pan.value=pan;b.type='lowpass';b.frequency.value=530;o.type='sawtooth';o.frequency.setValueAtTime(122,t);o.frequency.exponentialRampToValueAtTime(50,t+.58);
    l.frequency.value=28;m.gain.value=19;l.connect(m);m.connect(o.frequency);o.connect(b);noiseSrc(t,t+.62,b);b.connect(g);g.connect(p);p.connect(fxOut);p.connect(fxWet);
    g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.19,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.62);
    for(const osc of [o,l]){osc.start(t);osc.stop(t+.63)}
