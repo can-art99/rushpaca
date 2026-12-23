@@ -65,7 +65,7 @@
         if (L.ended) break;
         continue;
       }
-      if(L.chapter===6)capHunt(L,E,w,Q,g);else Zs(L, E, w, Q, g, G);
+      if(L.chapter===6)capHunt(L,E,w,Q,g,G);else Zs(L, E, w, Q, g, G);
       for (let J = 0; J < E.idx; J++) {
         let C = L.pursuers[J],
           U = Xw(C, E);
@@ -76,7 +76,7 @@
           Y = (E.z - C.z) * c;
         E.x += n, E.z += Y, C.x -= n, C.z -= Y;
       }
-      if ((L.chapter===6 ? !L.cloak && E.mode==="leap" : G === E) && Xw(L, E) < 1.26 && L.lift < 1.07 && !L.boost && !L.immune && !E.stun && !E.daze && !E.blind) {
+      if ((L.chapter===6 ? !L.cloak && (E.mode==="leap" || G === E && (E.mode==="mark" || E.mode==="stalk" && E.cd<=0)) : G === E) && Xw(L, E) < 1.26 && L.lift < 1.07 && !L.boost && !L.immune && !E.stun && !E.daze && !E.blind) {
         // Forward momentum is part of a successful pounce. Only a shield
         // or a non-pouncing enemy should recoil on contact.
         if (L.chapter!==6 || L.shield) {

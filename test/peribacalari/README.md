@@ -8,6 +8,14 @@ Bu klasör `test/peribacalari-bobcat` dalındaki 6. bölüm içindir. Bu çalı�
 - Bu adımda oyun kodu küçük dosyalara ayrıldı. İlk derlemenin HTML çıktısı önceki sürümle bayt bayt aynı. Bu düzenleme oynanışı veya kare hızını değiştirmiyor.
 - Açık konu saldırı anında bildirilen takılma. Sonraki incelemede gerçek cihazda ilk vaşak görünümü, nişan, sıçrama ve iniş sırasında kare sürelerini ayrı ölç. Simülasyon testleri cihaz performansını ölçmez.
 
+## Vaşağın dengesi
+
+Vaşak normalde kurt gibi kovalar: hız, dönüş ve sürü davranışı `src/pursuit.js` içindeki `Zs` ile aynıdır ve değmesi can götürür. Atılma ayrı ve seyrektir. Ayarlar `src/lynx.js` başındaki `CAP_` sabitlerindedir.
+
+- Atılmadan 0,8 saniye önce pati izleri çıkar. Yön son 0,36 saniyede sabitlenir, izlerin üstünden çekilen oyuncu kurtulur.
+- Bir vaşak en erken 6 saniyede bir, vaşakların hepsi birlikte en erken 3 saniyede bir atılır. Aynı anda tek vaşak atılır.
+- Iskalayan vaşak kısa süre ısıramaz, sonra yavaş koşar.
+
 ## Çalışma düzeni
 
 Önce bu klasörde `git log -3 --oneline` ve `git status --short` ile son kaydı ve yerel değişiklikleri kontrol et. Ardından yalnızca ilgili kaynakları aç.

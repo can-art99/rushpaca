@@ -107,7 +107,7 @@ function capCat(parent){
    const speed=Math.hypot(c.vx,c.vz), stunned=c.daze>0||(c.stun>0&&!c.recovering);
    const air=c.mode==='leap'&&!stunned&&c.live;
    const warn=c.mode==='mark'&&!stunned&&c.live;
-   const phase=air?uw(1-c.cd*18/c.range):0;
+   const phase=air?uw(1-c.cd*CAP_LEAP/c.range):0;
    const height=air?4*phase*(1-phase)*Math.min(.85,c.range*.16):0;
    trail.visible=warn;
    if(warn){
@@ -131,7 +131,7 @@ function capCat(parent){
    wasAir=air;
    blend=Rw(blend,stunned||air?0:XA(speed/5),1-Math.exp(-dt*19));
    hitTime=stunned?hitTime+dt:0;
-   const load=warn?XA(1-c.cd/.46):(c.mode==='hide'&&c.live ? .72*XA(c.cd/.24) : 0);
+   const load=warn?XA(1-c.cd/CAP_MARK):(c.mode==='hide'&&c.live ? .72*XA(c.cd/.24) : 0);
    const compression=landing>0?Math.sin(landing/.19*Math.PI)*.78:0;
    if(air)sample(poses.jump,phase);
    else{
