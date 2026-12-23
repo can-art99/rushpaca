@@ -153,7 +153,8 @@
       mesh.instanceMatrix.needsUpdate = true;
     };
   }
-  function mf(L, A, w) {
+  function mf(L, A, w, camera = null) {
+    const frustum = camera && new pL(), proj = camera && new fw(), bounds = camera && new aQ();
     let Q = MQ(713),
       g = [],
       P = (F, B) => w && (Math.abs(B + 77) < 5 || w.some(I => (F - I.x) ** 2 + (B - I.z) ** 2 < 8)),
@@ -186,6 +187,7 @@
       if (!(Math.abs(B) < 12 && Math.abs(I) < 25)) for (let G = 0; G < 3; G++) H("amber", B + 2.8 * G * EA(s + G * .18), I + 2.8 * G * RA(s + G * .18));
     }
     function f(F, B, I) {
+      if (w?.capValley && (Math.abs(F) > 28 || B < -106 || B > 14)) return;
       if (P(F, B) || A.some(G => Xw(G, {
         x: F,
         z: B
@@ -218,6 +220,7 @@
       I.frustumCulled = !1, I.instanceMatrix.setUsage(kQ), L.add(I), K[F] = I;
     }
     function M(F, B, I) {
+      if (camera) frustum.setFromProjectionMatrix(proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       for (let s in K) K[s].count = 0;
       for (let s = 0; s < g.length; s++) {
         let G = g[s],
@@ -231,6 +234,12 @@
         if (!E && F.started && !F.ended && Xw(G, F) < (T ? 1.27 : 1.53)) {
           dE(F, G.kind), G.revive = F.t + (T ? 16 : 26), I(G);
           continue;
+        }
+        // Culling only affects drawing. Revivals, collisions and pickups still run.
+        if (camera) {
+          bounds.center.set(G.x, 1, G.z);
+          bounds.radius = 2.6;
+          if (!frustum.intersectsSphere(bounds)) continue;
         }
         let J = K[E ? "urn" : G.kind];
         v.position.set(G.x, E ? 0 : (T ? .63 : 1.11) + .08 * EA(3 * B + s), G.z), v.scale.setScalar(E ? 1 : T ? 1.12 : .87), v.rotation.y = E ? s * .34 : T ? B * 1.9 + s : .16 * EA(s + 2 * B), v.updateMatrix(), J.setMatrixAt(J.count++, v.matrix);

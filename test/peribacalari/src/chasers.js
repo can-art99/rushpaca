@@ -87,7 +87,8 @@
       const isBear = rpCh === 3, kind = rpCh===6?'lynx':isBear ? 'bear' : rpCh === 5 ? 'jackal' : 'wolf';
       if (!packM[kind]) {
         const made = kind==="lynx"?capCat(parent):PM(parent, kind, sL[kind].palette);
-        isBear ? xI(made.root, 0, 0, 0, 1.55, 3.1, .7) : xI(made.root, 0, 0, 0, 1.21, 2.54, .65);
+        if (isBear) xI(made.root, 0, 0, 0, 1.55, 3.1, .7);
+        else if (kind!=="lynx") xI(made.root, 0, 0, 0, 1.21, 2.54, .65);
         const ring = pw(made.root, "7df6ff", 0, .1, 0, isBear ? 1.9 : 1.61, .078, 34, 5);
         ring.rotation.x = Math.PI / 2;
         made.ring = ring;
@@ -99,28 +100,22 @@
       for (const k in packM) if (k !== kind) packM[k].root.visible = false;
       const root = wolf.root;
       root.visible = (c.live || c.flee > 0) && c.inView !== false;
-      if(kind==="lynx"){
-       const tr=wolf.trail;tr.visible=c.live&&c.mode==='mark'&&!c.daze&&!c.stun;
-       tr.position.set(c.x,0,c.z);tr.rotation.y=c.aim||0;tr.scale.z=c.range||1;
-       wolf.body.scale.y=c.mode==='hide'?.82:c.mode==='mark'?.79+.21*XA(c.cd/.46):1;
-       root.position.y=0;
-      }
       if (!root.visible) {
         // ilk birkac karede gorunmeden bir kez cizilsin: golgelendirici simdi derlenir, ayi gelince takilma olmaz
         if ((wolf.warm = (wolf.warm || 0) + 1) < 4) {
           root.visible = true, root.position.set(c.x || 0, -30, c.z || 0), root.scale.setScalar(.01);
-          wolf.sample("Idle", t), wolf.sample("Gallop", t, .5);
+          if(kind!=="lynx")wolf.sample("Idle", t), wolf.sample("Gallop", t, .5);
         }
         return;
       }
       const speed = Math.hypot(c.vx, c.vz);
       root.position.set(c.x, .017, c.z);
-      if(kind==='lynx'&&c.mode==='leap')root.position.y+=.48*Math.sin(Math.PI*XA(18*c.cd/c.range));
       root.rotation.y = c.angle + (c.daze ? .14 * Math.sin(t * 6) : 0);
       const k = .658 * (c.flee > 0 ? XA(c.flee / .37) : XA((c.appear + .01) / .26));
       isBear ? root.scale.set(k * 1.42, k * 1.4, k * 1.42) : kind === 'lynx'?root.scale.setScalar(k*1.48):kind === 'jackal' ? root.scale.set(k * 1.38, k * 1.34, k * 1.38) : root.scale.set(k * 1.14, k, k);
       wolf.ring.visible = c.daze > 0 && c.live;
       wolf.ring.scale.setScalar(1 + .086 * Math.sin(t * 7));
+      if(kind==='lynx')return wolf.animate(c,dt,t,index);
       blend = Rw(blend, XA(speed / 4.8), 1 - Math.exp(-dt * 15));
       phase += dt * (.17 + speed * .098) * (isBear ? 1.12 : 1);
       wolf.sample("Idle", t + index);

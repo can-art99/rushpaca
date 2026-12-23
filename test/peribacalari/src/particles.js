@@ -285,7 +285,10 @@
       let s = A.draw;
       if (f.visible = !!B.shield, B.shield && (f.position.set(B.x, .16, B.z), f.scale.setScalar(1 + .07 * EA(B.t * 7))), I > 0 && B.started && !B.ended) {
         B.air ? B.lastX = void 0 : v(B, B, !0);
-        for (let G of B.pursuers) G.live && v(G, B, !1);
+        for (let G of B.pursuers) {
+          if (B.chapter===6 && G.mode==='leap') G.lastX=undefined;
+          else if (G.live) v(G, B, !1);
+        }
       }
       for (; g.length > 412 || g.length && B.t - g[0].t > 3.22;) g.shift();
       for (let G of g) {

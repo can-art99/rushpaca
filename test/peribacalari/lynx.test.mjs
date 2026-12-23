@@ -64,3 +64,31 @@ test('An open object does not block pursuit', () => {
   rock.open = true
   assert.equal(capBlock({x:0,z:0}, 0, 4, [rock]), null)
 })
+
+test('A hit completes the jump, kicks up dust once and recovers without a second hit', () => {
+  const s = scene(), cat=catAt(s,0,0,-5.5), events=[]
+  const step=()=>qE(s,{x:0,z:0},1/90,[],event=>events.push(event))
+  for(let i=0;i<90;i++)step()
+  assert.equal(s.life,2)
+  assert.equal(cat.mode,'recover')
+  assert.ok(cat.stun>0 && cat.recovering)
+  const z=cat.z, x=cat.x
+  for(let i=0;i<75;i++)step()
+  assert.ok(Math.hypot(cat.x-x,cat.z-z)>.4)
+  assert.equal(s.life,2)
+  assert.deepEqual(events.filter(e=>e.startsWith('lynx')),['lynxLaunch','lynxLand'])
+  cat.daze=1
+  step()
+  assert.equal(cat.mode,'lost')
+  assert.equal(cat.recovering,false)
+  assert.equal(cat.vz,0)
+})
+test('Shield breaks a pounce without granting the attacker follow-through',()=>{
+  const s=scene(),cat=catAt(s,0,0,-1.3)
+  Object.assign(cat,{mode:'leap',aim:0,cd:.18,range:4})
+  s.shield=2
+  for(let i=0;i<6;i++)qE(s,{x:0,z:0},1/60,[])
+  assert.equal(s.life,3)
+  assert.equal(cat.mode,'lost')
+  assert.equal(cat.recovering,false)
+})

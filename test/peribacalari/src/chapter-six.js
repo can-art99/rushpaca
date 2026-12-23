@@ -18,7 +18,7 @@
       I.toast = 'BALON GÖLGESİNDE SAKLAN';
       I.notice = 3;
       I.complete = false;
-      // cakal surusu: 5 cakal, birbirine yakin zamanda gelir
+      // Three lynxes enter at 3, 9 and 15 seconds.
       I.pursuers.forEach((hunter, index) => Object.assign(hunter, {
         live: false,
         wolf: true,

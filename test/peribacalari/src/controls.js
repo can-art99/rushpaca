@@ -74,9 +74,12 @@
       let X = gQ.clientWidth,
         vA = gQ.clientHeight;
       L.camera.aspect = X / vA;
-      let WA = N() ? .58 : 1.18,
+      let cap = I.chapter === 6, WA = N() ? .58 : cap ? .78 : 1.18,
         Aw = oQ(window.devicePixelRatio || 1, LA, Math.sqrt(WA * 1e6 / X / vA));
-      L.economy(N()), L.renderer.setPixelRatio(Aw), L.renderer.setSize(X, vA, !1), UA = !0;
+      L.economy(N(),cap);
+      if(L.renderer.getPixelRatio() !== Aw)L.renderer.setPixelRatio(Aw);
+      if(qf.width!==Math.floor(X*Aw)||qf.height!==Math.floor(vA*Aw))L.renderer.setSize(X,vA,!1);
+      UA = !0;
     }
     function _A(X) {
       X > 190 || X < 1 || N() || (Gw = Rw(Gw, X, .06), Gw > 25 ? (kA += X, OA = 0) : Gw < 18.2 && (kA = 0, OA += X), kA > 1360 && LA > 1 && (LA = Yw(1, LA - .18), kA = 0, Vw()), OA > 5400 && LA < 1.72 && (LA = oQ(1.72, LA + .08), OA = 0, Vw()));
@@ -146,6 +149,7 @@
         appear: 1,
         again: 0
       }))) : (F.reset(), M.reset()), i(), aA.play("start");
+      Vw();
     }
     function $() {
       t(), C(), h = "back", i();
@@ -232,10 +236,12 @@
       (I.spinTime || ca !== null) && (X.x = I.x + EA(ca ?? I.angle) * 1.42, X.z = I.z + RA(ca ?? I.angle) * 1.42), mE(I, X, ca) ? (GL(cA, "spit"), aA.play("spit", .42), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
     }
     function FA(X, vA) {
+      if(X==="lynxLaunch")M.burst("dirt",vA.x-.78*EA(vA.aim),.09,vA.z-.78*RA(vA.aim),4,1.35);
+      if(X==="lynxLand")M.burst("dirt",vA.x+.64*EA(vA.aim),.11,vA.z+.64*RA(vA.aim),6,1.7);
       if (X === "eagleAim") aA.play("lip", .28), globalThis.rpMusicFx && globalThis.rpMusicFx.cry && globalThis.rpMusicFx.cry(Math.max(-.7, Math.min(.7, (vA.x - I.x) / 9)), .3);
       if (X === "eagleMiss") M.burst("dirt", vA.tx, .2, vA.tz, 12, 2.2), aA.play("step", .6);
       if (X === "gust") I.notice < .4 && (I.notice = 1.4, I.toast = "RÜZGÂR  ·  " + (vA.windX > 0 ? "SAĞA" : "SOLA") + " İTİYOR");
-      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter===6?"VAŞAK KAÇTI":I.chapter === 5 ? "ÇAKAL KA\xC7TI" : I.chapter === 4 ? "KARTAL KA\xC7TI" : I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter===6?"VAŞAK KAÇTI":I.chapter === 5 ? "ÇAKAL" : I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
+      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter===6?"VAŞAK KAÇTI":I.chapter === 5 ? "ÇAKAL KA\xC7TI" : I.chapter === 4 ? "KARTAL KA\xC7TI" : I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter===6?"VAŞAK":I.chapter === 5 ? "ÇAKAL" : I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
     }
     function q(X) {
       if (I.complete) return;

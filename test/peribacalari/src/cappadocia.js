@@ -1,12 +1,38 @@
 function capMap(stage,parent){
  const seed=MQ(614),near=[],reserve=[],painters=[],inPool=(x,z,pad)=>capWells.some(([a,b])=>Math.hypot(x-a,z-b)<1.6+pad);
- const floor=new Ww(156,260,104,176);floor.rotateX(-Math.PI/2);
+ // Keep the same world coordinates. Three can now reject separate pieces
+ // of ground cover and cliff instead of drawing the entire valley at once.
+ function tiles(size, material, layer){
+   const groups=new Map();
+   function at(x,z){
+     const key=Math.floor(x/size)*1024+Math.floor(z/size);
+     if(!groups.has(key))groups.set(key,hA(parent));
+     return groups.get(key);
+   }
+   function finish(){
+     for(const part of groups.values()){
+       const mesh=sw(part);
+       mesh.material=material;
+       mesh.layers.set(layer);
+       mesh.geometry.computeBoundingSphere();
+     }
+     groups.clear();
+   }
+   return {at,finish};
+ }
+ // Most of this plane never enters even the panoramic camera.
+ const floor=new Ww(104,214,56,112);floor.translate(0,46,0);floor.rotateX(-Math.PI/2);
  const bed=ew(parent,floor,(x,y,z)=>{
  let n=.46+.2*Math.sin(.42*x+.3*z)+.14*Math.cos(.6*z-.27*x)+.08*Math.cos(1.6*x+z);
  return bw(bw('c6805b','edbc87',n),'f7ce99',XA((3.4-Math.abs(x-capPath(z))+.32*Math.sin(z*2+x))/1.65)*.81)
  });bed.material=stage.surface(1);bed.layers.set(1);
  // Open a soft, stippled sight line without moving scenery or its shadow.
  const sight=stage.surface(0),focus=vQ();
+ // Four taps on the large static surfaces. Characters keep the full shader.
+ for(const mat of [sight,bed.material]){
+   mat.fragmentShader=mat.fragmentShader.replace(/float v=cmp[\s\S]*?return mask\*v\*\.1;/,
+     'return .25*mask*(cmp(vec2(-.8,-.4),d)+cmp(vec2(.4,-.8),d)+cmp(vec2(.8,.4),d)+cmp(vec2(-.4,.8),d));');
+ }
  sight.uniforms.capFocus={value:focus};
  sight.fragmentShader='uniform vec3 capFocus;\n'+sight.fragmentShader.replace('void main(){',`void main(){
    vec3 ray=normalize(cameraPosition-capFocus),offset=w-capFocus;
@@ -44,8 +70,9 @@ function capMap(stage,parent){
  if(!inPool(x,z,r)&&!CAP_STOPS.some(p=>Math.hypot(x-p.x,z-p.z-1)<r+4))tower(x,z,r,4.4+seed()*4.2,j%3===1);
  }
  for(let side of [-1,1])for(let j=0;j<18;j++)tower(side*(16+seed()*6),7-j*6.5,2.3+seed(),6+seed()*7,j%3===0);
- const rim=hA(parent);
+ const cliffs=tiles(18,sight,0);
  function cliff(x,z,side){
+   const rim=cliffs.at(x,z);
    const h=(z>13?1.8:4.6)+seed()*1.5;
    for(const [y,r,c] of [[.28,1,'ad6246'],[.62,.89,'cd825d'],[.82,.8,'e7a676'],[.94,.72,'f4c18b']]){
      const m=Jw(rim,c,x,h*y,z,3.8*r,h*(y===.28?.65:.33),4.35*r,9);
@@ -54,18 +81,23 @@ function capMap(stage,parent){
  }
  for(let j=-110;j<=18;j+=6)for(const sign of [-1,1])cliff(sign*31,j,true);
  for(let j=-30;j<=30;j+=6){cliff(j,-109,false);cliff(j,17,false)}
- sw(rim).material=sight;
- const brush=hA(parent);
+ cliffs.finish();
+ const cover=tiles(14,Cw,1);
  for(let j=0;j<490;j++){
  const z=12-seed()*124,x=seed()*54-27;if(Math.abs(x-capPath(z))<2.7)continue;
+ const brush=cover.at(x,z);
  if(j%4===0)rpPlace(brush,'Wildflower',x,.01,z,.5+seed()*.5,seed()*6);else BL(brush,j%3?'b17a56':'929053',x,.09,z,.08+seed()*.29,.09+seed()*.18,.23,6,3)
  }
  for(const [x,z] of capWells){
+ const brush=cover.at(x,z);
  Jw(brush,'a86646',x,.06,z,1.62,.12,1.73);Jw(brush,'f3cc95',x,.13,z,1.5,.09,1.57);Jw(brush,'34bfbb',x,.19,z,1.32,.04,1.36,28);
  for(let i=0;i<8;i++){let a=i*.78;BL(brush,'e1b381',x+1.5*Math.cos(a),.18,z+1.5*Math.sin(a),.29,.22,.24,7,4)}
  }
- sw(brush).layers.set(1);
+ cover.finish();
  const balloons=[];
+ const mat=stage.surface(0);
+ mat.transparent=true;mat.depthWrite=false;
+ mat.fragmentShader=mat.fragmentShader.replace('min(fog,.96)),1.);','min(fog,.96)),.37);');
  for(let i=0;i<13;i++){
  const balloon=hA(parent),colors=i%2?['d93d2d','ffbd32']:['109d9d','d94330'];
  const prof=[[1,.32],[1.35,.46],[2.3,1.26],[3.3,1.77],[4.15,1.86],[4.93,1.57],[5.49,.93],[5.7,.03]];
@@ -78,9 +110,9 @@ function capMap(stage,parent){
  for(let k of [-1,1])for(let j of [-1,1])mA(balloon,'49332c',k*.24,.6,j*.24,.04,1,.04,0);
  mA(balloon,'955335',0,.15,0,.66,.49,.66,.05);mA(balloon,'ffcf86',0,.35,0,.72,.09,.72,0);
  Jw(balloon,'ffce6b',0,1.13,0,.43,.17,.34);
- sw(balloon).material=sight;
+ const envelope=sw(balloon);envelope.material=sight;envelope.layers.set(1);
  const shadow=BL(parent,'544051',0,.041,0,3.46,.02,3.08,36,5);
- let mat=stage.surface(0);mat.transparent=true;mat.depthWrite=false;mat.fragmentShader=mat.fragmentShader.replace('min(fog,.96)),1.);','min(fog,.96)),.37);');shadow.material=mat;shadow.layers.set(1);
+ shadow.material=mat;shadow.layers.set(1);
  balloons.push({balloon,shadow})
  }
  const marker=pw(parent,'34fff5',0,.13,0,1,.088,36,5);marker.rotation.x=Math.PI/2;
@@ -142,7 +174,7 @@ function capMap(stage,parent){
     const goalPoint = idx => idx === 3 ? exitAt && {x: exitAt.x, z: exitAt.z, radius: 2.2} : CAP_STOPS[idx] && {x: CAP_STOPS[idx].x, z: CAP_STOPS[idx].z + 3.1, radius: CAP_STOPS[idx].radius};
     const stops=CAP_STOPS.map(t=>({x:t.x,z:t.z+3.1,radius:t.radius}));
     stops.capValley=true;
-    const loot=mf(parent,reserve,stops);
+    const loot=mf(parent,reserve,stops,stage.camera);
     return {
       reset() {
         loot.reset();
@@ -167,7 +199,19 @@ function capMap(stage,parent){
       goalPoint,
       around(s) {
         near.length = 0;
-        for (let stone of reserve) if (!stone.open) near.push(stone);
+        // Include remote pursuers and projectiles as well as the player.
+        for(const stone of reserve){
+          if(stone.open)continue;
+          const reach=29+stone.r;
+          if(Math.abs(stone.x-s.x)<reach && Math.abs(stone.z-s.z)<reach){
+            near.push(stone);continue;
+          }
+          for(const c of s.pursuers){
+            if((c.live||c.flee>0)&&Math.abs(c.x-stone.x)<reach&&Math.abs(c.z-stone.z)<reach){
+              near.push(stone);break;
+            }
+          }
+        }
         return near;
       },
       update(s, t, collect) {

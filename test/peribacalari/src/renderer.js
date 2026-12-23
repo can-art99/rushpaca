@@ -295,8 +295,8 @@
     }));
     w.add(I), I.layers.set(1), I.renderOrder = 10, Q.layers.enable(1);
     let s = -1;
-    function G(J) {
-      let C = J ? 1024 : 1536;
+    function G(J, cap = false) {
+      let C = cap ? (J ? 768 : 1024) : J ? 1024 : 1536;
       f !== C && (f = C, K.setSize(f, f), Cw.uniforms.px.value = 1 / f, s = -1);
     }
     function T(J, C, U) {
@@ -305,7 +305,7 @@
       g.top = g.right = c, g.bottom = g.left = -c, g.updateProjectionMatrix(), H.set(J, 1, C), g.position.copy(H).addScaledVector(P, 52), g.lookAt(H), g.updateMatrixWorld();
     }
     function E(J, C = !1) {
-      Cw.uniforms.time.value = J, I.visible = Cw.uniforms.mapMode.value < .998, I.position.copy(Q.position), (C || J - s > (f === 1024 ? 1 / 19 : 1 / 25)) && (Cw.uniforms.sm.value.multiplyMatrices(g.projectionMatrix, g.matrixWorldInverse), A.setRenderTarget(K), A.setClearColor(16777215), w.overrideMaterial = v, A.render(w, g), w.overrideMaterial = null, A.setRenderTarget(null), s = J), A.render(w, Q);
+      Cw.uniforms.time.value = J, I.visible = Cw.uniforms.mapMode.value < .998, I.position.copy(Q.position), (C || J - s > (f <= 1024 ? 1 / 19 : 1 / 25)) && (Cw.uniforms.sm.value.multiplyMatrices(g.projectionMatrix, g.matrixWorldInverse), A.setRenderTarget(K), A.setClearColor(16777215), w.overrideMaterial = v, A.render(w, g), w.overrideMaterial = null, A.setRenderTarget(null), s = J), A.render(w, Q);
     }
     return {
       renderer: A,
