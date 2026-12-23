@@ -8,4 +8,7 @@ Cactus by Poly by Google — 1_3Ur2-LAs8
 Desert Cactuses by Exceptional_3D — fj2aj4qSCS
 Geometry extracted, instanced in the scenery, recolored and decorated with flowers.
 
+Bobcat by Poly by Google — bvsVdF1hLme (CC BY 3.0)
+Texture resized, geometry posed and animated for the lynx in Peribacaları.
+
 Source model identifiers and creator names follow the supplied filenames.

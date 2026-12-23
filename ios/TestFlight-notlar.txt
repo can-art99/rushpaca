@@ -1,7 +1,10 @@
 Yenilikler
-• Tuz Gölü’ndeki altı flamingolu göletin kıyıları yenilendi. Pembe su, sığ kıyılardan beyaz tuz zeminine daha doğal geçiyor.
-• Tükürük doldurma alanları ve bölüm ilerlemesi aynı kaldı.
+• 6. bölüm Peribacaları ana oyuna eklendi. Tuz Gölü’nü bitirince açılır, 3 durağa uğrayıp 10 vaşak uzaklaştırınca kilimin 6. parçasını kazanırsın.
+• Vaşak artık diğer takipçiler gibi kovalıyor. Atılması seyrek ve kısa, önce yerde pati izleri çıkıyor.
+• Balon gölgesinde vaşaklar izini kaybeder. Turkuaz pınarlar tükürüğünü doldurur.
+• Yolculuk haritasına Tuz Gölü’nden Peribacaları’na geçiş eklendi. Önceki ilerlemen korunur.
 
 Lütfen dene
-• Göletlere farklı yönlerden yaklaşınca kıyılar doğal görünüyor mu?
-• Flamingoların yanında tükürük doluyor mu? Takılma oluyor mu?
+• Vaşaktan kaçabiliyor musun? Pati izlerinden yana çekilince atılması ıskalıyor mu?
+• Tuz Gölü’nü bitirince Peribacaları açılıyor mu?
+• Kayaların arasında koşarken takılma oluyor mu?
