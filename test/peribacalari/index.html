@@ -18073,7 +18073,7 @@ void main() {
         if (L.ended) break;
         continue;
       }
-      if(L.chapter===6)capHunt(L,E,w,Q);else Zs(L, E, w, Q, g, G);
+      if(L.chapter===6)capHunt(L,E,w,Q,g);else Zs(L, E, w, Q, g, G);
       for (let J = 0; J < E.idx; J++) {
         let C = L.pursuers[J],
           U = Xw(C, E);
@@ -18085,10 +18085,18 @@ void main() {
         E.x += n, E.z += Y, C.x -= n, C.z -= Y;
       }
       if ((L.chapter===6 ? !L.cloak && E.mode==="leap" : G === E) && Xw(L, E) < 1.26 && L.lift < 1.07 && !L.boost && !L.immune && !E.stun && !E.daze && !E.blind) {
-        if (E.stun = 1.26, E.vx *= -1.07, E.vz *= -1.07, L.shield) {
+        // Forward momentum is part of a successful pounce. Only a shield
+        // or a non-pouncing enemy should recoil on contact.
+        if (L.chapter!==6 || L.shield) {
+          E.vx *= -1.07;
+          E.vz *= -1.07;
+        }
+        if (L.shield) {
+          E.stun = 1.26;
           g("shield", E);
           continue;
         }
+        if (L.chapter===6) E.recovering=true;
         if (E.stun = E.wolf ? 3.2 : 2.7, L.life--, L.immune = E.wolf ? 4 : 3.5, g("bump", E), !L.life) {
           L.ended = !0;
           break;
@@ -18354,7 +18362,8 @@ void main() {
       const isBear = rpCh === 3, kind = rpCh===6?'lynx':isBear ? 'bear' : rpCh === 5 ? 'jackal' : 'wolf';
       if (!packM[kind]) {
         const made = kind==="lynx"?capCat(parent):PM(parent, kind, sL[kind].palette);
-        isBear ? xI(made.root, 0, 0, 0, 1.55, 3.1, .7) : xI(made.root, 0, 0, 0, 1.21, 2.54, .65);
+        if (isBear) xI(made.root, 0, 0, 0, 1.55, 3.1, .7);
+        else if (kind!=="lynx") xI(made.root, 0, 0, 0, 1.21, 2.54, .65);
         const ring = pw(made.root, "7df6ff", 0, .1, 0, isBear ? 1.9 : 1.61, .078, 34, 5);
         ring.rotation.x = Math.PI / 2;
         made.ring = ring;
@@ -18366,28 +18375,22 @@ void main() {
       for (const k in packM) if (k !== kind) packM[k].root.visible = false;
       const root = wolf.root;
       root.visible = (c.live || c.flee > 0) && c.inView !== false;
-      if(kind==="lynx"){
-       const tr=wolf.trail;tr.visible=c.live&&c.mode==='mark'&&!c.daze&&!c.stun;
-       tr.position.set(c.x,0,c.z);tr.rotation.y=c.aim||0;tr.scale.z=c.range||1;
-       wolf.body.scale.y=c.mode==='hide'?.82:c.mode==='mark'?.79+.21*XA(c.cd/.46):1;
-       root.position.y=0;
-      }
       if (!root.visible) {
         // ilk birkac karede gorunmeden bir kez cizilsin: golgelendirici simdi derlenir, ayi gelince takilma olmaz
         if ((wolf.warm = (wolf.warm || 0) + 1) < 4) {
           root.visible = true, root.position.set(c.x || 0, -30, c.z || 0), root.scale.setScalar(.01);
-          wolf.sample("Idle", t), wolf.sample("Gallop", t, .5);
+          if(kind!=="lynx")wolf.sample("Idle", t), wolf.sample("Gallop", t, .5);
         }
         return;
       }
       const speed = Math.hypot(c.vx, c.vz);
       root.position.set(c.x, .017, c.z);
-      if(kind==='lynx'&&c.mode==='leap')root.position.y+=.48*Math.sin(Math.PI*XA(18*c.cd/c.range));
       root.rotation.y = c.angle + (c.daze ? .14 * Math.sin(t * 6) : 0);
       const k = .658 * (c.flee > 0 ? XA(c.flee / .37) : XA((c.appear + .01) / .26));
       isBear ? root.scale.set(k * 1.42, k * 1.4, k * 1.42) : kind === 'lynx'?root.scale.setScalar(k*1.48):kind === 'jackal' ? root.scale.set(k * 1.38, k * 1.34, k * 1.38) : root.scale.set(k * 1.14, k, k);
       wolf.ring.visible = c.daze > 0 && c.live;
       wolf.ring.scale.setScalar(1 + .086 * Math.sin(t * 7));
+      if(kind==='lynx')return wolf.animate(c,dt,t,index);
       blend = Rw(blend, XA(speed / 4.8), 1 - Math.exp(-dt * 15));
       phase += dt * (.17 + speed * .098) * (isBear ? 1.12 : 1);
       wolf.sample("Idle", t + index);
@@ -18553,7 +18556,8 @@ void main() {
       mesh.instanceMatrix.needsUpdate = true;
     };
   }
-  function mf(L, A, w) {
+  function mf(L, A, w, camera = null) {
+    const frustum = camera && new pL(), proj = camera && new fw(), bounds = camera && new aQ();
     let Q = MQ(713),
       g = [],
       P = (F, B) => w && (Math.abs(B + 77) < 5 || w.some(I => (F - I.x) ** 2 + (B - I.z) ** 2 < 8)),
@@ -18586,6 +18590,7 @@ void main() {
       if (!(Math.abs(B) < 12 && Math.abs(I) < 25)) for (let G = 0; G < 3; G++) H("amber", B + 2.8 * G * EA(s + G * .18), I + 2.8 * G * RA(s + G * .18));
     }
     function f(F, B, I) {
+      if (w?.capValley && (Math.abs(F) > 28 || B < -106 || B > 14)) return;
       if (P(F, B) || A.some(G => Xw(G, {
         x: F,
         z: B
@@ -18618,6 +18623,7 @@ void main() {
       I.frustumCulled = !1, I.instanceMatrix.setUsage(kQ), L.add(I), K[F] = I;
     }
     function M(F, B, I) {
+      if (camera) frustum.setFromProjectionMatrix(proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       for (let s in K) K[s].count = 0;
       for (let s = 0; s < g.length; s++) {
         let G = g[s],
@@ -18631,6 +18637,12 @@ void main() {
         if (!E && F.started && !F.ended && Xw(G, F) < (T ? 1.27 : 1.53)) {
           dE(F, G.kind), G.revive = F.t + (T ? 16 : 26), I(G);
           continue;
+        }
+        // Culling only affects drawing. Revivals, collisions and pickups still run.
+        if (camera) {
+          bounds.center.set(G.x, 1, G.z);
+          bounds.radius = 2.6;
+          if (!frustum.intersectsSphere(bounds)) continue;
         }
         let J = K[E ? "urn" : G.kind];
         v.position.set(G.x, E ? 0 : (T ? .63 : 1.11) + .08 * EA(3 * B + s), G.z), v.scale.setScalar(E ? 1 : T ? 1.12 : .87), v.rotation.y = E ? s * .34 : T ? B * 1.9 + s : .16 * EA(s + 2 * B), v.updateMatrix(), J.setMatrixAt(J.count++, v.matrix);
@@ -19115,8 +19127,8 @@ void main() {
     }));
     w.add(I), I.layers.set(1), I.renderOrder = 10, Q.layers.enable(1);
     let s = -1;
-    function G(J) {
-      let C = J ? 1024 : 1536;
+    function G(J, cap = false) {
+      let C = cap ? (J ? 768 : 1024) : J ? 1024 : 1536;
       f !== C && (f = C, K.setSize(f, f), Cw.uniforms.px.value = 1 / f, s = -1);
     }
     function T(J, C, U) {
@@ -19125,7 +19137,7 @@ void main() {
       g.top = g.right = c, g.bottom = g.left = -c, g.updateProjectionMatrix(), H.set(J, 1, C), g.position.copy(H).addScaledVector(P, 52), g.lookAt(H), g.updateMatrixWorld();
     }
     function E(J, C = !1) {
-      Cw.uniforms.time.value = J, I.visible = Cw.uniforms.mapMode.value < .998, I.position.copy(Q.position), (C || J - s > (f === 1024 ? 1 / 19 : 1 / 25)) && (Cw.uniforms.sm.value.multiplyMatrices(g.projectionMatrix, g.matrixWorldInverse), A.setRenderTarget(K), A.setClearColor(16777215), w.overrideMaterial = v, A.render(w, g), w.overrideMaterial = null, A.setRenderTarget(null), s = J), A.render(w, Q);
+      Cw.uniforms.time.value = J, I.visible = Cw.uniforms.mapMode.value < .998, I.position.copy(Q.position), (C || J - s > (f <= 1024 ? 1 / 19 : 1 / 25)) && (Cw.uniforms.sm.value.multiplyMatrices(g.projectionMatrix, g.matrixWorldInverse), A.setRenderTarget(K), A.setClearColor(16777215), w.overrideMaterial = v, A.render(w, g), w.overrideMaterial = null, A.setRenderTarget(null), s = J), A.render(w, Q);
     }
     return {
       renderer: A,
@@ -20430,7 +20442,10 @@ void main() {
       let s = A.draw;
       if (f.visible = !!B.shield, B.shield && (f.position.set(B.x, .16, B.z), f.scale.setScalar(1 + .07 * EA(B.t * 7))), I > 0 && B.started && !B.ended) {
         B.air ? B.lastX = void 0 : v(B, B, !0);
-        for (let G of B.pursuers) G.live && v(G, B, !1);
+        for (let G of B.pursuers) {
+          if (B.chapter===6 && G.mode==='leap') G.lastX=undefined;
+          else if (G.live) v(G, B, !1);
+        }
       }
       for (; g.length > 412 || g.length && B.t - g[0].t > 3.22;) g.shift();
       for (let G of g) {
@@ -21039,7 +21054,7 @@ function capSpawn(s,e,ob){
  if(!p){e.live=false;e.again=s.t+.6;return}
  s.arrivals++;
  Object.assign(e,p,{live:true,wolf:true,angle:Math.atan2(s.x-p.x,s.z-p.z),appear:0,stun:0,daze:0,blind:0,flee:0,vx:0,vz:0,avoidance:0,lastX:undefined,rest:0,warn:0,rush:0});
- Object.assign(e,{mode:'hide',landed:false,locked:false,block:null,cd:.42+.18*e.idx,fennec:false});
+ Object.assign(e,{mode:'hide',recovering:false,landed:false,locked:false,block:null,cd:.42+.18*e.idx,fennec:false});
 }
 // Check the whole path of the cat, including its collision radius.
 function capBlock(e,dx,dz,ob){
@@ -21055,10 +21070,16 @@ function capBlock(e,dx,dz,ob){
  }
  return hit;
 }
-function capHunt(s,e,w,ob){
+function capHunt(s,e,w,ob,emit){
  e.appear+=w;e.cd-=w;
- if(e.landed){e.landed=false;e.mode='stalk';e.cd=.72;e.vx*=.33;e.vz*=.33}
- if(e.stun||e.daze||s.complete){e.mode='lost';e.cd=.15;e.vx=e.vz=0;return}
+ if(e.landed){
+   e.landed=false;
+   e.mode='stalk';e.cd=.72;e.vx*=.33;e.vz*=.33;
+ }
+ // Only a normal impact has follow-through. Spit, gas and shield still
+ // interrupt the pounce. Keep the original damage lockout throughout.
+ if(!e.stun||e.daze||e.blind||s.complete||s.cloak)e.recovering=false;
+ if((e.stun&&!e.recovering)||e.daze||s.complete){e.mode='lost';e.cd=.15;e.vx=e.vz=0;return}
  if(s.cloak||e.blind){
    e.mode='lost';e.cd=.12;
    const k=Math.exp(-6*w);e.vx*=k;e.vz*=k;
@@ -21073,10 +21094,22 @@ function capHunt(s,e,w,ob){
    const dt=Math.min(w,Math.max(0,e.cd+w));
    e.vx=18*Math.sin(e.aim);e.vz=18*Math.cos(e.aim);
    e.x+=dt*e.vx;e.z+=dt*e.vz;nI(e,.42,ob);
-   // Keep the landing frame eligible for contact.
-   if(e.cd<=0||e.vx*e.vx+e.vz*e.vz<160)e.landed=true;
+   if(e.cd<=0||e.vx*e.vx+e.vz*e.vz<160){
+     e.landed=true;e.cd=0;
+     emit?.('lynxLand',e);
+   }
    return
  }
+ if(e.recovering){
+   e.mode='recover';
+   const elapsed=3.2-e.stun;
+   const turn=Math.atan2(dx,dz)+(e.idx%2?1:-1)*1.35*TL(1-elapsed/1.6,0,1);
+   e.angle+=TL(fg(turn-e.angle),-6*w,6*w);
+   const k=1-Math.exp(-w*7),speed=TL((d-4)*1.6,-2.5,3.2);
+   e.vx+=(speed*Math.sin(turn)-e.vx)*k;e.vz+=(speed*Math.cos(turn)-e.vz)*k;
+   e.x+=w*e.vx;e.z+=w*e.vz;nI(e,.42,ob);return
+ }
+ if(e.mode==='recover'){e.mode='stalk';e.cd=.15}
  const obstacle=capBlock(e,dx,dz,ob);
  let angle=Math.atan2(dx,dz);
  if(obstacle){
@@ -21104,7 +21137,8 @@ function capHunt(s,e,w,ob){
      }
      angle=e.aim;
      if(e.cd<=0){
-       e.mode='leap';e.angle=e.aim;e.cd=e.range/18;e.locked=false;return
+       e.mode='leap';e.angle=e.aim;e.cd=e.range/18;e.locked=false;
+       emit?.('lynxLaunch',e);return
      }
    }
  }
@@ -21117,6 +21151,57 @@ function capHunt(s,e,w,ob){
 }
 // Bobcat by Poly by Google (bvsVdF1hLme), CC BY 3.0.
 // Adapted from the supplied GLB: resized texture and procedural stride.
+// Bake a small shared bank of poses in the model's native coordinates.
+// Feet move backwards at near-constant speed on contact. Fore and hind
+// pairs land separately, with a small lead between left and right paws.
+function capPoses(src){
+ const tau=2*Math.PI;
+ function pose(time,kind){
+   const run=kind==='run', jump=kind==='jump', hit=kind==='hit';
+   const a=time*tau, flex=run?Math.cos(a):0;
+   const flight=jump?Math.sin(Math.PI*time):0;
+   const load=jump?1-XA(time/.32):kind==='crouch'?1:0;
+   const recoil=hit?Math.sin(a)*.22:0;
+   const bob=run?.13*Math.sin(2*a-.7):jump?0:.045*Math.sin(a);
+   const points=new Float32Array(src.length);
+   for(let leg=0;leg<4;leg++){
+     const front=leg>=2,sign=front?1:-1;
+     const p=(time+(leg%2)*.125+(front?0:.50))%1;
+     const contact=.30, swing=uw((p-contact)/(1-contact));
+     const lift=run?Math.sin(swing*Math.PI)**2:0;
+     const step=run?(p<contact?1-2*p/contact:-Math.cos(swing*Math.PI)):0;
+     const reach=step*1.14+sign*(1.22*flight-.17*load);
+     const up=lift*.78+flight*(front?.56:.80);
+     for(let i=0;i<src.length;i+=3){
+       const x=src[i],y=src[i+1],z=src[i+2];
+       if((z>0?2:0)+(x>0?1:0)!==leg)continue;
+       const head=XA((z-1.65)/.75), tail=XA((-z-2.35)/.64)*XA(y-1.3);
+       const limb=XA((2.37-y)/.78)*XA((Math.abs(z)-.52)/.47);
+       const foot=XA((1.48-y)/1.22),joint=XA((2.22-y)/1.1)*(1-foot);
+       // Shoulder and hip follow the spine. Opposing elbow and knee
+       // bends keep the paws tucked during recovery and clear of the floor.
+       const spine=bob-.50*load-.36*(hit?1:0)-.12*flex*Math.tanh(z*1.4)
+         +.08*flex*(1-Math.min(1,Math.abs(z)/2))-.18*flight*Math.tanh(z*1.4);
+       const fold=.46*lift+.35*load+.24*flight;
+       const bend=joint*(.47*reach-sign*fold)+foot*reach;
+       const pitch=head*(.12*load+recoil+.065*flex+.05*Math.sin(a));
+       points[i]=x+(1-limb)*(head*recoil+tail*.27*Math.sin(a)+.05*flex);
+       points[i+1]=y+spine*(1-limb*foot)+limb*(foot*up+joint*up*.42)
+                    -pitch*(z-1.65)+tail*.17*Math.sin(a+.5);
+       points[i+2]=z+limb*bend+(1-limb)*z*(.06*flex+.08*flight-.04*load)
+                    +pitch*(y-2.65);
+     }
+   }
+   return points;
+ }
+ function clip(kind,n){
+   const frames=[];
+   for(let i=0;i<=n;i++)frames.push(pose(i/n,kind));
+   return frames;
+ }
+ return {idle:clip('idle',6),run:clip('run',24),jump:clip('jump',8),
+         crouch:pose(0,'crouch'),hit:clip('hit',10)};
+}
 let capAsset;
 function capCat(parent){
  const root=hA(parent),body=hA(root);
@@ -21133,54 +21218,126 @@ function capCat(parent){
    const mat=new iw({
      uniforms:{...Cw.uniforms,coatTex:{value:texture}},
      vertexShader:'varying vec2 coatUV;\n'+Cw.vertexShader.replace('rgb=color;', 'coatUV=uv;rgb=vec3(1.);'),
-     fragmentShader:'varying vec2 coatUV;uniform sampler2D coatTex;\n'+Cw.fragmentShader.replace('vec3 base=rgb;', 'vec3 base=texture2D(coatTex,coatUV).rgb;')
+     fragmentShader:'varying vec2 coatUV;uniform sampler2D coatTex;\n'+Cw.fragmentShader
+       .replace('vec3 n=normalize(wn)', 'vec3 n=normalize(cross(dFdx(w),dFdy(w)))')
+       .replace('vec3 base=rgb;', 'vec3 base=texture2D(coatTex,coatUV).rgb;')
    });
-   capAsset={geo,mat};
+   capAsset={geo,mat,poses:capPoses(geo.attributes.position.array)};
  }
- const geo=capAsset.geo.clone(),mesh=new kw(geo,capAsset.mat);
+ const geo=new ow(),mesh=new kw(geo,capAsset.mat);
  body.add(mesh);mesh.scale.setScalar(.49);
- const src=capAsset.geo.attributes.position.array,pos=geo.attributes.position,legs=[[],[],[],[]];
- for(let i=0;i<src.length;i+=3){
-   const y=src[i+1],z=src[i+2];
-   if(y<1.94&&Math.abs(z)>.58)legs[(z>0?2:0)+(src[i]>0?1:0)].push(i);
- }
- geo.computeBoundingSphere();geo.boundingSphere.radius+=.9;
- const trail=hA(root.parent);
+ const base=capAsset.geo, poses=capAsset.poses;
+ const pos=base.attributes.position.clone();
+ pos.setUsage(kQ);
+ geo.setAttribute('position',pos);
+ geo.setAttribute('normal',base.attributes.normal);
+ geo.setAttribute('uv',base.attributes.uv);
+ geo.setIndex(base.index);
+ geo.computeBoundingSphere();geo.boundingSphere.radius+=2;
+ // Keep the cue on the ground. Space individual paw prints without
+ // stretching their toes or drawing the warning into the far distance.
+ const trail=hA(parent),prints=[];
  for(let j=0;j<6;j++){
- const x=j%2?.18:-.18,z=j*.16+.13;
- BL(trail,'9b3029',x,.058,z,.155,.024,.026,7,4);
- for(let k=-1;k<=1;k++)BL(trail,'ee5429',x+k*.094,.059,z+.036-Math.abs(k)*.008,.05,.023,.011,6,4)
+   const pad=hA(trail,j%2?.16:-.16,.065,0);
+   BL(pad,'9b3029',0,0,0,.145,.026,.13,6,3);
+   for(let k=-1;k<=1;k++)BL(pad,'ee5429',k*.10,.008,.165-Math.abs(k)*.035,.049,.024,.065,5,3);
+   sw(pad).layers.set(1);prints.push(pad);
  }
- sw(trail);trail.visible=false;
-
- return {root,trail,body,sample(name,t,b=0){
-   if(name==='Idle_HitReact_Left'){body.rotation.x=.18*b;return}
-   if(name==='Idle'&&this.running){this.running=false;return}
-   this.running=name==='Gallop';
-   const phase=t*2*Math.PI;
-   body.position.y=(.016+.055*b)*Math.sin(phase*2);
-   body.rotation.x=.04*b*Math.sin(phase);
-   for(let k=0;k<4;k++){
-     const a=phase+(k===0?0:k===1?3.45:k===2?3.14:.31);
-     const swing=.38*b*Math.sin(a),lift=.34*b*Math.max(0,Math.cos(a));
-     for(const i of legs[k]){
-       const dy=1.94-src[i+1];
-       pos.array[i+2]=src[i+2]+dy*swing;
-       pos.array[i+1]=src[i+1]+dy*lift;
+ trail.visible=false;
+ const dst=pos.array;
+ function sample(clip,t,weight=1){
+   const n=clip.length-1,frame=uw(t)*n,idx=Math.min(n-1,Math.floor(frame)),frac=frame-idx;
+   const a=clip[idx],b=clip[idx+1];
+   for(let i=0;i<dst.length;i++){
+     const p=a[i]+(b[i]-a[i])*frac;
+     dst[i]+=weight*(p-dst[i]);
+   }
+ }
+ let stride=0,blend=0,landing=0,wasAir=false,hitTime=0,prevX,prevZ;
+ function animate(c,dt,t,index){
+   const speed=Math.hypot(c.vx,c.vz), stunned=c.daze>0||(c.stun>0&&!c.recovering);
+   const air=c.mode==='leap'&&!stunned&&c.live;
+   const warn=c.mode==='mark'&&!stunned&&c.live;
+   const phase=air?uw(1-c.cd*18/c.range):0;
+   const height=air?4*phase*(1-phase)*Math.min(.85,c.range*.16):0;
+   trail.visible=warn;
+   if(warn){
+     trail.position.set(c.x,0,c.z);trail.rotation.y=c.aim;
+     const n=TL(Math.floor(c.range/.64),2,prints.length);
+     for(let i=0;i<prints.length;i++){
+       prints[i].visible=i<n;
+       prints[i].position.z=(i+1)*c.range/n;
      }
    }
+   if(c.appear<=dt+.001||prevX===undefined){
+     landing=blend=hitTime=0;stride=index*.13;wasAir=false;
+   }else if(!air&&!wasAir){
+     const dx=c.x-prevX,dz=c.z-prevZ;
+     const direction=dx*Math.sin(c.angle)+dz*Math.cos(c.angle)<0?-1:1;
+     stride=(1+stride+direction*Math.min(dt*17,Math.hypot(dx,dz))/3.75)%1;
+   }
+   prevX=c.x;prevZ=c.z;
+   if(wasAir&&!air)landing=.19;
+   else landing=Math.max(0,landing-dt);
+   wasAir=air;
+   blend=Rw(blend,stunned||air?0:XA(speed/5),1-Math.exp(-dt*19));
+   hitTime=stunned?hitTime+dt:0;
+   const load=warn?XA(1-c.cd/.46):(c.mode==='hide'&&c.live ? .72*XA(c.cd/.24) : 0);
+   const compression=landing>0?Math.sin(landing/.19*Math.PI)*.78:0;
+   if(air)sample(poses.jump,phase);
+   else{
+     sample(poses.idle,(t*.73+index*.21)%1);
+     if(blend>.005)sample(poses.run,stride,blend);
+     const squat=Math.max(load,compression);
+     if(squat>0)for(let i=0;i<dst.length;i++)dst[i]+=(poses.crouch[i]-dst[i])*squat;
+     if(stunned)sample(poses.hit,(hitTime*1.65)%1,Math.min(1,hitTime*14,Math.max(c.stun,c.daze)*5));
+   }
    pos.needsUpdate=true;
- }}
+   body.position.y=height;
+   body.rotation.x=air?-.15*Math.sin(tau*phase):0;
+   body.rotation.z=stunned?.09*Math.sin(hitTime*12):0;
+   // The contact shadow stays on the floor while the body rises.
+   shadow.material.opacity=.65-height*.38;
+   shadow.scale.setScalar(1-height*.22);
+ }
+ const tau=2*Math.PI,shadow=xI(root,0,0,0,1.12,2.06,.65);
+ return {root,body,trail,animate};
 }
 function capMap(stage,parent){
  const seed=MQ(614),near=[],reserve=[],painters=[],inPool=(x,z,pad)=>capWells.some(([a,b])=>Math.hypot(x-a,z-b)<1.6+pad);
- const floor=new Ww(156,260,104,176);floor.rotateX(-Math.PI/2);
+ // Keep the same world coordinates. Three can now reject separate pieces
+ // of ground cover and cliff instead of drawing the entire valley at once.
+ function tiles(size, material, layer){
+   const groups=new Map();
+   function at(x,z){
+     const key=Math.floor(x/size)*1024+Math.floor(z/size);
+     if(!groups.has(key))groups.set(key,hA(parent));
+     return groups.get(key);
+   }
+   function finish(){
+     for(const part of groups.values()){
+       const mesh=sw(part);
+       mesh.material=material;
+       mesh.layers.set(layer);
+       mesh.geometry.computeBoundingSphere();
+     }
+     groups.clear();
+   }
+   return {at,finish};
+ }
+ // Most of this plane never enters even the panoramic camera.
+ const floor=new Ww(104,214,56,112);floor.translate(0,46,0);floor.rotateX(-Math.PI/2);
  const bed=ew(parent,floor,(x,y,z)=>{
  let n=.46+.2*Math.sin(.42*x+.3*z)+.14*Math.cos(.6*z-.27*x)+.08*Math.cos(1.6*x+z);
  return bw(bw('c6805b','edbc87',n),'f7ce99',XA((3.4-Math.abs(x-capPath(z))+.32*Math.sin(z*2+x))/1.65)*.81)
  });bed.material=stage.surface(1);bed.layers.set(1);
  // Open a soft, stippled sight line without moving scenery or its shadow.
  const sight=stage.surface(0),focus=vQ();
+ // Four taps on the large static surfaces. Characters keep the full shader.
+ for(const mat of [sight,bed.material]){
+   mat.fragmentShader=mat.fragmentShader.replace(/float v=cmp[\s\S]*?return mask\*v\*\.1;/,
+     'return .25*mask*(cmp(vec2(-.8,-.4),d)+cmp(vec2(.4,-.8),d)+cmp(vec2(.8,.4),d)+cmp(vec2(-.4,.8),d));');
+ }
  sight.uniforms.capFocus={value:focus};
  sight.fragmentShader='uniform vec3 capFocus;\n'+sight.fragmentShader.replace('void main(){',`void main(){
    vec3 ray=normalize(cameraPosition-capFocus),offset=w-capFocus;
@@ -21218,8 +21375,9 @@ function capMap(stage,parent){
  if(!inPool(x,z,r)&&!CAP_STOPS.some(p=>Math.hypot(x-p.x,z-p.z-1)<r+4))tower(x,z,r,4.4+seed()*4.2,j%3===1);
  }
  for(let side of [-1,1])for(let j=0;j<18;j++)tower(side*(16+seed()*6),7-j*6.5,2.3+seed(),6+seed()*7,j%3===0);
- const rim=hA(parent);
+ const cliffs=tiles(18,sight,0);
  function cliff(x,z,side){
+   const rim=cliffs.at(x,z);
    const h=(z>13?1.8:4.6)+seed()*1.5;
    for(const [y,r,c] of [[.28,1,'ad6246'],[.62,.89,'cd825d'],[.82,.8,'e7a676'],[.94,.72,'f4c18b']]){
      const m=Jw(rim,c,x,h*y,z,3.8*r,h*(y===.28?.65:.33),4.35*r,9);
@@ -21228,18 +21386,23 @@ function capMap(stage,parent){
  }
  for(let j=-110;j<=18;j+=6)for(const sign of [-1,1])cliff(sign*31,j,true);
  for(let j=-30;j<=30;j+=6){cliff(j,-109,false);cliff(j,17,false)}
- sw(rim).material=sight;
- const brush=hA(parent);
+ cliffs.finish();
+ const cover=tiles(14,Cw,1);
  for(let j=0;j<490;j++){
  const z=12-seed()*124,x=seed()*54-27;if(Math.abs(x-capPath(z))<2.7)continue;
+ const brush=cover.at(x,z);
  if(j%4===0)rpPlace(brush,'Wildflower',x,.01,z,.5+seed()*.5,seed()*6);else BL(brush,j%3?'b17a56':'929053',x,.09,z,.08+seed()*.29,.09+seed()*.18,.23,6,3)
  }
  for(const [x,z] of capWells){
+ const brush=cover.at(x,z);
  Jw(brush,'a86646',x,.06,z,1.62,.12,1.73);Jw(brush,'f3cc95',x,.13,z,1.5,.09,1.57);Jw(brush,'34bfbb',x,.19,z,1.32,.04,1.36,28);
  for(let i=0;i<8;i++){let a=i*.78;BL(brush,'e1b381',x+1.5*Math.cos(a),.18,z+1.5*Math.sin(a),.29,.22,.24,7,4)}
  }
- sw(brush).layers.set(1);
+ cover.finish();
  const balloons=[];
+ const mat=stage.surface(0);
+ mat.transparent=true;mat.depthWrite=false;
+ mat.fragmentShader=mat.fragmentShader.replace('min(fog,.96)),1.);','min(fog,.96)),.37);');
  for(let i=0;i<13;i++){
  const balloon=hA(parent),colors=i%2?['d93d2d','ffbd32']:['109d9d','d94330'];
  const prof=[[1,.32],[1.35,.46],[2.3,1.26],[3.3,1.77],[4.15,1.86],[4.93,1.57],[5.49,.93],[5.7,.03]];
@@ -21252,9 +21415,9 @@ function capMap(stage,parent){
  for(let k of [-1,1])for(let j of [-1,1])mA(balloon,'49332c',k*.24,.6,j*.24,.04,1,.04,0);
  mA(balloon,'955335',0,.15,0,.66,.49,.66,.05);mA(balloon,'ffcf86',0,.35,0,.72,.09,.72,0);
  Jw(balloon,'ffce6b',0,1.13,0,.43,.17,.34);
- sw(balloon).material=sight;
+ const envelope=sw(balloon);envelope.material=sight;envelope.layers.set(1);
  const shadow=BL(parent,'544051',0,.041,0,3.46,.02,3.08,36,5);
- let mat=stage.surface(0);mat.transparent=true;mat.depthWrite=false;mat.fragmentShader=mat.fragmentShader.replace('min(fog,.96)),1.);','min(fog,.96)),.37);');shadow.material=mat;shadow.layers.set(1);
+ shadow.material=mat;shadow.layers.set(1);
  balloons.push({balloon,shadow})
  }
  const marker=pw(parent,'34fff5',0,.13,0,1,.088,36,5);marker.rotation.x=Math.PI/2;
@@ -21316,7 +21479,7 @@ function capMap(stage,parent){
     const goalPoint = idx => idx === 3 ? exitAt && {x: exitAt.x, z: exitAt.z, radius: 2.2} : CAP_STOPS[idx] && {x: CAP_STOPS[idx].x, z: CAP_STOPS[idx].z + 3.1, radius: CAP_STOPS[idx].radius};
     const stops=CAP_STOPS.map(t=>({x:t.x,z:t.z+3.1,radius:t.radius}));
     stops.capValley=true;
-    const loot=mf(parent,reserve,stops);
+    const loot=mf(parent,reserve,stops,stage.camera);
     return {
       reset() {
         loot.reset();
@@ -21341,7 +21504,19 @@ function capMap(stage,parent){
       goalPoint,
       around(s) {
         near.length = 0;
-        for (let stone of reserve) if (!stone.open) near.push(stone);
+        // Include remote pursuers and projectiles as well as the player.
+        for(const stone of reserve){
+          if(stone.open)continue;
+          const reach=29+stone.r;
+          if(Math.abs(stone.x-s.x)<reach && Math.abs(stone.z-s.z)<reach){
+            near.push(stone);continue;
+          }
+          for(const c of s.pursuers){
+            if((c.live||c.flee>0)&&Math.abs(c.x-stone.x)<reach&&Math.abs(c.z-stone.z)<reach){
+              near.push(stone);break;
+            }
+          }
+        }
         return near;
       },
       update(s, t, collect) {
@@ -22326,9 +22501,12 @@ function capMap(stage,parent){
       let X = gQ.clientWidth,
         vA = gQ.clientHeight;
       L.camera.aspect = X / vA;
-      let WA = N() ? .58 : 1.18,
+      let cap = I.chapter === 6, WA = N() ? .58 : cap ? .78 : 1.18,
         Aw = oQ(window.devicePixelRatio || 1, LA, Math.sqrt(WA * 1e6 / X / vA));
-      L.economy(N()), L.renderer.setPixelRatio(Aw), L.renderer.setSize(X, vA, !1), UA = !0;
+      L.economy(N(),cap);
+      if(L.renderer.getPixelRatio() !== Aw)L.renderer.setPixelRatio(Aw);
+      if(qf.width!==Math.floor(X*Aw)||qf.height!==Math.floor(vA*Aw))L.renderer.setSize(X,vA,!1);
+      UA = !0;
     }
     function _A(X) {
       X > 190 || X < 1 || N() || (Gw = Rw(Gw, X, .06), Gw > 25 ? (kA += X, OA = 0) : Gw < 18.2 && (kA = 0, OA += X), kA > 1360 && LA > 1 && (LA = Yw(1, LA - .18), kA = 0, Vw()), OA > 5400 && LA < 1.72 && (LA = oQ(1.72, LA + .08), OA = 0, Vw()));
@@ -22398,6 +22576,7 @@ function capMap(stage,parent){
         appear: 1,
         again: 0
       }))) : (F.reset(), M.reset()), i(), aA.play("start");
+      Vw();
     }
     function $() {
       t(), C(), h = "back", i();
@@ -22484,10 +22663,12 @@ function capMap(stage,parent){
       (I.spinTime || ca !== null) && (X.x = I.x + EA(ca ?? I.angle) * 1.42, X.z = I.z + RA(ca ?? I.angle) * 1.42), mE(I, X, ca) ? (GL(cA, "spit"), aA.play("spit", .42), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
     }
     function FA(X, vA) {
+      if(X==="lynxLaunch")M.burst("dirt",vA.x-.78*EA(vA.aim),.09,vA.z-.78*RA(vA.aim),4,1.35);
+      if(X==="lynxLand")M.burst("dirt",vA.x+.64*EA(vA.aim),.11,vA.z+.64*RA(vA.aim),6,1.7);
       if (X === "eagleAim") aA.play("lip", .28), globalThis.rpMusicFx && globalThis.rpMusicFx.cry && globalThis.rpMusicFx.cry(Math.max(-.7, Math.min(.7, (vA.x - I.x) / 9)), .3);
       if (X === "eagleMiss") M.burst("dirt", vA.tx, .2, vA.tz, 12, 2.2), aA.play("step", .6);
       if (X === "gust") I.notice < .4 && (I.notice = 1.4, I.toast = "RÜZGÂR  ·  " + (vA.windX > 0 ? "SAĞA" : "SOLA") + " İTİYOR");
-      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter===6?"VAŞAK KAÇTI":I.chapter === 5 ? "ÇAKAL KA\xC7TI" : I.chapter === 4 ? "KARTAL KA\xC7TI" : I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter===6?"VAŞAK KAÇTI":I.chapter === 5 ? "ÇAKAL" : I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
+      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter===6?"VAŞAK KAÇTI":I.chapter === 5 ? "ÇAKAL KA\xC7TI" : I.chapter === 4 ? "KARTAL KA\xC7TI" : I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter===6?"VAŞAK":I.chapter === 5 ? "ÇAKAL" : I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
     }
     function q(X) {
       if (I.complete) return;
@@ -23241,7 +23422,7 @@ function capMap(stage,parent){
       I.toast = 'BALON GÖLGESİNDE SAKLAN';
       I.notice = 3;
       I.complete = false;
-      // cakal surusu: 5 cakal, birbirine yakin zamanda gelir
+      // Three lynxes enter at 3, 9 and 15 seconds.
       I.pursuers.forEach((hunter, index) => Object.assign(hunter, {
         live: false,
         wolf: true,
