@@ -1,0 +1,6 @@
+// Bolumler eskisiyle ayni mi: ayni rastgelelikle iki sayfayi yan yana kosturur.  node ayni.cjs ESKI YENI [bolumler]
+const H=require('./har.cjs');const [,,O,N,l='1,2,3,4,5,6,7,8']=process.argv;
+const B={1:['chooseDesert'],2:['chooseValley'],3:['chooseSnow','startSnow'],4:['choosePlateau','startPlateau'],5:['chooseSalt','startSalt'],6:['chooseCap','startCap'],7:['chooseKara','startKara'],8:['chooseSon','startSon']};
+const run=async(f,c)=>{const g=await H(f);g.step(16.7,3);for(const b of B[c])g.click(b);g.run(1.3);g.seed(11);const out=[];const K=(t,c)=>g.W.dispatchEvent(new g.W.KeyboardEvent(t,{code:c,cancelable:true}));
+ const keys=['KeyW','KeyA','KeyW','KeyD','KeyS'];for(let i=0;i<25;i++){const k=keys[i%5];K('keydown',k);if(i%3===0)K('keydown','Space');g.run(1);K('keyup','Space');K('keyup',k);const I=g.W.__I;out.push([I.chapter,I.x,I.z,I.life,I.kills,I.t,I.ended,...I.pursuers.map(p=>[p.x,p.z,p.live])])}return JSON.stringify([out,g.errs])};
+(async()=>{let bad=0;for(const c of l.split(',')){const [a,b]=await Promise.all([run(O,c),run(N,c)]);if(a!==b){bad++;const p=JSON.parse(a)[0],q=JSON.parse(b)[0],i=p.findIndex((v,i)=>JSON.stringify(v)!==JSON.stringify(q[i]));console.log('saniye',i,JSON.stringify(p[i]),'\n',JSON.stringify(q[i]))}console.log(c,a===b?'ayni':'FARKLI',a.length,a.slice(-40))}process.exit(bad?1:0)})();
