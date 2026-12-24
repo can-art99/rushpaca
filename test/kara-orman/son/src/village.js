@@ -1,25 +1,3 @@
-const SON_STORM=["454f66","2b3247","8fe3ff","1d2233","fff6e2"],SON_FLASH=["b9c6da","8d9ab5","e9fbff","5b6680","ffffff"];
-// Ayinin cizimi: iki ayak ustune kalkma, hucum egimi, firtina halkalari; firtina dininca kucuk, sakin bir ayi kalir.
-function sonBear(m,c,t,dt,root){
- if(!m.storm){
-   const g=hA(root);
-   for(let i=0;i<3;i++)for(let j=0;j<7;j++){const a=j*.9+i*2,r=1.35+i*.22;const b=BL(g,['9fb4cf','c8d8ea','7c90ad'][i],Math.sin(a)*r,.35+i*.62,Math.cos(a)*r*1.15,.1+.03*(j%3),.05,.24,6,3);b.rotation.y=a+1.57}
-   m.storm=g;sw(g);m.rear=0;m.lit=false;
- }
- const want=c.mode==='rear'?XA((c.cd>.16?1:c.cd/.16)*1.1):c.mode==='intro'&&c.cd<2.1&&c.cd>.8||c.mode==='roar'&&c.cd>.5?.8:0;
- m.rear+=(want-m.rear)*(1-Math.exp(-dt*(want<m.rear?26:7)));
- const s=1-.52*(c.shrink||0),k=.658*3.05*s*(c.flee>0&&!c.live?XA(c.flee/.4):XA((c.appear+.01)/.5));
- root.rotation.order='YXZ';root.scale.setScalar(k);
- root.position.y=.017+m.rear*1.15*s;root.rotation.x=-.78*m.rear+(c.mode==='charge'?.07:0);
- root.rotation.z=c.daze>0?.1*Math.sin(t*5):c.mode==='fall'?.05*Math.sin(t*9)*(1-(c.shrink||0)):0;
- if(c.mode==='mark')root.position.x+=.05*Math.sin(t*41);
- m.storm.visible=!(c.shrink>.5)&&c.mode!=='calm';m.storm.rotation.y=-t*(c.daze>0?.8:3.4);m.storm.scale.setScalar(1+.05*Math.sin(t*6));
- const lit=c.hurt>0;if(lit!==m.lit){m.lit=lit;m.swap(lit?SON_FLASH:SON_STORM)}
- if(c.shrink>0&&!m.clean){m.clean=true;m.swap(["9a6b47","6f4a31","141019","2c2430","fff6e2"])}
- const lane=m.trail;lane.visible=c.live&&c.mode==='mark';
- if(lane.visible){lane.position.set(c.x,.06,c.z);lane.rotation.y=c.aim||0;lane.scale.set(1.75*(c.cd>.3?.88+.08*Math.sin(t*18):1),1,(c.range||10)/9.4)}
- m.ring.visible=c.daze>0&&c.live;
-}
 function sonFamily(parent,x,z,look,scale,angle){
  const mix=(c,to,k)=>{let o='';for(let i=0;i<6;i+=2)o+=Math.round(parseInt(c.substr(i,2),16)*(1-k)+parseInt(to.substr(i,2),16)*k).toString(16).padStart(2,'0');return o};
  const pal=sL.hero.palette.map(c=>{
@@ -90,7 +68,7 @@ function sonMap(stage,parent){
  for(let j=0,n=0;j<300&&n<34;j++){const x=seed()*48-24,z=8-seed()*112;if(!free(x,z,1))continue;n++;seed()<.45?poplar(x,z,.9+seed()*.4):orchard(x,z,.85+seed()*.35)}
  for(let z=15;z>-110;z-=3.7)for(const s of [-1,1]){poplar(s*(26.5+seed()*1.2),z+seed()*2,1+seed()*.5);if(seed()<.6)orchard(s*(30+seed()),z,1.1)}
  for(let x=-26;x<=26;x+=3.4){poplar(x,-109+seed()*1.5,1.1+seed()*.5);orchard(x+1.5,16+seed(),.8)}
- // meydandaki dikili taslar: ayi bunlara carpinca sersemler
+ // meydandaki dikili taslar: orangutan bunlara carpinca sersemler
  for(const [x,z] of SON_STONES){
    const o=hA(big.at(x,z),x,0,z);o.rotation.y=seed()*.6-.3;
    mA(o,'8f8a80',0,1.25,0,1.35,2.5,1.05,.12).rotation.z=seed()*.1-.05;mA(o,'a39d90',0,2.5,0,1.05,.35,.85,.1);
@@ -191,15 +169,15 @@ function sonMap(stage,parent){
  sw(wall);wall.visible=false;
  const rings=[0,1].map(()=>{const g=hA(parent),a=pw(g,'ff7a48',0,.14,0,1,.045,56,4),b=pw(g,'fff0c4',0,.2,0,.955,.018,56,4);a.rotation.x=b.rotation.x=Math.PI/2;g.visible=false;return g});
  const slamMark=pw(parent,'ff5a3c',0,.1,0,1.9,.1,36,5);slamMark.rotation.x=Math.PI/2;slamMark.visible=false;
- const bolts=[0,1,2,3].map(()=>{const g=hA(parent),r=pw(g,'8fe3ff',0,.1,0,1.7,.09,34,5),c=pw(g,'fff6d8',0,.11,0,1,.06,30,4),f=hA(g);r.rotation.x=c.rotation.x=Math.PI/2;
-   let px=0,pz=0;for(let k=0;k<6;k++){const nx=k===5?0:(k%2?.5:-.5),m=mA(f,k%2?'dff6ff':'a9e6ff',(px+nx)/2,8.4-k*1.5,0,.24,1.75,.24,0);m.rotation.z=Math.atan2(px-nx,1.5)*-1;px=nx}
-   sw(f);g.visible=false;return {g,c,f}});
+ // atilan yumaklar: kirmizi halka dusecegi yeri, icindeki halka kalan sureyi gosterir
+ const bolts=[0,1,2,3].map(()=>{const g=hA(parent),r=pw(g,'ff5a3c',0,.1,0,1.7,.1,34,5),c=pw(g,'fff0c4',0,.11,0,1,.06,30,4),f=hA(parent);r.rotation.x=c.rotation.x=Math.PI/2;
+   const y=APE_THREADS.map(k=>{const o=hA(f);sonYarn(o,k,.62);return o});g.visible=f.visible=false;return {g,c,f,y}});
  const goalPoint=i=>i<3?{x:SON_STOPS[i].x,z:SON_STOPS[i].z+3.1,radius:2.8}:i===3?{x:0,z:-79,radius:3}:i===5?{x:0,z:-96.2,radius:2.4}:{x:A.x,z:A.z,radius:0};
  const stops=[...SON_STOPS.map(t=>({x:t.x,z:t.z+3.1})),{x:0,z:-96}];stops.capValley=true;
  const loot=mf(parent,reserve,stops,stage.camera);
  return {
    family:{mother,father},
-   reset(){loot.reset();shown=-1;mother.root.visible=father.root.visible=last.visible=wall.visible=false;for(const r of rings)r.visible=false;for(const b of bolts)b.g.visible=false},
+   reset(){loot.reset();shown=-1;mother.root.visible=father.root.visible=last.visible=wall.visible=false;for(const r of rings)r.visible=false;for(const b of bolts)b.g.visible=b.f.visible=false},
    goalPoint,
    around(s){
      near.length=0;
@@ -235,7 +213,7 @@ function sonMap(stage,parent){
      rings.forEach((g,i)=>{const q=fight&&b.waves[i];g.visible=!!q;if(q){g.position.set(q.x,0,q.z);g.scale.set(q.r,1,q.r)}});
      const e=s.pursuers[4];slamMark.visible=fight&&e.mode==='rear';
      if(slamMark.visible){slamMark.position.set(e.x+1.2*Math.sin(e.angle),.1,e.z+1.2*Math.cos(e.angle));slamMark.scale.setScalar(.7+.35*XA(1-e.cd))}
-     bolts.forEach((o,i)=>{const q=fight&&b.bolts[i];o.g.visible=!!q;if(q){o.g.position.set(q.x,0,q.z);o.c.visible=q.t>0;o.c.scale.setScalar(Math.max(.05,1.6*q.t/1.05));o.f.visible=q.t<=0&&q.t>-.2}});
+     bolts.forEach((o,i)=>{const q=fight&&b.bolts[i];o.g.visible=!!q&&q.t>0;o.f.visible=!!q;if(q){const u=TL(1-q.t/1.05,0,1),k=q.t>0?1:Math.max(.02,1+q.t/.28);o.g.position.set(q.x,0,q.z);o.c.scale.setScalar(Math.max(.05,1.6*q.t/1.05));o.f.position.set(q.x0+(q.x-q.x0)*u,4.9*(1-u)+.55*u+4.2*u*(1-u)*2-(1-k)*.4,q.z0+(q.z-q.z0)*u);o.f.scale.set(q.t>0?1:1.25*k,q.t>0?1:.55*k,q.t>0?1:1.25*k);o.f.rotation.set(t*7,0,t*4);o.y.forEach((m,j)=>m.visible=j===q.c)}});
      echoRing(s,t);
      const point=goalPoint(s.tents);
      beam.visible=s.echo>0&&!fight&&!s.complete;

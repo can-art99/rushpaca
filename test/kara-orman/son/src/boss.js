@@ -1,11 +1,11 @@
-// ---- 08 ANNEMIN TEZGAHI: karisik hayvan dalgalari ve Firtina Ayisi ----
+// ---- 08 ANNEMIN TEZGAHI: karisik hayvan dalgalari ve Firtina Orangutani ----
 const SON_STOPS=[
  {x:-7,z:-17,radius:2.8,name:'KÖY ÇEŞMESİ',foes:'TİLKİ VE KURT',need:4},
  {x:7,z:-38,radius:2.8,name:'BOYAHANE',foes:'ÇAKAL VE DOMUZ',need:5},
  {x:-7,z:-58,radius:2.8,name:'YÜN AMBARI',foes:'VAŞAK, AYI, KARTAL',need:5}];
 // Her takipci sirasinin durak basina hayvani; boss asamalarinda cagrilanlar en sonda.
 const SON_KINDS=[['fox','jackal','lynx'],['wolf','boar','bear'],['fox','jackal','eagle']];
-const SON_NAMES={fox:'TİLKİ',wolf:'KURT',jackal:'ÇAKAL',boar:'DOMUZ',lynx:'VAŞAK',bear:'AYI',eagle:'KARTAL',boss:'FIRTINA AYISI'};
+const SON_NAMES={fox:'TİLKİ',wolf:'KURT',jackal:'ÇAKAL',boar:'DOMUZ',lynx:'VAŞAK',bear:'AYI',eagle:'KARTAL',boss:'ORANGUTAN'};
 const SON_ARENA={x:0,z:-87,r:12.6},SON_STONES=[[-6.4,-81.6],[6.4,-81.6],[-6.4,-92],[6.4,-92]];
 const SON_WELLS=[[-10.6,-14.6],[11,-34.5],[-11,-55.5],[-10.4,-86.8],[10.4,-86.8]];
 const sonPath=z=>z<-66?0:3.6*Math.sin(-.085*z)*Math.min(1,(z+72)/8);
@@ -53,14 +53,14 @@ function sonHurt(s,e,emit){
  if(!s.life)s.ended=true;
  return true;
 }
-// ---- Firtina Ayisi ----
-// Asama 1: yere vurma (dalganin ustunden zipla) ve hucum (tasa carptir). 2: cakal cagirir. 3: yildirim, vasak ve kartal.
-const BOSS_PLAN=[['slam','mark'],['mark','slam','mark'],['bolt','mark','slam']];
+// ---- Firtina Orangutani: annenin ipliklerini calip ustune dolamis ----
+// Asama 1: yere vurma (dalganin ustunden zipla) ve hucum (tasa carptir). 2: ikiser yumak atar, cakal cagirir. 3: dorder yumak, vasak ve kartal.
+const BOSS_PLAN=[['slam','mark'],['bolt','mark','slam','mark'],['bolt','mark','slam']],BOSS_BALLS=[2,2,4];
 function bossStart(s,emit){
  const e=s.pursuers[4];
  s.tents=4;s.boss={hp:SON_HP,phase:0,step:0,waves:[],bolts:[],id:0};s.life=3;s.immune=3.6;s.music=9;
  s.pursuers.forEach(o=>{if(o!==e){o.live=false;o.again=Infinity;o.want=null}});
- Object.assign(e,{kind:'boss',boss:true,live:true,wolf:true,fennec:false,x:0,z:-96.6,y:0,vx:0,vz:0,angle:0,appear:0,stun:0,daze:0,blind:0,flee:0,rest:0,aim:0,mode:'intro',cd:2.9,shrink:0,hurt:0,again:Infinity});
+ Object.assign(e,{world:s,kind:'boss',boss:true,live:true,wolf:true,fennec:false,x:0,z:-96.6,y:0,vx:0,vz:0,angle:0,appear:0,stun:0,daze:0,blind:0,flee:0,rest:0,aim:0,mode:'intro',cd:2.9,shrink:0,hurt:0,again:Infinity});
  emit('bossStart',e);
 }
 function bossCall(s,kinds){kinds.forEach((k,i)=>{const e=s.pursuers[i?2:0];if(k&&!e.live){e.want=k;e.again=s.t+.5+i*.9}})}
@@ -109,9 +109,10 @@ function bossHunt(s,e,w,ob,emit){
    stop();face(3);
    if(e.cd<=0){
      const n=b.volley++;
-     if(n<4){
+     if(n<BOSS_BALLS[ph]){
        const lead=n%2?.9:.2,q=Math.random()*6.28,o=n%2?.6:1.6;
-       b.bolts.push({x:s.x+s.vx*lead+Math.sin(q)*o,z:s.z+s.vz*lead+Math.cos(q)*o,t:1.05,id:b.id++});e.cd=.55;
+       const rx=Math.cos(e.angle),rz=-Math.sin(e.angle),fx=Math.sin(e.angle),fz=Math.cos(e.angle);
+       b.bolts.push({x:s.x+s.vx*lead+Math.sin(q)*o,z:s.z+s.vz*lead+Math.cos(q)*o,x0:e.x+rx*.6+fx*2.2,z0:e.z+rz*.6+fz*2.2,c:n%3,t:1.05,id:b.id++});e.cd=.55;emit('bossThrow',e);
      }else{e.mode='rest';e.cd=.9}
    }
    return;
@@ -122,7 +123,7 @@ function bossHunt(s,e,w,ob,emit){
    const plan=BOSS_PLAN[ph],next=plan[b.step++%plan.length];
    if(next==='mark'&&d<3.4){b.step--;e.cd=.35;return}
    if(next==='slam'){e.mode='rear';e.cd=[1.05,.95,.85][ph];emit('bossRear',e)}
-   else if(next==='bolt'){e.mode='bolt';e.cd=.7;b.volley=0;emit('bossBolt',e)}
+   else if(next==='bolt'){e.mode='bolt';e.cd=.75;b.volley=0;b.throws=BOSS_BALLS[ph];emit('bossBolt',e)}
    else{e.mode='mark';e.cd=[1.05,.95,.85][ph];e.aim=Math.atan2(dx,dz);e.range=10;emit('boarMark',e)}
  }
 }
@@ -164,6 +165,7 @@ function sonTick(s,w,emit,ob){
  if(s.tents===5){
    s.calm+=w;e.hurt=0;
    if(s.calm>1.3)e.shrink=XA((s.calm-1.3)/1.6);
-   if(s.calm>3.2&&e.live){e.mode='calm';e.live=false;e.flee=1.42;e.exitAngle=-2.2;emit('bossLeave',e)}
+   if(s.calm>3.2&&e.live){e.mode='calm';e.live=false;e.from={x:e.x,z:e.z,a:e.angle};emit('bossLeave',e)}
+   if(e.mode==='calm'){e.flee=1;e.exitAngle=e.angle=0;e.x=APE_SEAT.x;e.z=APE_SEAT.z;e.vx=e.vz=0}
  }
 }

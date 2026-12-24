@@ -4,7 +4,7 @@ O="/home/claude/son/s_"; M="rushpaca.kilim.desert.1"; T="rushpaca.karaTest.deser
 AUD="""async()=>{const r={};
  const run=async(sec,fn)=>{const c=new OfflineAudioContext(1,44100*sec,44100),k=__core(c,c.destination);await new Promise(q=>setTimeout(q,1200));fn(k);const b=(await c.startRendering()).getChannelData(0);let e=0,p=0;for(let i=0;i<b.length;i++){e+=b[i]*b[i];p=Math.max(p,Math.abs(b[i]))}return [+(10*Math.log10(e/b.length)).toFixed(1),+(20*Math.log10(p)).toFixed(1)]};
  for(const n of [3,7,8,9,10])r['tema'+n]=await run(20,k=>{k.level(.5,0);k.theme(n,0);k.intensity(.5,0);k.schedule(19)});
- for(const q of ['roar','slam','crash','bolt','down','home'])r[q]=await run(3,k=>{k.level(.5,0);k.boss(q,0)});
+ for(const q of ['roar','rear','charge','throw','slam','crash','bolt','down','home'])r[q]=await run(3,k=>{k.level(.5,0);k.boss(q,0)});
  r.sting=await run(7,k=>{k.level(.5,0);k.sting(7,.05)});return r}"""
 async def main():
     async with async_playwright() as p:

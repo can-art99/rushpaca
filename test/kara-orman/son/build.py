@@ -30,13 +30,14 @@ rep("      if(packM.lynx)packM.lynx.trail.visible=false;\n      if(packM.boar)pa
       if(rpCh===8&&c.kinds&&!c.live&&!(c.flee>0)){const w8=c.warm=(c.warm||0)+1;c.kind=c.kinds[Math.min(c.kinds.length-1,w8/6|0)];c.wolf=c.kind!=='fox';if(w8>c.kinds.length*6)c.kinds=null}""")
 rep("      if (rpCh === 4) {\n        for (const k in packM)","      if (rpCh === 4 || rpCh === 8 && c.kind === 'eagle') {\n        for (const k in packM)")
 rep("const isBear = rpCh === 3, kind = rpCh===7?'boar':","const isBear = rpCh === 3 || rpCh === 8 && c.kind === 'bear', kind = rpCh===8?c.kind:rpCh===7?'boar':")
-rep('const made = kind==="lynx"?capCat(parent):PM(parent, kind, sL[kind].palette);','const made = kind==="lynx"?capCat(parent):kind==="boss"?PM(parent,"bear",SON_STORM):PM(parent, kind, sL[kind].palette);')
-rep("if (isBear) xI(made.root","if (isBear||kind==='boss') xI(made.root")
-rep("isBear ? 1.9 : 1.61","isBear||kind==='boss' ? 1.9 : 1.61")
+rep('const made = kind==="lynx"?capCat(parent):PM(parent, kind, sL[kind].palette);','const made = kind==="lynx"?capCat(parent):kind==="boss"?sonApe(parent):PM(parent, kind, sL[kind].palette);')
+rep('else if (kind!=="lynx") xI(',"else if (kind==='boss') xI(made.root, 0, 0, 0, .95, 1.05, .7);\n        else if (kind!==\"lynx\") xI(")
+rep('if(kind!=="lynx")wolf.sample("Idle", t), wolf','if(kind==="boss")wolf.animate(c,.016,t);else if(kind!=="lynx")wolf.sample("Idle", t), wolf')
+rep("isBear ? 1.9 : 1.61","isBear ? 1.9 : kind==='boss' ? 1.12 : 1.61")
 rep("if (kind==='boar') made.trail=","if (kind==='boar'||kind==='boss') made.trail=")
-rep("kind === 'boar'?(root","kind === 'boss'?sonBear(wolf,c,t,dt,root):kind === 'boar'?(root")
-rep("(isBear ? 1.12 : 1);","(isBear ? 1.12 : kind==='boss' ? .62 : 1);")
-pre('const KARA_STOPS=[',R('boss.js')+R('village.js'))
+rep("      const speed = Math.hypot(c.vx, c.vz);\n      root.position.set(c.x, .017, c.z);","      if (kind === 'boss') return wolf.animate(c, dt, t);\n      const speed = Math.hypot(c.vx, c.vz);\n      root.position.set(c.x, .017, c.z);")
+rep("(isBear ? 1.12 : 1);","(isBear ? 1.12 : 1);")
+pre('const KARA_STOPS=[',R('boss.js')+R('ape.js')+R('village.js'))
 # --- isik ve hava
 rep('''      karaMode: {
         value: 0
@@ -78,7 +79,7 @@ rep('I.chapter===7?"DOMUZ KAÇTI":','I.chapter===8?SON_NAMES[vA.kind]+" KAÇTI":
 rep('(I.toast = (I.chapter===7?"DOMUZ":','(I.toast = (I.chapter===8?SON_NAMES[vA.kind]:I.chapter===7?"DOMUZ":')
 rep('iA("animal", I.chapter===7?"DOMUZ":','iA("animal", I.chapter===8?"HAYVAN":I.chapter===7?"DOMUZ":')
 rep('iA("zone", I.chapter===7?karaBrief():','sonHud(), iA("zone", I.chapter===8?sonBrief():I.chapter===7?karaBrief():')
-rep('vw.classList.toggle("boar",I.chapter===7);\n','vw.classList.toggle("boar",I.chapter===7);\n      if (I.chapter === 8) { for (const k of ["lynx", "boar", "bear", "eagle", "jackal", "wolf"]) vw.classList.toggle(k, k === (vA.boss ? "bear" : vA.kind)); }\n')
+rep('vw.classList.toggle("boar",I.chapter===7);\n','vw.classList.toggle("boar",I.chapter===7);\n      if (I.chapter === 8) { for (const k of ["lynx", "boar", "bear", "eagle", "jackal", "wolf", "ape"]) vw.classList.toggle(k, k === (vA.boss ? "ape" : vA.kind)); }\n')
 rep('vw.classList.toggle("wolf", !!vA.wolf && I.chapter === 2), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("eagle", I.chapter === 4), vw.classList.toggle("jackal", I.chapter === 5),','I.chapter !== 8 && (vw.classList.toggle("wolf", !!vA.wolf && I.chapter === 2), vw.classList.toggle("bear", I.chapter === 3), vw.classList.toggle("eagle", I.chapter === 4), vw.classList.toggle("jackal", I.chapter === 5)),')
 rep('const gt = I.chapter >= 4 ? I.exit','const gt = I.chapter === 8 ? (I.tents === 3 || I.tents === 5 && I.calm > 2.8 ? sonW.goalPoint(I.tents) : null) : I.chapter >= 4 ? I.exit')
 pre('      if (I.chapter === 7) { const p = karaW',"      if (I.chapter === 8 && I.tents !== 4) { const p = sonW.goalPoint(I.tents); add(p.x, p.z, 'relic', 0); }\n")
@@ -103,15 +104,17 @@ rep("cA.kara ? 'TEKRAR OYNA'","cA.loom ? 'TEKRAR OYNA'")
 rep("      BA('karaState').textContent =","      BA('sonState').textContent = cA.loom ? 'Tamamlandı' : cA.kara ? 'Açık' : 'Dene';\n      BA('karaState').textContent =")
 # --- arayuz
 rep('07　Kara Orman <b id="karaState">Dene</b></button>','07　Kara Orman <b id="karaState">Dene</b></button>\n<button class="setting" id="chooseSon">08　Annemin Tezgâhı <b id="sonState">Dene</b></button>')
+rep('aria-hidden="true"><svg class="boarhead"','aria-hidden="true"><svg class="apehead" viewBox="0 0 40 40"><path fill="#d9662a" d="M20 1Q29 1 33 9L38 20 35 31 28 36 24 40 20 37 16 40 12 36 5 31 2 20 7 9Q11 1 20 1Z"/><path fill="#5d4840" d="M8 12Q3 16 5 25 7 32 13 31L20 27 27 31Q33 32 35 25 37 16 32 12 26 8 20 11 14 8 8 12Z"/><ellipse cx="20" cy="18" rx="8.6" ry="8" fill="#7d6258"/><ellipse cx="20" cy="27" rx="7.8" ry="6.2" fill="#c39a7c"/><path stroke="#2c1d1b" stroke-width="1.8" stroke-linecap="round" fill="none" d="M15 29.5Q20 27.4 25 29.5M13 13.2 18 15.6M27 13.2 22 15.6"/><circle cx="16.2" cy="18" r="2" fill="#c8f6ff"/><circle cx="23.8" cy="18" r="2" fill="#c8f6ff"/><circle cx="18.6" cy="23.8" r=".9" fill="#2c1d1b"/><circle cx="21.4" cy="23.8" r=".9" fill="#2c1d1b"/></svg><svg class="boarhead"')
+rep('#foxAlert .boarhead,#foxAlert.boar .head{display:none}','#foxAlert .apehead{position:absolute;z-index:1;left:21%;top:21%;width:58%;height:58%;transform:rotate(var(--a,0rad))}#foxAlert .apehead,#foxAlert.ape .head{display:none}#foxAlert.ape .apehead{display:block}#foxAlert .boarhead,#foxAlert.boar .head{display:none}')
 pre('<div class="sheet" id="tapestry" hidden>','''<div class="sheet" id="sonIntro" hidden>
 <span class="chapter">08　·　SON BÖLÜM</span><h2>Annemin Tezgâhı</h2>
 <canvas class="weave" id="sonCloth" width="600" height="600" aria-label="Hatıra Kilimi"></canvas>
-<p>Köyümün ışıkları! Ama tezgâhın başında, ailemi dağıtan fırtına bekliyor.</p>
-<p class="mini">Bütün hayvanlar karışık gelir. Üç ipliği topla, meydana gir. Fırtına Ayısı yere vurunca zıpla. Hücumunda yana kaç: taşa çarparsa sersemler, tükürük 3 kat vurur. Yakalanırsan meydandan devam edersin.</p>
+<p>Köyümün ışıkları! Ama biri annemin ipliklerini çalmış, fırtına gibi dönüyor.</p>
+<p class="mini">Bütün hayvanlar karışık gelir. Üç ipliği topla, meydana gir. Fırtına Orangutanı yere vurunca zıpla, attığı yumakların halkasından çık. Hücumunda yana kaç: taşa çarparsa sersemler, tükürük 3 kat vurur. Yakalanırsan meydandan devam edersin.</p>
 <p class="mini" id="sonAlert">Deneme turu kaydını değiştirmez.</p>
 <button class="primary" id="startSon">Köye gir</button><button class="plain" id="backSon">Bölüm seç</button></div>
 ''')
-rep('<div id="gateMark" hidden','<div id="bossBar" hidden><span>FIRTINA AYISI</span><div><i></i><u></u><u></u></div></div><div id="gateMark" hidden')
+rep('<div id="gateMark" hidden','<div id="bossBar" hidden><span>FIRTINA ORANGUTANI</span><div><i></i><u></u><u></u></div></div><div id="gateMark" hidden')
 rep('#rpTrans .n7 .ic{','#bossBar{position:absolute;left:50%;top:calc(var(--safe,0px) + 27cqw);width:66cqw;transform:translateX(-50%);text-align:center;pointer-events:none;font:italic 700 3.9cqw/1 Barlow;letter-spacing:.08em;color:#fff0ce;text-shadow:0 1px 3px #14282d}#bossBar div{position:relative;margin-top:1.2cqw;height:2.7cqw;background:#14282dcc;border:.5cqw solid #e9d6b0;transform:skewX(-18deg);overflow:hidden}#bossBar i{display:block;height:100%;width:100%;background:linear-gradient(#ff9a5c,#e0432a);transition:width .18s}#bossBar.open i{background:linear-gradient(#bff4ff,#3fc3e6)}#bossBar u{position:absolute;top:0;bottom:0;left:33.3%;width:.5cqw;background:#e9d6b0}#bossBar u+u{left:66.6%}#rpTrans .n8 .ic{fill:none;stroke:#c98a55;stroke-width:1.8}#rpTrans .n8 .snow{fill:#e8573c}#rpTrans .n7 .ic{')
 rep('      6: ["06  →  07",','      7: ["07  →  08", "Ormandan eve", "Yağmur durdu, orman yolu köyüme çıktı.", "Annemin tezgâhı hâlâ meydanda duruyor.", "Ama üstünde kara bir fırtına dönüyor."],\n      6: ["06  →  07",')
 rep('viewBox="0 0 420 96" aria-hidden="true"><path class="road"','viewBox="0 0 480 96" aria-hidden="true"><path class="road"')

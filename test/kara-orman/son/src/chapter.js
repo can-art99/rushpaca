@@ -67,7 +67,7 @@
       if (I.tents < 3) return SON_STOPS[I.tents].name + '  ·  ' + m + '  ·  ' + sonCount() + '/' + SON_STOPS[I.tents].need + ' ' + SON_STOPS[I.tents].foes;
       if (I.tents === 3) return 'TEZGÂH MEYDANI  ·  ' + m;
       if (I.tents === 5) return I.calm < 2.6 ? 'FIRTINA DİNİYOR' : 'ANNENE KOŞ  ·  ' + m;
-      return e.daze > 0 ? 'SERSEMLEDİ  ·  ŞİMDİ TÜKÜR' : e.mode === 'rear' || I.boss.waves.length ? 'DALGANIN ÜSTÜNDEN ZIPLA' : e.mode === 'mark' || e.mode === 'charge' ? 'YANA KAÇ  ·  TAŞA ÇARPSIN' : I.boss.bolts.length ? 'MAVİ HALKADAN ÇIK' : 'FIRTINA AYISI  ·  ' + (I.boss.phase + 1) + '. AŞAMA';
+      return e.daze > 0 ? 'SERSEMLEDİ  ·  ŞİMDİ TÜKÜR' : e.mode === 'rear' || I.boss.waves.length ? 'DALGANIN ÜSTÜNDEN ZIPLA' : e.mode === 'mark' || e.mode === 'charge' ? 'YANA KAÇ  ·  TAŞA ÇARPSIN' : I.boss.bolts.length ? 'KIRMIZI HALKADAN ÇIK' : 'FIRTINA ORANGUTANI  ·  ' + (I.boss.phase + 1) + '. AŞAMA';
     }
     function sonHud() {
       const box = BA('bossBar'), on = I.chapter === 8 && I.tents === 4 && h === 'game' && !I.ended;
@@ -77,14 +77,15 @@
     function sonEvent(X, e) {
       const pan = Math.max(-.8, Math.min(.8, ((e?.x ?? I.x) - I.x) / 9)), core = globalThis.rpMusicFx?.core;
       if (X === 'sonCall') ({wolf: () => core?.howl(pan, .16, undefined, .5), jackal: () => core?.yip(pan, .26), bear: () => core?.growl(pan, .3, undefined, .3), boar: () => core?.boar('grunt', pan, .4), eagle: () => core?.cry(pan, .2), lynx: () => core?.lynx(pan), fox: () => aA.play('fox', .5, pan)})[e.kind]?.();
-      if (X === 'bossStart') sonKeep = true, core?.boss('roar'), I.notice = 2.6, I.toast = 'FIRTINA AYISI TEZGÂHI BIRAKMIYOR!';
-      if (X === 'bossPhase') core?.boss('roar'), I.notice = 2.2, I.toast = I.boss.phase === 1 ? 'AYI ÇAKALLARI ÇAĞIRDI' : 'FIRTINA KOPTU  ·  YILDIRIMDAN KAÇ', M.burst('splash', e.x, 2, e.z, 16, 3.4);
+      if (X === 'bossStart') sonKeep = true, core?.boss('roar'), I.notice = 2.6, I.toast = 'İPLİKLERİ O ÇALMIŞ!  ·  GERİ AL';
+      if (X === 'bossPhase') core?.boss('roar'), I.notice = 2.2, I.toast = I.boss.phase === 1 ? 'BİR İPLİK ÇÖZÜLDÜ  ·  ÇAKALLAR GELDİ' : 'İKİNCİ İPLİK ÇÖZÜLDÜ  ·  YUMAKLARDAN KAÇ', M.burst('sun', e.x, 2, e.z, 26, 4);
       if (X === 'bossRear') core?.boss('rear', pan);
+      if (X === 'bossThrow') core?.boss('throw', pan);
       if (X === 'bossSlam') core?.boss('slam', pan), HA = .26, M.burst('dirt', e.x, .2, e.z, 26, 4.2);
       if (X === 'bossCharge') core?.boss('charge', pan), M.burst('dirt', e.x, .2, e.z, 14, 2.6);
       if (X === 'bossCrash') core?.boss('crash', pan), HA = .22, I.notice = 1.5, I.toast = 'TAŞA ÇARPTI  ·  ŞİMDİ TÜKÜR!', M.burst('shards', e.x + Math.sin(e.aim), 1.4, e.z + Math.cos(e.aim), 22, 3.4);
       if (X === 'bossHit') aA.play('splash', .5), M.burst('splash', e.x, 1.6, e.z, e.daze > 0 ? 14 : 6, 2.4);
-      if (X === 'bolt') core?.boss('bolt', pan), M.burst('splash', e.x, .3, e.z, 14, 3.2);
-      if (X === 'bossDown') core?.boss('down', pan), HA = .3, I.notice = 2.8, I.toast = 'FIRTINA DİNDİ', M.burst('sun', e.x, 2, e.z, 30, 4);
+      if (X === 'bolt') core?.boss('bolt', pan), M.burst('dirt', e.x, .3, e.z, 14, 3.2);
+      if (X === 'bossDown') core?.boss('down', pan), HA = .3, I.notice = 2.8, I.toast = 'FIRTINA DİNDİ  ·  SON İPLİK DE ÇÖZÜLDÜ', M.burst('sun', e.x, 2, e.z, 30, 4);
       if (X === 'bossLeave') I.notice = 2.4, I.toast = 'ANNENE KOŞ!';
     }
