@@ -1,5 +1,5 @@
 import json,os,sys,urllib.request
-src=open("store/asc_oku.py").read(); exec(src[:src.index('show("uygulama",app)')])
+src=open("store/asc_oku.py").read(); exec(src[:src.index('r=get(f"/v1/builds')])
 os.makedirs("eski",exist_ok=True)
 def find(o,k=""):
     if isinstance(o,dict):
