@@ -1,0 +1,27 @@
+name: Rushpaca tanıtım videosunu indir (Connect salt okuma)
+on:
+  push:
+    branches: [store/hazirlik]
+    paths: ['store/video.py', '.github/workflows/store-video.yml']
+permissions:
+  contents: write
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - env:
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          export P8_PATH="$RUNNER_TEMP/key.p8"
+          printf '%s\n' "$P8" > "$P8_PATH"
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/v/bin/python" -u store/video.py
+      - run: |
+          ls -la Rushpaca-Tanitim.mp4 && chmod 644 Rushpaca-Tanitim.mp4
+          mkdir -p store/yedek && mv Rushpaca-Tanitim.mp4 store/yedek/
+          git add store/yedek && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "Eski tanıtım videosu yedeği" && git push
