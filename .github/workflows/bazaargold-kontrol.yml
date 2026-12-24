@@ -1,0 +1,52 @@
+name: Bazaar Gold kayıt kontrolü
+# App Store Connect'te Bazaar Gold kaydı var mı, yalnızca okur. Hiçbir şey eklemez, değiştirmez, silmez.
+on:
+  push:
+    branches: [bazaargold-kontrol]
+permissions:
+  contents: read
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Kaydı oku
+        env:
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export P8_PATH="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$P8_PATH"' EXIT
+          printf '%s\n' "$P8" > "$P8_PATH"
+          unset P8
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/asc/bin/python" - <<'PY'
+          import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+          import jwt
+          API = "https://api.appstoreconnect.apple.com"
+          def oku(yol):
+              now = int(time.time())
+              tok = jwt.encode({"iss": os.environ["ISSUER"], "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"}, open(os.environ["P8_PATH"]).read(), algorithm="ES256", headers={"kid": os.environ["KEY"]})
+              r = urllib.request.Request(yol if yol.startswith(API) else API + "/v1" + yol, headers={"Authorization": "Bearer " + tok})
+              try:
+                  with urllib.request.urlopen(r) as c: return json.load(c)
+              except urllib.error.HTTPError as e: sys.exit(f"HATA {e.code}")
+          def hepsi(yol):
+              d = []
+              while yol:
+                  c = oku(yol); d += c["data"]; yol = c.get("links", {}).get("next")
+              return d
+          # Kayıtlar herkese açık olduğu için yalnızca bu oyuna benzeyenler yazdırılır.
+          uyar = lambda *m: any(k in " ".join(x or "" for x in m).lower() for k in ("bazaar", "bazar", "gold", "kuyum"))
+          uyg = hepsi("/apps?limit=200&fields[apps]=name,bundleId,sku,primaryLocale")
+          bul = [a["attributes"] for a in uyg if uyar(a["attributes"]["name"], a["attributes"]["bundleId"], a["attributes"].get("sku"))]
+          print("SONUC kayit sayisi:", len(uyg), "eslesen:", len(bul))
+          for a in bul: print("SONUC kayit:", json.dumps(a, ensure_ascii=False))
+          kim = hepsi("/bundleIds?limit=200&fields[bundleIds]=identifier,name,platform")
+          bul = [b["attributes"] for b in kim if uyar(b["attributes"]["identifier"], b["attributes"]["name"])]
+          print("SONUC kimlik sayisi:", len(kim), "eslesen:", len(bul))
+          for b in bul: print("SONUC kimlik:", json.dumps(b, ensure_ascii=False))
+          PY
