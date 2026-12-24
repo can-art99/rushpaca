@@ -21,3 +21,6 @@ for s in get(f"/v1/appStoreVersionLocalizations/{L}/appPreviewSets")["data"]:
         for n,(k,u) in enumerate(find(p["attributes"])):
             try: b=urllib.request.urlopen(u).read(); open(f"eski/video-{n}-{k}"+(".mp4" if k=="videoUrl" else ".jpg"),"wb").write(b); print("  -",k,len(b))
             except Exception as e: print("  !",k,e)
+import base64
+for n,u in (("cover","https://is1-ssl.mzstatic.com/image/thumb/OLwZTVRONzmGkzYMzqab6Q/900x386bb.jpg"),("search","https://is1-ssl.mzstatic.com/image/thumb/NDdRHLN83o-bEmHxlA6jmQ/720x480bb.jpg"),("video",next(u for k,u in find(p["attributes"]) if k=="previewFrameImage" or k=="image").replace("886x1920","332x720"))):
+    print("@@"+n+" "+base64.b64encode(urllib.request.urlopen(u).read()).decode())
