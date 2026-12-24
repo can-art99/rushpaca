@@ -59,11 +59,14 @@ jobs:
         run: |
           set -euo pipefail
           # App Store Connect iOS 26 SDK ister. macos-15'te varsayılan Xcode daha eski.
-          if ! xcodebuild -version | grep -qE '^Xcode (2[6-9]|[3-9][0-9])'; then
+          # Çıktı önce değişkene alınır: grep -q boruyu erken kapatınca xcodebuild çöküyordu
+          v=$(xcodebuild -version)
+          if ! grep -qE '^Xcode (2[6-9]|[3-9][0-9])' <<<"$v"; then
             x=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)
             sudo xcode-select -s "$x"
           fi
-          xcodebuild -version | tee /dev/stderr | grep -qE '^Xcode (2[6-9]|[3-9][0-9])'
+          v=$(xcodebuild -version); echo "$v"
+          grep -qE '^Xcode (2[6-9]|[3-9][0-9])' <<<"$v"
       - name: Projeyi oluştur
         run: |
           command -v xcodegen || brew install xcodegen
