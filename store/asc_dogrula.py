@@ -10,3 +10,11 @@ for l in get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["da
         n=get(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"]; print("  -",s["attributes"]["screenshotDisplayType"],[(x["attributes"]["fileName"],x["attributes"]["assetDeliveryState"]["state"]) for x in n])
 print("## inceleme notu ayni:",get(f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail")["data"]["attributes"]["notes"]==M["review"])
 print("## incelemeye gonderim sayisi:",len(get(f"/v1/reviewSubmissions?filter[app]={A}&limit=10")["data"]))
+
+# --- yas siniri ve genel alanlar (salt okuma)
+_A=get("/v1/apps?"+urllib.parse.urlencode({"filter[bundleId]":"com.canart99.rushpaca"}))["data"][0]; print("## uygulama",_A["id"],"icerik haklari",_A["attributes"].get("contentRightsDeclaration"))
+for _i in get(f"/v1/apps/{_A['id']}/appInfos")["data"]:
+    print("## bilgi",_i["id"],{k:v for k,v in _i["attributes"].items() if v is not None})
+    _d=get(f"/v1/appInfos/{_i['id']}/ageRatingDeclaration")["data"]; print("## yas beyani",_d and _d["id"])
+    for k,v in sorted((_d or {}).get("attributes",{}).items()): print("   yas:",k,"=",v)
+    for l in get(f"/v1/appInfos/{_i['id']}/appInfoLocalizations")["data"]: print("   gizlilik adresi",l["attributes"]["locale"],l["attributes"].get("privacyPolicyUrl"))
