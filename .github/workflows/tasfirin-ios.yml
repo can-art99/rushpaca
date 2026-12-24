@@ -9,6 +9,11 @@ on:
         description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder'
         options: [hazirla, yukle]
         default: hazirla
+      dal:
+        type: choice
+        description: 'yukle hangi daldan derlesin. main: asıl oyun. testflight-deneme: asıl oyuna girmemiş deneme'
+        options: [main, testflight-deneme]
+        default: main
 permissions:
   contents: read
 concurrency:
@@ -48,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: can-art99/tasfirin
-          ref: main
+          ref: ${{ inputs.dal }}
           persist-credentials: false
       - name: Projeyi oluştur
         run: |
