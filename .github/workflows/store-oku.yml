@@ -1,0 +1,24 @@
+name: Rushpaca mağaza bilgisi (salt okuma)
+on:
+  push:
+    branches: [store/hazirlik]
+    paths: ['store/asc_oku.py', '.github/workflows/store-oku.yml']
+permissions:
+  contents: read
+jobs:
+  oku:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          export P8_PATH="$RUNNER_TEMP/key.p8"
+          printf '%s\n' "$P8" > "$P8_PATH"
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/v/bin/python" store/asc_oku.py
