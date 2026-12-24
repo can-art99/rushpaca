@@ -1,0 +1,28 @@
+name: Rushpaca eski mağaza görsellerini indir (salt okuma)
+on:
+  push:
+    branches: [store/hazirlik]
+    paths: ['store/indir.py']
+permissions:
+  contents: read
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          export P8_PATH="$RUNNER_TEMP/key.p8"
+          printf '%s\n' "$P8" > "$P8_PATH"
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/v/bin/python" -u store/indir.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eski
+          path: eski
