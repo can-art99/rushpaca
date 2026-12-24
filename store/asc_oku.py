@@ -22,3 +22,9 @@ t=get(u); print("## ulkeler",len(t["data"]),"satista",sum(x["attributes"]["avail
 for x in t["data"]:
     k=x["relationships"]["territory"]["data"]["id"]; c=x["attributes"].get("contentStatuses") or []
     if k in("CHN","VNM","KOR","TUR","DEU","USA","BRA") or not x["attributes"]["available"]: print("  -",k,x["attributes"]["available"],c)
+
+for v in get(f"/v1/apps/{A}/appStoreVersions?limit=1")["data"]:
+    for l in get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]:
+        r=get(f"/v1/appStoreVersionLocalizations/{l['id']}/placements?include=image"); print("## yerlesim",l["attributes"]["locale"])
+        for x in r["data"]: print("  -",x["id"],x["attributes"],(x.get("relationships",{}).get("image",{}).get("data") or {}).get("id"))
+        for x in r.get("included",[]): print("  - resim",x["id"],{k:w for k,w in x["attributes"].items() if k in("fileName","fileSize","state","createdDate","uploadedDate")})
