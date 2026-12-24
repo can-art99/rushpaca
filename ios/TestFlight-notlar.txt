@@ -1,10 +1,11 @@
 Yenilikler
-• 6. bölüm Peribacaları ana oyuna eklendi. Tuz Gölü’nü bitirince açılır, 3 durağa uğrayıp 10 vaşak uzaklaştırınca kilimin 6. parçasını kazanırsın.
-• Vaşak artık diğer takipçiler gibi kovalıyor. Atılması seyrek ve kısa, önce yerde pati izleri çıkıyor.
-• Balon gölgesinde vaşaklar izini kaybeder. Turkuaz pınarlar tükürüğünü doldurur.
-• Yolculuk haritasına Tuz Gölü’nden Peribacaları’na geçiş eklendi. Önceki ilerlemen korunur.
+• 7. bölüm Kara Orman: yağmurlu orman, dereler ve şelale. Yaban domuzu hücum eder; yana kaçarsan ağaca ya da kayaya çarpıp sersemler.
+• 8. ve son bölüm Annemin Tezgâhı: karışık hayvanlar, üç iplik ve meydanda Fırtına Orangutanı. Yenince aile kavuşur, kilim 8/8 tamamlanır.
+• Bölümler sırayla açılır: Peribacaları’nı bitirince Kara Orman, onu bitirince Annemin Tezgâhı. Önceki ilerlemen korunur.
+• Düzeltildi: geçişlerde başlığın silinen ilk harfleri, Tuz Gölü’nde tilki gibi görünen beşinci çakal, vaşağın boş uyarı simgesi.
 
 Lütfen dene
-• Vaşaktan kaçabiliyor musun? Pati izlerinden yana çekilince atılması ıskalıyor mu?
-• Tuz Gölü’nü bitirince Peribacaları açılıyor mu?
-• Kayaların arasında koşarken takılma oluyor mu?
+• Domuzun hücumundan ve orangutanın dalgasından kaçmaya vakit yetiyor mu?
+• Orangutan dövüşü kolay mı, zor mu? Yakalanınca meydandan devam ediyor mu?
+• Yağmur, domuz ve orangutan sesleri ile yeni müzikler nasıl?
+• Yağmurda ya da orangutan gelince takılma oluyor mu?
