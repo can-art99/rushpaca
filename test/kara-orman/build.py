@@ -13,6 +13,8 @@ def rep(a,b,n=1):
     assert s.count(a)==n,(a[:100],s.count(a)); s=s.replace(a,b)
 def pre(a,b): rep(a,b+a)
 # --- hedef, su, hareket, takipci
+# gecis basligi: isik suzulunce ilk harfler siliniyordu
+rep('#fff6dc 50%,#ffc243 60%) 120% 0/250% 100% no-repeat','#fff6dc 50%,#ffc243 60%) 120% 0/250% 100% repeat-x')
 rep('var RP_GOALS = { 6:','var RP_GOALS = { 7:{kills:12,t:120,name:"DOMUZ"}, 6:')
 rep('if (rpCh===6) {L.x=TL','if (rpCh===6||rpCh===7) {L.x=TL')
 rep('1 / 2.4,1 / 2],','1 / 2.4,1 / 2,1 / 2.4],')
