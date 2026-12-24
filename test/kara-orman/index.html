@@ -381,6 +381,24 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #glare{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 70% 18%,#fffef6 0,#fffaf0 30%,#fff6e4cc 60%,#fff2dc99 100%);mix-blend-mode:screen}
 #rpTrans .n5 .ic{fill:#f4efe4}#rpTrans .n5 .snow{fill:#f49ab0}
 #bossBar{position:absolute;left:50%;top:calc(var(--safe,0px) + 27cqw);width:66cqw;transform:translateX(-50%);text-align:center;pointer-events:none;font:italic 700 3.9cqw/1 Barlow;letter-spacing:.08em;color:#fff0ce;text-shadow:0 1px 3px #14282d}#bossBar div{position:relative;margin-top:1.2cqw;height:2.7cqw;background:#14282dcc;border:.5cqw solid #e9d6b0;transform:skewX(-18deg);overflow:hidden}#bossBar i{display:block;height:100%;width:100%;background:linear-gradient(#ff9a5c,#e0432a);transition:width .18s}#bossBar.open i{background:linear-gradient(#bff4ff,#3fc3e6)}#bossBar u{position:absolute;top:0;bottom:0;left:33.3%;width:.5cqw;background:#e9d6b0}#bossBar u+u{left:66.6%}#rpTrans .n8 .ic{fill:none;stroke:#c98a55;stroke-width:1.8}#rpTrans .n8 .snow{fill:#e8573c}#rpTrans .n7 .ic{fill:#4d8f6a}#rpTrans .n6 .ic{fill:#f4c18b}#rpTrans .n6 .snow{fill:#c8613f}
+
+/* Aile sahnesi: ince kilim kenarli iki serit, alt yazi ve Gec dugmesi */
+#cine{overflow:hidden}
+#cine i{position:absolute;left:0;right:0;height:calc(var(--safe) + 3.4cqh);top:0;background:#14282d;translate:0 -101%;transition:translate .7s cubic-bezier(.3,0,.2,1)}
+#cine i+i{top:auto;bottom:0;height:calc(var(--bottom) + 6.6cqh);translate:0 101%}
+#cine.on i{translate:0 0}
+#cine i::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.1cqw;background:repeating-linear-gradient(90deg,#d4512e 0 4cqw,#e9b44c 4cqw 6cqw,#1f9e98 6cqw 10cqw,#fff1d2 10cqw 12cqw)}
+#cine i+i::after{bottom:auto;top:0}
+#cineLine{position:absolute;left:6%;right:6%;bottom:calc(var(--bottom) + 9.4cqh);margin:0;text-align:center;font:italic 700 min(7cqw,3.7cqh)/1.2 Lora,serif;color:#fff6dc;text-shadow:0 1px 2px #14282d,0 2px 14px #14282dcc;opacity:0;translate:0 6px;transition:opacity .5s,translate .5s}
+#cineLine.show{opacity:1;translate:0 0}
+#cineSkip{position:absolute;right:3%;bottom:calc(var(--bottom) + .6cqh);min-width:16cqw;min-height:44px;font:italic 700 4.3cqw Barlow;letter-spacing:.06em;color:#9ce5dc;opacity:0;visibility:hidden;transition:opacity .4s}
+#cineSkip.show{opacity:1;visibility:visible}
+#sonFamily{background:#8ce1d7}
+#veil #tapestry.fin #lastCloth{width:min(66cqw,34cqh)}
+#veil #tapestry.fin .primary{margin:.5em auto 0}
+#veil #tapestry.fin #lastWords{min-height:0}
+#family{position:absolute;left:72%;translate:-50% 0;bottom:calc(max(var(--bottom),4.2cqh) + max(6.9cqh,43px) + 2px);font:italic 700 4.5cqw Barlow;padding:2cqw 3cqw;letter-spacing:.08em;color:#ffd98a;white-space:nowrap;text-shadow:0 2px 5px #11272b}
+#home.fin #chapters{left:28%;padding:2cqw 3cqw}
 </style>
 </head>
 <body>
@@ -411,7 +429,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
   <div><svg viewBox="0 0 48 48"><use href="#arrows"/></svg><b>ZIPLA</b><span id="skillStatus"></span></div>
   <div id="skillDetail"></div>
  </div>
- <button id="chapters" hidden>BÖLÜM SEÇ</button>
+ <button id="chapters" hidden>BÖLÜM SEÇ</button><button id="family" hidden>AİLEYİ GÖR</button>
  <button class="primary" id="play"><svg class="ico"><use href="#playIcon"/></svg><span>OYNA</span></button>
 </section>
 <section id="hud" class="layer hide"><span id="trialLabel" hidden>DENEME</span><div id="miniWeft"><canvas id="previewWeft" width="225" height="225"></canvas><b id="weftCount"></b></div>
@@ -444,6 +462,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
  <div id="sprint"></div>
  <div id="stats"><span id="distance">0 m</span><span id="points">0 P</span><span id="best">Rekor 00:00</span></div>
  </section>
+ <div id="cine" class="layer" hidden><i></i><i></i><p id="cineLine" aria-live="polite"></p><button id="cineSkip">Geç</button></div>
  <div id="sandfade" class="layer"></div>
  <div id="glare" class="layer" aria-hidden="true"></div>
  <div id="veil" class="hide">
@@ -538,6 +557,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
  <p id="lastWords" aria-live="polite">Zirvede babamın çanını duydum.<br>İki kısa, bir uzun.</p>
  <div id="notes" aria-hidden="true"><i></i><i></i><i></i></div>
  <button class="primary" id="goPlateau">Bulut Yaylası’na git</button>
+ <button class="primary" id="sonAgain" hidden>Baştan oyna</button><button class="primary" id="sonFamily" hidden>Aileyi gör</button>
  <button class="plain" id="finalHome">Ana ekran</button>
  <div class="alts"><button class="plain" id="hear">Tekrar dinle</button><button class="plain" id="seeAlbum">Hatıralar</button></div>
 </div>
@@ -19779,6 +19799,7 @@ void main() {
       root: w,
       animate: f,
       tintLook: A.tintLook,
+      p: A.p,
       mouth: () => w.localToWorld(A.socket(0)),
       tail: () => w.localToWorld(A.socket(2))
     };
@@ -20495,7 +20516,7 @@ void main() {
               hero: s,
               w: s ? .087 : .079,
               l: s ? .14 : .115
-            }), (w() < .41 || I.boost && s) && K("dirt", o, .11, D, 1, .54);
+            }), !B.cine && (w() < .41 || I.boost && s) && K("dirt", o, .11, D, 1, .54);
           }
         }
         B.lastX = B.x, B.lastZ = B.z;
@@ -21463,6 +21484,102 @@ function sonFamily(parent,x,z,look,scale,angle){
  xI(m.root,0,0,0,.62,1.11,.58);
  return m;
 }
+// ---- kavusma sahnesi: kosu, burun buruna selam, sarilma, kilime dogru uzaklasma ----
+// Zaman iki turlu akar: r gercek saniye (kamera, yazi), a sahne saniyesi (hayvanlar; yavas cekimde geri kalir).
+const CINE={
+ mom:[[-2.1,-98.7],[-1.02,-98.45],[-1.45,-97.98,.3]],dad:[[2.2,-98.8],[2.25,-98.95],[1.44,-98.1,-.32]], // yer: baslangic, selam, sarilma (son sayi yon)
+ meet:[1.08,-95.32],kid:[0,-97.3],greet:1.35,turn:.8,hug:1.5,part:1.7};
+function cineEase(a,b,v){return XA((v-a)/(b-a))}
+function cineNew(s,watch){
+ const d=Math.hypot(CINE.meet[0]-s.x,CINE.meet[1]-s.z);
+ return {watch,r:0,a:0,x0:s.x,z0:s.z,a0:s.angle,run:Math.max(.55,Math.min(2.4,d/5.4)),mark:0,done:false,walk:0};
+}
+// Yavas cekim: kosunun sonunda yavaslar, sarilmada en yavas, uzaklasirken biraz acilir.
+function cineRate(c){
+ const u=c.a-c.run;
+ return 1-.48*cineEase(-.5,.05,u)-.1*cineEase(CINE.greet,CINE.greet+CINE.turn,u)+.22*cineEase(cineHugEnd()-.1,cineHugEnd()+.5,u);
+}
+function cineHugEnd(){return CINE.greet+CINE.turn+CINE.hug}
+function cineOver(c){return c.a-c.run>cineHugEnd()+CINE.part}
+// Yavrunun yeri ve yonu: s.vx/vz kosu adimini, lift ziplamayi suruyor.
+function cineKid(s,dt){
+ const c=s.cine,k=Math.min(1,c.a/c.run),e=k<1?k*(1.35-.35*k*k):1,u=c.a-c.run,px=s.x,pz=s.z;
+ const turn=cineEase(CINE.greet,CINE.greet+CINE.turn,u);
+ s.x=c.x0+(CINE.meet[0]-c.x0)*e+(CINE.kid[0]-CINE.meet[0])*turn;
+ s.z=c.z0+(CINE.meet[1]-c.z0)*e+(CINE.kid[1]-CINE.meet[1])*turn;
+ if(dt>0&&k<1)s.vx=(s.x-px)/dt,s.vz=(s.z-pz)/dt;else{const f=Math.exp(-dt*9);s.vx*=f;s.vz*=f}
+ const far=Math.hypot(CINE.meet[0]-c.x0,CINE.meet[1]-c.z0)>.6,mom=CINE.mom[1],see=Math.atan2(mom[0]-CINE.meet[0],mom[1]-CINE.meet[1]);
+ const go=far?Math.atan2(CINE.meet[0]-c.x0,CINE.meet[1]-c.z0):see,face=c.a0+fg(go-c.a0)*XA(c.a/.3);
+ const near=face+fg(see-face)*cineEase(-.6,0,u);
+ s.angle=near+(near<0?-near:Math.PI*2-near)*turn;
+ s.lift=.62*Math.sin(Math.PI*TL((u-CINE.greet)/CINE.turn,0,1))+.3*Math.max(0,Math.sin(Math.PI*TL((u-cineHugEnd()-.35)/.55,0,1)));
+ s.turn=0;
+}
+// Boynu egmek: 1.25 ustundeki noktalar gogus hizasindan doner; one (pitch), yana (tilt), saga sola (yaw).
+function cineNeck(p,pitch,tilt=0,yaw=0,up=0){
+ for(let e=0;e<p.length;e+=3){
+   const y=p[e+1]-up;if(y<1.2||y<1.55&&p[e+2]<.05)continue;
+   const w=XA((y-1.2)/.75)*(y<1.55?XA((p[e+2]-.05)/.4):1),P=pitch*w,T=tilt*w,Y=yaw*w;
+   let x=p[e],a=y-1.25,b=p[e+2]-.62;
+   let q=a*Math.cos(P)-b*Math.sin(P);b=a*Math.sin(P)+b*Math.cos(P);a=q;
+   q=x*Math.cos(T)+a*Math.sin(T);a=a*Math.cos(T)-x*Math.sin(T);x=q;
+   q=x*Math.cos(Y)+b*Math.sin(Y);b=b*Math.cos(Y)-x*Math.sin(Y);x=q;
+   p[e]=x;p[e+1]=1.25+a+up;p[e+2]=.62+b;
+ }
+}
+function cineKidPose(s,p){
+ const c=s.cine,u=c.a-c.run,G=CINE.greet,look=cineEase(-.3,.25,u)*(1-cineEase(G-.1,G+.4,u)),hug=cineEase(G+CINE.turn*.6,G+CINE.turn+.6,u),t=c.a;
+ cineNeck(p,(-.12+.07*Math.sin(u*5))*look+.03*hug,.1*Math.sin(u*3.1)*look+(.07*Math.sin(t*2.1)-.05)*hug,(.1+.1*Math.sin(u*4))*look,s.lift/1.34);
+}
+// Once anne burun buruna selamlar, sonra baba da gelir; ikisi iki yandan boynunu dolar.
+function cineParents(s,mother,father,t){
+ const c=s.cine,u=c.a-c.run,G=CINE.greet,HE=cineHugEnd();
+ [[mother,CINE.mom,1.17,-1,0],[father,CINE.dad,1.32,1,.7]].forEach(([m,P,k,side,o])=>{
+   const go=cineEase(-.6*c.run,.15,u),join=side<0?cineEase(G+.05,G+CINE.turn,u):cineEase(G-.45,G+CINE.turn,u),hug=cineEase(G+CINE.turn*.35,G+CINE.turn+.3,u);
+   const greet=side<0?cineEase(-.25,.3,u)*(1-cineEase(G-.05,G+.4,u)):0,r=m.root;
+   const [x,z]=[0,1].map(j=>P[0][j]+(P[1][j]-P[0][j])*go+(P[2][j]-P[1][j])*join);
+   const step=Math.min(1,(side<0?1.8:.5)*go*(1-go)*4+3.4*join*(1-join)*(side<0?.8:1));
+   m.sample('Idle',t+o);if(step>.02)m.sample('Walk',c.a*1.3+o,step);
+   const sway=Math.sin(c.a*2.3+o*2);
+   cineNeck(m.p,(.27+.06*Math.sin(u*5+1))*greet+(side<0?.1:.2)*hug+.02*sway*hug+(side>0?.12*cineEase(0,.5,u)*(1-hug):0),(.08*Math.sin(u*3.1+2))*greet+(side<0?.26:-.31)*hug+.02*sway*hug,side*.1*hug);
+   const base=TL(Math.atan2(s.x-x,s.z-z),-1.1,1.1);
+   r.rotation.y=base+(P[2][2]-base)*join;
+   r.position.set(x,.2*Math.max(0,Math.sin(Math.PI*TL((u-HE-.35-(side>0?.18:0))/.55,0,1))),z);
+   r.scale.set(1.57*k,1.34*k,1.34*k);
+ });
+}
+// Kamera anahtarlari: [sahne aninin yeri, konum, bakis noktasi, dikey aci]. Dar telefonda yatay kadraj sabit kalir.
+const CINE_CAM=[
+ [-2,[-4.4,2.3,-90.6],[1,1.9,-90],47],
+ [-.5,[-5,2.7,-92],[.45,2.4,-96.6],41],
+ [.4,[-5,3,-92.6],[.42,2.72,-96.6],35],
+ [1.35,[-4.3,3.1,-91.4],[.36,2.76,-96.65],34],
+ [2.35,[-.7,3.15,-87.9],[.03,2.85,-97],32],
+ [3.65,[.45,3.2,-88.7],[.03,2.98,-97],30.5],
+ [5.35,[0,3.9,-82.6],[0,2.75,-98.4],33]];
+function cineCamera(c,kid,aspect,tmp){
+ const u=c.a-c.run,K=CINE_CAM;let i=0;while(i<K.length-2&&u>K[i+1][0])i++;
+ const A=K[i],B=K[i+1],T=TL((u-A[0])/(B[0]-A[0]),0,1),pre=K[Math.max(0,i-1)],post=K[Math.min(K.length-1,i+2)],h=B[0]-A[0];
+ // sureye gore egimli Hermite: anahtarlarda durup kalkma olmaz
+ const f=(g)=>{const p0=g(pre),p1=g(A),p2=g(B),p3=g(post),m1=i?(p2-p0)/(B[0]-pre[0])*h:0,m2=i<K.length-2?(p3-p1)/(post[0]-A[0])*h:0,t2=T*T,t3=t2*T;return (2*t3-3*t2+1)*p1+(t3-2*t2+T)*m1+(3*t2-2*t3)*p2+(t3-t2)*m2};
+ const fov=f(q=>q[3])*Math.PI/180,wide=aspect<.462?.462/aspect:1;
+ tmp.pos=[0,1,2].map(j=>f(q=>q[1][j]));tmp.look=[0,1,2].map(j=>f(q=>q[2][j]));
+ const run=1-cineEase(-.95,.05,u);tmp.look=tmp.look.map((v,j)=>v+((j===1?2.15:j?kid[1]-1.15:kid[0]-.1)-v)*run);
+ tmp.fov=360/Math.PI*Math.atan(Math.tan(fov/2)*wide);
+ return tmp;
+}
+// Kilim dilinde kucuk kalpler: yavasca yukselir.
+function cineHearts(parent){
+ const pool=Array.from({length:7},(_,i)=>{const g=hA(parent),c=i%3===1?'f2c14e':'ef472d';const d=mA(g,c,0,0,0,.2,.2,.07,0);d.rotation.z=Math.PI/4;for(const s of [-1,1])BL(g,c,s*.072,.074,0,.104,.104,.05,10,6);sw(g);g.visible=false;return g});
+ return (s,t,cam)=>{
+   const c=s.cine,u=c?c.a-c.run-CINE.greet-.15:-1;
+   pool.forEach((g,i)=>{
+     const v=(u-i*.42)/1.9;g.visible=v>0&&v<1&&!!c;if(!g.visible)return;
+     const x=[-.35,.5,.05,-.75,.8,-.15,.4][i];
+     g.position.set(x+.13*Math.sin(v*6+i),3.55+1.2*v+(i%2)*.18,-96.4-.12*i);g.rotation.y=.35*Math.sin(v*5+i*2);g.scale.setScalar(.85*XA(v*5)*(1-XA((v-.72)/.28)));
+   });
+ };
+}
 function sonMap(stage,parent){
  const seed=MQ(818),near=[],reserve=[],movers=[];
  function tiles(size,material,layer){
@@ -21628,7 +21745,7 @@ function sonMap(stage,parent){
    const y=APE_THREADS.map(k=>{const o=hA(f);sonYarn(o,k,.62);return o});g.visible=f.visible=false;return {g,c,f,y}});
  const goalPoint=i=>i<3?{x:SON_STOPS[i].x,z:SON_STOPS[i].z+3.1,radius:2.8}:i===3?{x:0,z:-79,radius:3}:i===5?{x:0,z:-96.2,radius:2.4}:{x:A.x,z:A.z,radius:0};
  const stops=[...SON_STOPS.map(t=>({x:t.x,z:t.z+3.1})),{x:0,z:-96}];stops.capValley=true;
- const loot=mf(parent,reserve,stops,stage.camera);
+ const bare=parent.children.length,loot=mf(parent,reserve,stops,stage.camera),lootParts=parent.children.slice(bare),hearts=cineHearts(parent);
  return {
    family:{mother,father},
    reset(){loot.reset();shown=-1;mother.root.visible=father.root.visible=last.visible=wall.visible=false;for(const r of rings)r.visible=false;for(const b of bolts)b.g.visible=b.f.visible=false},
@@ -21646,6 +21763,8 @@ function sonMap(stage,parent){
      focus.set(s.x,1+(s.lift||0),s.z);
      for(const move of movers)move(s,t);
      if(!s.complete)loot.update(s,t,collect);
+     for(const o of lootParts)o.visible=!s.cine;
+     hearts(s);
      weave(s);
      guides.forEach(({root,prize,glow,halo},j)=>{
        root.visible=Math.abs(s.z-root.position.z)<55;glow.visible=halo.visible=j===s.tents;halo.scale.setScalar(1+t*.72%1*1.42);
@@ -21655,7 +21774,8 @@ function sonMap(stage,parent){
      last.visible=(s.tents===3||fam)&&!s.complete;
      if(last.visible){const p=goalPoint(s.tents);last.position.set(p.x,0,p.z);lastHalo.scale.setScalar(1+t*.72%1*1.42)}
      mother.root.visible=father.root.visible=fam;
-     if(fam){
+     if(s.cine)cineParents(s,mother,father,t);
+     else if(fam){
        const pop=XA((s.calm-2.4)/.6),hop=s.complete?.16*Math.abs(Math.sin(t*5)):0;
        [[mother,1.17,0],[father,1.32,.7]].forEach(([m,k,o])=>{
          m.sample('Idle',t+o);m.root.scale.set(1.57*k*pop,1.34*k*pop,1.34*k*pop);m.root.position.y=hop*(o?.8:1);
@@ -23539,7 +23659,7 @@ function capMap(stage,parent){
       BA(X).classList.toggle("hide", vA);
     }
     function eA() {
-      dA("home", h !== "home"), BA("trialLabel").hidden = !I.trial, BA("hud").classList.toggle("frost", I.chapter === 3), dA("hud", h !== "game" || !!_), CA(), BA("speaker").setAttribute("href", aA.on ? "#sound" : "#mute");
+      dA("home", h !== "home"), BA("trialLabel").hidden = !I.trial, BA("hud").classList.toggle("frost", I.chapter === 3), dA("hud", h !== "game" || !!_ || !!I.cine), CA(), BA("speaker").setAttribute("href", aA.on ? "#sound" : "#mute");
       for (let [X, vA] of [["control", gG[cA.controls]], ["cameraMode", ["Takip", "Panoramik", "Yak\u0131n"][IA]], ["quality", N() ? "Tasarruf" : "Otomatik"], ["audioMode", aA.on ? "A\xE7\u0131k" : "Kapal\u0131"]]) BA(X).querySelector("b").textContent = vA;
       BA("modeTip").textContent = TM[cA.controls], BA("tip").textContent = "Az it \xB7 D\xF6n\u3000 Tam it \xB7 Ko\u015F\u3000 B\u0131rak \xB7 Dur", BA("pad").classList.toggle("moving", cA.controls !== 2), BA("pad").classList.toggle("quiet", cA.controls !== 2 && D === null), BA("driving").hidden = cA.controls === 2 || D !== null;
     }
@@ -23551,7 +23671,7 @@ function capMap(stage,parent){
     }
     function i(X = "") {
       rpEndAnimation();
-      _ = X, rA(), eA(), aA.atmosphere(!X && h === "game");
+      _ = X, X === "story" || X === "lesson" || (sonFresh = false), rA(), eA(), aA.atmosphere(!X && h === "game");
       for (let vA of ["options", "how", "result", "sounds", "story", "lesson", "selectChapter", "arrival", "complete", "snowIntro", "plateauIntro", "saltIntro","capIntro","karaIntro","sonIntro", "album", "tapestry"]) BA(vA).hidden = vA !== X;
       dA("veil", !X), Kw = jA = 0, UA = !0;
       rpLanding(X);
@@ -23643,9 +23763,9 @@ function capMap(stage,parent){
       cA.controls = cA.controls === 2 ? 0 : 2, _Q.store(), Bw(), eA();
     });
     function DA() {
-      cA.introSeen || (cA.introSeen = !0, _Q.store()), gA();
+      cA.introSeen || (cA.introSeen = !0, _Q.store()), sonFresh ? gA(!1, 1) : gA();
     }
-    PA("play", () => cA.introSeen ? gA() : i("story")), PA("reviewStory", () => i("story")), PA("teach", () => {
+    PA("play", () => sonFinished() ? sonAgain() : cA.introSeen ? gA() : i("story")), PA("reviewStory", () => i("story")), PA("teach", () => {
       BA("steerTip").textContent = TM[cA.controls] + " PIRT ile h\u0131zlan.", BA("amberTip").textContent = cA.total >= XQ ? "ZIPLA a\xE7\u0131k. Oklu duvar\u0131n hemen \xF6n\xFCnde z\u0131pla." : "Toplam 3 kehribar topla. ZIPLA a\xE7\u0131l\u0131nca oklu duvarlar\u0131 a\u015F.", i("lesson");
     }), PA("skipStory", DA), PA("runStory", DA), PA("again", () => gA(!0, I.chapter)), PA("chapters", () => i("selectChapter")), PA("closeChapters", () => i()), PA("chooseDesert", () => gA(!1, 1)), PA("chooseValley", () => gA(!1, 2)), PA("explore", () => i()), PA("endHome", $), PA("revisit", () => gA(!0, 2)), PA("exit", $), PA("leave", $), PA("help", () => i("how")), PA("ok", () => i()), PA("pause", () => {
       I.ended || i("options");
@@ -23704,7 +23824,7 @@ function capMap(stage,parent){
       AA = .147, !I.canBomb && aL(I) >= 100 && AK(I, []) === "unlock" && aA.play("unlock", .55), aA.play(X.kind === "amber" ? "suncoin" : X.kind), X.kind === "amber" && (!I.trial && _Q.earn(), !I.canJump && cA.total >= XQ && (I.canJump = !0, I.notice = 1.35, I.toast = "ZIPLA A\xC7ILDI", aA.play("unlock", .34))), M.burst("sun", X.x, .77, X.z, 14, 2.7);
     }
     gQ.addEventListener("pointerdown", X => {
-      if (X.button !== 0 || _ || I.ended && h === "game") return;
+      if (X.button !== 0 || _ || (I.ended || I.cine) && h === "game") return;
       let vA = X.target.closest(".ability");
       if (!vA && X.target !== qf) return;
       let [WA, Aw] = SA(X);
@@ -23740,18 +23860,18 @@ function capMap(stage,parent){
     for (let X of ["pointerup", "pointercancel", "lostpointercapture"]) gQ.addEventListener(X, QA);
     window.addEventListener("keydown", X => {
       if (X.code === "Escape") {
-        _ === "album" ? rpCloseAlbum() : _ === "snowIntro" || _ === "plateauIntro" || _ === "saltIntro" ? i("selectChapter") : _ === "tapestry" ? $() : _ === "sounds" ? KA() : ["options", "how", "story", "lesson", "selectChapter", "arrival"].includes(_) ? i() : !_ && h === "game" && !I.ended && i("options");
+        !_ && I.cine ? sonDone() : sonFresh && (_ === "story" || _ === "lesson") ? $() : _ === "album" ? rpCloseAlbum() : _ === "snowIntro" || _ === "plateauIntro" || _ === "saltIntro" ? i("selectChapter") : _ === "tapestry" ? $() : _ === "sounds" ? KA() : ["options", "how", "story", "lesson", "selectChapter", "arrival"].includes(_) ? i() : !_ && h === "game" && !I.ended && i("options");
         return;
       }
-      h !== "game" || _ || I.ended || ((X.code === "Space" || X.code.startsWith("Arrow")) && X.preventDefault(), !X.repeat && (aA.unlock(), G.add(X.code), X.code === "Space" && (k = -2, Iw()), X.code === "KeyE" && wA(), X.code === "KeyB" && pA(), X.code === "KeyJ" && VA(), ["ShiftLeft", "ShiftRight", "KeyF"].includes(X.code) && oA()));
+      h !== "game" || _ || I.ended || I.cine || ((X.code === "Space" || X.code.startsWith("Arrow")) && X.preventDefault(), !X.repeat && (aA.unlock(), G.add(X.code), X.code === "Space" && (k = -2, Iw()), X.code === "KeyE" && wA(), X.code === "KeyB" && pA(), X.code === "KeyJ" && VA(), ["ShiftLeft", "ShiftRight", "KeyF"].includes(X.code) && oA()));
     }), window.addEventListener("keyup", X => {
       G.delete(X.code), X.code === "Space" && k === -2 && (k = null);
     }), window.addEventListener("blur", () => {
-      rA(), h === "game" && I.started && !I.ended && !_ && i("options");
+      rA(), h === "game" && I.started && !I.ended && !I.cine && !_ && i("options");
     }), window.addEventListener("pagehide", () => {
       rA(), aA.atmosphere(!1);
     }), document.addEventListener("contextmenu", X => X.preventDefault()), document.addEventListener("visibilitychange", () => {
-      document.hidden && (rA(), h === "game" && (t(), !I.ended && !_ && i("options"))), Kw = 0, UA = !0;
+      document.hidden && (rA(), h === "game" && (t(), !I.ended && !I.cine && !_ && i("options"))), Kw = 0, UA = !0;
     }), qf.addEventListener("webglcontextlost", X => {
       X.preventDefault(), rA(), BA("wait").textContent = "G\xF6r\xFCnt\xFC geri y\xFCkleniyor\u2026", BA("loading").hidden = !1;
     }), qf.addEventListener("webglcontextrestored", () => {
@@ -23772,6 +23892,7 @@ function capMap(stage,parent){
           FQ = J.z - 1.26 * ZA;
         A.position.set(hw, PQ * EA(Fw), FQ + PQ * RA(Fw)), A.rotation.set(-Fw, 0, HA * .004 * RA(m * 55)), A.fov = Rw(44, 37, ZA), L.follow(hw, FQ, 1);
       }
+      sonCam(vA);
       w.visible = vA < .43, Q.visible = !w.visible, BA("sandfade").style.opacity = (1 - XA(Sw(vA - .43) / .19)).toFixed(3), A.updateProjectionMatrix(), A.updateMatrixWorld(!0);
     }
     let TA = [...BA("life").children];
@@ -23971,10 +24092,10 @@ function capMap(stage,parent){
       rpNext = I.t + .8;
     }
     function dg(X) {
-      _ && (X = 0), m += X, h === "enter" && (l = uw(l + X / 1.1), l === 1 && (h = "game", aA.atmosphere(!0), eA())), h === "back" && (l = uw(l - X / .77), l || (h = "home", eA())), z === null && (x *= Math.exp(-X * 4.75)), S = Yw(0, S - X * 1.21), AA = Yw(0, AA - X), HA = Yw(0, HA - X * 2.83);
+      _ && (X = 0), I.cine && X && (X = sonStep(X)), m += X, h === "enter" && (l = uw(l + X / 1.1), l === 1 && (h = "game", aA.atmosphere(!0), eA())), h === "back" && (l = uw(l - X / .77), l || (h = "home", eA())), z === null && (x *= Math.exp(-X * 4.75)), S = Yw(0, S - X * 1.21), AA = Yw(0, AA - X), HA = Yw(0, HA - X * 2.83);
       let vA = XA(l),
         WA = h === "game" && !_;
-      if (WA) if (I.started || (I.notice = Yw(0, I.notice - X)), I.ended) W -= X, W <= 0 && YA();else {
+      if (WA && !I.cine) if (I.started || (I.notice = Yw(0, I.notice - X)), I.ended) W -= X, W <= 0 && YA();else {
         let hw = function (r, y) {
             return +(G.has(r) || G.has(y));
           },
@@ -24002,7 +24123,7 @@ function capMap(stage,parent){
       P.root.position.set(Aw ? 0 : I.x, 0, Aw ? 0 : I.z), P.animate(m, X, vA, {
         yaw: c === null ? I.turn * .37 : uw(fg(c - I.angle), -1.87, 1.87),
         pitch: I.spit ? .137 : -.015
-      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = true, rpShield(P.root, Aw ? 0 : I.immune, m), WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
+      }, Aw ? EA(S * Math.PI) : PQ, Fw, ZA, EA(S * Math.PI), I), P.root.rotation.set(0, P.root.rotation.y + (Aw ? x : I.angle + Math.PI - 2 * Math.PI * XA(I.spinTime / YI)), 0), P.root.rotateX(Aw || !I.boost ? 0 : -.095 * EA(Math.PI * I.boost / .68)), P.root.rotateZ(Aw ? 0 : -I.turn * .085), P.root.scale.set(Aw ? 1 : 1.57, Aw ? 1 : 1.34, Aw ? 1 : 1.34), P.root.visible = true, rpShield(P.root, Aw ? 0 : I.immune, m), WA && U > 0 && !I.ended && (U = Yw(I.spit, U - X), !U && I.spit <= 0 && O()), I.cine && !Aw && cineKidPose(I, P.p), Q.visible && M.update(I, WA ? X : 0), WA && (jP(), aA.tick(I)), L.draw(m, UA), UA = !1;
     }
     function VQ(X) {
       if (requestAnimationFrame(VQ), document.hidden || _ && !UA) return;
@@ -24065,7 +24186,8 @@ function capMap(stage,parent){
       BA('plateauState').textContent = cA.plateau ? 'Tamamlandı' : cA.summit ? 'Açık' : 'Dene';
       BA('saltState').textContent = cA.salt ? 'Tamamlandı' : cA.plateau ? 'Açık' : 'Dene';
       if (cA.cleared) BA('skillDetail').textContent = cA.summit ? 'Hatıra Kilimi · ' + rpCloth.count(cA.kilim) + '/8 · ' + (cA.loom ? 'Aile bir arada.' : cA.kara ? 'Annemin Tezgâhı açık.' : cA.cap ? 'Kara Orman açık.' : cA.salt ? 'Peribacaları açık.' : cA.plateau ? 'Tuz Gölü açık.' : 'Bulut Yaylası açık.') : 'Karlı Dağlar · Son parçayı bul.';
-      if (cA.summit) BA('play').querySelector('span').textContent = cA.loom ? 'TEKRAR OYNA' : 'MACERAYA DEVAM ET';
+      if (cA.summit || sonSeen) BA('play').querySelector('span').textContent = sonFinished() ? 'BAŞTAN OYNA' : 'MACERAYA DEVAM ET';
+      BA('home').classList.toggle('fin', sonFinished()), BA('family').hidden = !sonFinished();
       BA('sonState').textContent = cA.loom ? 'Tamamlandı' : cA.kara ? 'Açık' : 'Dene';
       BA('karaState').textContent = cA.kara ? 'Tamamlandı' : cA.cap ? 'Açık' : 'Dene';
       BA('capState').textContent=cA.cap?'Tamamlandı':cA.salt?'Açık':'Dene';
@@ -24167,6 +24289,8 @@ function capMap(stage,parent){
       BA('goPlateau').hidden = !NEXT;
       if (NEXT) BA('goPlateau').textContent = I.trial && !cA[NEXT[2]] ? NEXT[0] : NEXT[1];
       BA('notes').hidden = idx !== 2;
+      BA('sonAgain').hidden = BA('sonFamily').hidden = idx !== 7;
+      BA('tapestry').classList.toggle('fin', idx === 7);
       BA('finishLabel').textContent = (I.trial ? 'DENEME' : 'HATIRA KİLİMİ') + '　·　' + rpCloth.count(rpBits()) + ' / 8';
       let lights = [...BA('notes').children];
       lights.forEach(n => n.classList.remove('lit'));
@@ -24434,11 +24558,68 @@ function capMap(stage,parent){
       if (I.tents === 3) return 'KERVAN YOLU  ·  ' + m + ' m';
       return (I.tents === 2 ? 'KİLİM PARÇASI' : I.tents + 1 + '. KERVAN') + '  ·  ' + m + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
-    let sonKeep = false, sonTimer = 0;
+    // Aile sahnesi: bolum sonunda kendiliginden, bitince de "Aileyi gör" ile acilir. Hicbir kaydi degistirmez.
+    let sonSeen = false, sonFresh = false;
+    const sonView = {}, sonAt = vQ();
+    function sonFinished() {
+      return cA.loom || sonSeen;
+    }
+    function sonScene(watch) {
+      rA();
+      Object.assign(I, {complete: true, started: true, immune: 0, shield: 0, haste: 0, triple: 0, boost: 0, spinTime: 0, echo: 0, notice: 0, air: 0, lift: 0, spit: 0, turn: 0, atWater: false});
+      I.drops.length = I.clouds.length = 0;
+      I.pursuers.forEach(c => { if (!c.boss) c.live = false, c.flee = 0; });
+      I.cine = cineNew(I, watch);
+      BA('cineLine').textContent = '';
+      BA('cine').hidden = false, void BA('cine').offsetWidth, BA('cine').classList.add('on');
+      eA();
+      globalThis.rpMusicFx?.core?.boss?.('home');
+    }
+    // Baska bolumdeyken, ana ekrandan ya da bitis ekranindan: dogrudan bulusmaya gider.
+    function sonReplay() {
+      sonWatch = true, gA(true, 8), sonWatch = false;
+    }
+    function sonAgain() {
+      sonFresh = true, i('story');
+    }
+    function sonTidy() {
+      BA('cine').hidden = true, BA('cine').classList.remove('on');
+    }
+    function sonStep(X) {
+      const c = I.cine, dt = X * cineRate(c);
+      if (h !== 'game') return h === 'home' && (I.cine = null), X;
+      if (c.done) return X * .5;
+      c.r += X, c.a += dt, cineKid(I, dt);
+      const u = c.a - c.run, G = CINE.greet, line = u < .7 ? 'Anne! Baba!' : u > G + .35 && u < cineHugEnd() + .1 ? 'Sizi çok aradım.' : u > cineHugEnd() + .45 ? 'Artık hep birlikteyiz.' : '';
+      const cap = BA('cineLine');
+      if (cap.dataset.t !== line) cap.dataset.t = line, line && (cap.textContent = line), cap.classList.toggle('show', !!line);
+      BA('cineSkip').classList.toggle('show', c.r > 1.2);
+      const beats = [[-.35, () => aA.play('baa', .5)], [.6, () => aA.play('baa', .3, -.3)], [G + .5, () => (M.burst('sun', -.9, 4, -97.6, 7, 1.5), aA.play('unlock', .35))], [G + 1.2, () => M.burst('sun', .9, 4.2, -97.6, 7, 1.5)], [cineHugEnd() + .7, () => (M.burst('sun', -2.1, 3.2, -97.6, 16, 2.6), M.burst('sun', 2.2, 3.4, -97.6, 16, 2.6), aA.play('unlock', .5))]];
+      while (c.mark < beats.length && u > beats[c.mark][0]) beats[c.mark++][1]();
+      if (cineOver(c)) sonDone();
+      return dt;
+    }
+    function sonDone() {
+      const c = I.cine;
+      if (!c || c.done || h !== 'game') return;
+      c.done = true, sonSeen = true;
+      I.vx = I.vz = I.lift = 0;
+      sonTidy(), rpEndScene(7);
+    }
+    function sonCam(vA) {
+      const c = I.cine;
+      if (!c || !vA) return;
+      const V = cineCamera(c, [I.x, I.z], A.aspect, sonView), k = c.watch ? 1 : XA(c.r / 1.7), g = k * XA((vA - .43) / .57);
+      const x0 = A.position.x, z0 = J.z - 1.26;
+      A.position.lerp(sonAt.set(...V.pos), g), A.fov = Rw(A.fov, V.fov, g);
+      A.lookAt(Rw(x0, V.look[0], g), Rw(0, V.look[1], g), Rw(z0, V.look[2], g));
+      L.follow(Rw(J.x, 0, g), Rw(z0, -97, g), 1 - g);
+    }
+    let sonKeep = false, sonWatch = false;
     function sonStart(again) {
       if (!sonW) sonField = hA(Q), sonW = sonMap(L, sonField);
       if (!again) sonKeep = false;
-      clearTimeout(sonTimer);
+      sonTidy();
       I.chapter = 8, rpCh = 8;
       I.goalK = I.kills, I.goalT = I.t;
       I.trial = !cA.kara;
@@ -24466,6 +24647,13 @@ function capMap(stage,parent){
       F = sonW;
       F.reset();
       M.reset();
+      if (sonWatch) {
+        I.trial = !cA.loom, rpTrialMask = 255;
+        Object.assign(I, {tents: 5, calm: 9, music: 10, x: 1.1, z: -85.5, angle: Math.PI, storm: 0, rain: 0, boss: {hp: 0, phase: 2, step: 0, waves: [], bolts: [], id: 0}});
+        Object.assign(I.pursuers[4], {world: I, kind: 'boss', boss: true, mode: 'calm', live: false, appear: 9, shrink: 1, flee: 1, daze: 0, hurt: 0, cd: 0, x: APE_SEAT.x, z: APE_SEAT.z, angle: 0, exitAngle: 0, from: {x: APE_SEAT.x, z: APE_SEAT.z, a: APE_SEAT.a}});
+        J.set(I.x, 0, I.z);
+        sonScene(true);
+      }
     }
     function sonCount() {
       return Math.min(SON_STOPS[I.tents].need, I.kills - I.stageK);
@@ -24475,14 +24663,11 @@ function capMap(stage,parent){
       const target = sonW.goalPoint(I.tents);
       if (I.tents === 5 && I.calm < 2.8 || I.tents === 3 || Math.hypot(target.x - I.x, target.z - I.z) > target.radius) return;
       if (I.tents === 5) {
-        I.complete = true, sonKeep = false;
+        sonKeep = false;
         if (!I.trial) cA.loom = true, rpAdd(7);
         else rpTrialMask = 255;
         t();
-        I.notice = 3.4, I.toast = 'ANNE!  ·  BABA!';
-        globalThis.rpMusicFx?.core?.boss?.('home');
-        for (const [x, d] of [[-2.1, 0], [2.2, 350], [0, 750]]) setTimeout(() => M.burst('sun', x, 2.4, -98, 18, 3), d);
-        sonTimer = setTimeout(() => I.chapter === 8 && I.complete && rpEndScene(7), 3300);
+        sonScene(false);
         return;
       }
       const stop = SON_STOPS[I.tents];
@@ -24789,6 +24974,7 @@ function capMap(stage,parent){
       PA('continueSnow', () => gA(true, 3));
       PA('startSnow', () => gA(false, 3));
       PA('finalHome', $);
+      PA('sonAgain', sonAgain), PA('sonFamily', sonReplay), PA('family', sonReplay), PA('cineSkip', sonDone);
       PA('hear', () => rpEndScene(rpEndIdx));
       PA('choosePlateau', () => i('plateauIntro'));
       PA('chooseSalt', () => i('saltIntro'));
@@ -24797,8 +24983,9 @@ function capMap(stage,parent){
       PA('chooseSon',()=>i('sonIntro'));PA('startSon',()=>gA(false,8));if(!rpLockMode){
       const toBoss=()=>{sonKeep=true;gA(true,8)},btn=document.createElement('button');btn.id='bossBtn';btn.className='plain';btn.textContent='Doğrudan boss’a geç';
       BA('startSon').after(btn);PA('bossBtn',toBoss);
-      const q=new URLSearchParams(location.search).get('harita'),n={2:'chooseValley',3:'chooseSnow',4:'choosePlateau',5:'chooseSalt',6:'chooseCap',7:'chooseKara',8:'chooseSon',boss:'chooseSon'}[q];
-      if(n)setTimeout(()=>{BA(n).click();if(q==='boss')BA('startSon').hidden=BA('backSon').hidden=true,btn.className='primary',BA('backSon').hidden=false},60);
+      const fam=document.createElement('button');fam.id='famBtn';fam.className='plain';fam.textContent='Aile sahnesini izle';btn.after(fam);PA('famBtn',sonReplay);
+      const q=new URLSearchParams(location.search).get('harita'),n={2:'chooseValley',3:'chooseSnow',4:'choosePlateau',5:'chooseSalt',6:'chooseCap',7:'chooseKara',8:'chooseSon',boss:'chooseSon',aile:'chooseSon'}[q];
+      if(n)setTimeout(()=>{BA(n).click();if(q==='boss')BA('startSon').hidden=BA('backSon').hidden=true,btn.className='primary',BA('backSon').hidden=false;if(q==='aile')BA('startSon').hidden=btn.hidden=true,fam.className='primary'},60);
     }PA('backSon',()=>i('selectChapter'));PA('chooseKara',()=>i('karaIntro'));PA('startKara',()=>gA(false,7));PA('backKara',()=>i('selectChapter'));PA('chooseCap',()=>i('capIntro'));PA('startCap',()=>gA(false,6));PA('backCap',()=>i('selectChapter'));
       PA('backPlateau', () => i('selectChapter'));
       PA('startPlateau', () => gA(false, 4));
@@ -25335,7 +25522,12 @@ const rpMusic=(()=>{let core=null,li=-1,ll=-1;
   } catch (L) {
     console.error(L), BA("wait").textContent = "3D g\xF6r\xFCnt\xFC ba\u015Flat\u0131lamad\u0131. Oyunu WebGL 2 destekleyen Safari veya Chrome\u2019da a\xE7.";
   }
-})();</script>
+})();</script><script>{const e=new URLSearchParams(location.search).get('ekran'),b=n=>document.getElementById(n);
+if(e){b('loading').hidden=true;b('app').style.background='#5f9aa0';
+if(e==='son'){b('home').hidden=true;b('veil').classList.remove('hide');for(const n of ['tapestry','sonAgain','sonFamily'])b(n).hidden=false;for(const n of ['goPlateau','notes'])b(n).hidden=true;b('tapestry').classList.add('fin');b('tapestry').querySelector('h2').textContent='Annemin Tezgâhı';b('finishLabel').textContent='HATIRA KİLİMİ　·　8 / 8';b('lastTitle').textContent='Fırtınadan Önce';b('lastWords').innerHTML='Annem kilimi bitirdi, babam çanı taktı.<br>Fırtınadan önceki gibi, hep birlikteyiz.<br>Hatıra Kilimi tamamlandı.'}
+if(e==='ana'){b('home').classList.add('fin');b('chapters').hidden=b('family').hidden=false;b('play').querySelector('span').textContent='BAŞTAN OYNA';b('skillStatus').textContent='AÇIK';b('skillDetail').textContent='Hatıra Kilimi · 8/8 · Aile bir arada.'}
+if(e==='sahne'){b('home').hidden=true;b('cine').hidden=false;b('cine').classList.add('on');b('cineLine').textContent='Artık hep birlikteyiz.';b('cineLine').classList.add('show');b('cineSkip').classList.add('show')}
+}}</script>
 <!--
 Rushpaca · Hatıra Kilimi / Web denemesi
 Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
