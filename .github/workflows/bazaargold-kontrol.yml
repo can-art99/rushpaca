@@ -52,6 +52,10 @@ jobs:
           # Adı başka açılmış olabilir: tanınan oyunları say, tanınmayanın adını yazdırma.
           bilinen = ("rushpaca", "tasfirin", "moolk", "kirish", "arasta", "vututu", "rastapp", "spotmatch", "ikilem", "denedim", "album", "giysen")
           def tani(k): return next((b for b in bilinen if b in k.lower()), "?")
+          for a in uyg:
+              m = (a["attributes"]["name"] + " " + a["attributes"]["bundleId"] + " " + (a["attributes"].get("sku") or "")).lower()
+              if tani(a["attributes"]["bundleId"]) == "?":
+                  print("SONUC taninmayan: rast mi", "rast" in m, "benzer mi", [k for k in ("baz", "bzr", "gol", "alt", "gld", "kuy", "canart99") if k in m], "surum", len(oku(f"/apps/{a['id']}/builds?limit=5")["data"]))
           print("SONUC kayitlar:", sorted(tani(a["attributes"]["bundleId"]) for a in uyg))
           print("SONUC kimlikler:", sorted(tani(b["attributes"]["identifier"]) for b in kim))
           PY
