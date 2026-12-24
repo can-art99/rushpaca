@@ -1,0 +1,103 @@
+name: Mürit TestFlight
+# Mürit Simülatörü'nü kendi reposundan alır, bu repodaki hesap anahtarlarıyla yükler. Rushpaca'nın dosyalarına ve kaydına dokunmaz.
+# Yalnızca elle başlar.
+on:
+  workflow_dispatch:
+    inputs:
+      islem:
+        type: choice
+        description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder'
+        options: [hazirla, yukle]
+        default: hazirla
+      mac:
+        type: choice
+        description: 'yukle hangi Mac ile derlensin. macos-26 sırada kalırsa macos-15 seç'
+        options: [macos-26, macos-15]
+        default: macos-26
+permissions:
+  contents: read
+concurrency:
+  group: murit
+env:
+  BUNDLE_ID: com.canart99.murit
+jobs:
+  hazirla:
+    if: inputs.islem == 'hazirla' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: can-art99/murit
+          ref: main
+          persist-credentials: false
+      - name: App Store Connect hazırlığı
+        env:
+          ORNEK_BUNDLE: com.canart99.rushpaca
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export P8_PATH="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$P8_PATH"' EXIT
+          printf '%s\n' "$P8" > "$P8_PATH"
+          unset P8
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_hazirla.py
+  yukle:
+    if: inputs.islem == 'yukle' && github.ref == 'refs/heads/main'
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: can-art99/murit
+          ref: main
+          persist-credentials: false
+      - name: Xcode 26 seç
+        run: |
+          set -euo pipefail
+          # App Store Connect iOS 26 SDK ister. macos-15'te varsayılan Xcode daha eski.
+          if ! xcodebuild -version | grep -qE '^Xcode (2[6-9]|[3-9][0-9])'; then
+            x=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)
+            sudo xcode-select -s "$x"
+          fi
+          xcodebuild -version | tee /dev/stderr | grep -qE '^Xcode (2[6-9]|[3-9][0-9])'
+      - name: Projeyi oluştur
+        run: |
+          command -v xcodegen || brew install xcodegen
+          cd ios && xcodegen generate
+      - name: İmzala ve TestFlight'a yükle
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          : "${TEAM:?APPLE_TEAM_ID eksik}" "${KEY:?ASC_KEY_ID eksik}" "${ISSUER:?ASC_ISSUER_ID eksik}" "${P8:?ASC_KEY_P8 eksik}"
+          [[ "$KEY" =~ ^[A-Za-z0-9]+$ ]]
+          umask 077
+          file="$RUNNER_TEMP/AuthKey_$KEY.p8"
+          trap 'rm -f "$file"' EXIT
+          printf '%s\n' "$P8" > "$file"
+          unset P8
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
+          # Derleme numarası: App Store Connect'teki sonuncunun bir fazlası
+          BUILD_NO=$(P8_PATH="$file" "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_next_build.py)
+          [[ "$BUILD_NO" =~ ^[0-9]+\.[0-9]+$ ]]
+          echo "Derleme numarası: $BUILD_NO"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$file" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER")
+          archive="$RUNNER_TEMP/Murit.xcarchive"
+          xcodebuild -quiet -project ios/Murit.xcodeproj -scheme Murit -configuration Release -destination 'generic/platform=iOS' -archivePath "$archive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD_NO" archive
+          opts="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$opts"
+          plutil -insert method -string app-store-connect "$opts"
+          plutil -insert destination -string upload "$opts"
+          plutil -insert signingStyle -string automatic "$opts"
+          plutil -insert teamID -string "$TEAM" "$opts"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$opts"
+          xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
+          # Notları yazar ve dahili test grubuna ekler. Mağaza incelemesine göndermez.
+          P8_PATH="$file" BUILD_VERSION="$BUILD_NO" "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_testflight.py
