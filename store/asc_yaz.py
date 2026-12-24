@@ -1,0 +1,73 @@
+"""Rushpaca magaza sayfasini gunceller: metin, gorsel, genis gorsel, derleme secimi. INCELEMEYE GONDERMEZ (reviewSubmissions hic kullanilmaz)."""
+import glob, hashlib, json, os, sys, time, urllib.parse, urllib.request
+import jwt
+API="https://api.appstoreconnect.apple.com"; H=os.path.dirname(os.path.abspath(__file__))
+def tok():
+    n=int(time.time()); return jwt.encode({"iss":os.environ["ISSUER"],"iat":n,"exp":n+900,"aud":"appstoreconnect-v1"},open(os.environ["P8_PATH"]).read(),algorithm="ES256",headers={"kid":os.environ["KEY"]})
+def call(m,p,b=None,soft=False):
+    r=urllib.request.Request(API+p,method=m,data=json.dumps(b).encode() if b is not None else None,headers={"Authorization":"Bearer "+tok(),"Content-Type":"application/json"})
+    for k in range(4):
+        try:
+            with urllib.request.urlopen(r) as x: d=x.read(); return json.loads(d) if d else {}
+        except urllib.error.HTTPError as e:
+            t=e.read().decode()
+            if e.code>=500 and k<3: time.sleep(6); continue
+            print("  !",m,p.split("?")[0],e.code,[(q.get("title"),q.get("detail")) for q in json.loads(t or "{}").get("errors",[])][:3])
+            if soft: return None
+            raise
+def patch(t,i,a): return call("PATCH",f"/v1/{t}/{i}",{"data":{"type":t,"id":i,"attributes":a}})
+def put(ops,data):
+    for o in ops:
+        q=urllib.request.Request(o["url"],method=o["method"],data=data[o["offset"]:o["offset"]+o["length"]],headers={h["name"]:h["value"] for h in o["requestHeaders"]}); urllib.request.urlopen(q).read()
+app=call("GET","/v1/apps?"+urllib.parse.urlencode({"filter[bundleId]":"com.canart99.rushpaca"}))["data"][0]["id"]
+ver=[v for v in call("GET",f"/v1/apps/{app}/appStoreVersions?limit=5")["data"] if v["attributes"]["appVersionState"]=="PREPARE_FOR_SUBMISSION"][0]["id"]
+locs={l["attributes"]["locale"]:l for l in call("GET",f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations")["data"]}
+M=json.load(open(H+"/metin/metin.json")); todo=os.environ["ADIM"].split()
+if "metin" in todo:
+    info=[i for i in call("GET",f"/v1/apps/{app}/appInfos")["data"] if i["attributes"]["state"]=="PREPARE_FOR_SUBMISSION"][0]["id"]
+    il={l["attributes"]["locale"]:l["id"] for l in call("GET",f"/v1/appInfos/{info}/appInfoLocalizations")["data"]}
+    for k in("tr","en-US"):
+        patch("appInfoLocalizations",il[k],{"subtitle":M[k]["subtitle"]}); patch("appStoreVersionLocalizations",locs[k]["id"],{f:M[k][f] for f in("description","keywords","promotionalText")}); print("metin yazildi",k)
+    patch("appStoreReviewDetails",call("GET",f"/v1/appStoreVersions/{ver}/appStoreReviewDetail")["data"]["id"],{"notes":M["review"]}); print("inceleme notu yazildi")
+if "gorsel" in todo:
+    os.makedirs("yedek",exist_ok=True)
+    for k,L in(("tr","TR"),("en-US","EN")):
+        sets={s["attributes"]["screenshotDisplayType"]:s["id"] for s in call("GET",f"/v1/appStoreVersionLocalizations/{locs[k]['id']}/appScreenshotSets")["data"]}
+        for typ,d in(("APP_IPHONE_67","buyuk-1320x2868"),("APP_IPHONE_61","orta-1206x2622")):
+            files=sorted(glob.glob(f"{H}/gorsel/{L}/{d}/*.jpg")); assert len(files)==8
+            if typ in sets:
+                for x in call("GET",f"/v1/appScreenshotSets/{sets[typ]}/appScreenshots")["data"]:
+                    a=x["attributes"]; im=a.get("imageAsset")
+                    if im:
+                        u=im["templateUrl"].replace("{w}",str(im["width"])).replace("{h}",str(im["height"])).replace("{f}","jpg"); open(f"yedek/{k}-{typ}-{a['fileName']}","wb").write(urllib.request.urlopen(u).read())
+                    call("DELETE",f"/v1/appScreenshots/{x['id']}"); print("yedeklenip kaldirildi",k,a["fileName"])
+            else: sets[typ]=call("POST","/v1/appScreenshotSets",{"data":{"type":"appScreenshotSets","attributes":{"screenshotDisplayType":typ},"relationships":{"appStoreVersionLocalization":{"data":{"type":"appStoreVersionLocalizations","id":locs[k]["id"]}}}}})["data"]["id"]
+            ids=[]
+            for f in files:
+                b=open(f,"rb").read(); s=call("POST","/v1/appScreenshots",{"data":{"type":"appScreenshots","attributes":{"fileName":os.path.basename(f),"fileSize":len(b)},"relationships":{"appScreenshotSet":{"data":{"type":"appScreenshotSets","id":sets[typ]}}}}})["data"]
+                put(s["attributes"]["uploadOperations"],b); patch("appScreenshots",s["id"],{"uploaded":True,"sourceFileChecksum":hashlib.md5(b).hexdigest()}); ids.append(s["id"])
+            for _ in range(40):
+                st=[call("GET",f"/v1/appScreenshots/{i}")["data"]["attributes"]["assetDeliveryState"] for i in ids]
+                if all(q["state"] in("COMPLETE","FAILED") for q in st): break
+                time.sleep(6)
+            call("PATCH",f"/v1/appScreenshotSets/{sets[typ]}/relationships/appScreenshots",{"data":[{"type":"appScreenshots","id":i} for i in ids]})
+            print("gorsel",k,typ,[q["state"] for q in st],[q.get("errors") for q in st if q.get("errors")])
+if "genis" in todo:
+    lib=call("GET",f"/v1/apps/{app}/assetLibrary",soft=True); lib=(lib or {}).get("data",{}).get("id",app)
+    for f,pt in(("sayfa-basligi.png","PRODUCT_PAGE_HEADER_ASSET"),("arama.jpg","APP_STORE_SEARCH_RESULTS_ASSET")):
+        b=open(f"{H}/gorsel/genis/{f}","rb").read()
+        r=call("POST","/v1/appAssetLibraryImages",{"data":{"type":"appAssetLibraryImages","attributes":{"category":"CREATIVE_ASSETS","fileName":f,"fileSize":len(b)},"relationships":{"assetLibrary":{"data":{"type":"appAssetLibraries","id":lib}}}}},soft=True)
+        if not r: continue
+        i=r["data"]["id"]; put(r["data"]["attributes"]["uploadOperations"],b); patch("appAssetLibraryImages",i,{"uploaded":True})
+        for _ in range(40):
+            a=call("GET",f"/v1/appAssetLibraryImages/{i}")["data"]["attributes"]
+            if a.get("state") not in("AWAITING_UPLOAD","UPLOAD_COMPLETE"): break
+            time.sleep(6)
+        print("genis",f,a.get("state"))
+        for k in("tr","en-US"):
+            q=call("POST","/v1/appAssetLibraryPlacements",{"data":{"type":"appAssetLibraryPlacements","attributes":{"placementType":pt},"relationships":{"appStoreVersionLocalization":{"data":{"type":"appStoreVersionLocalizations","id":locs[k]["id"]}},"image":{"data":{"type":"appAssetLibraryImages","id":i}}}}},soft=True); print("  yerlesim",k,pt,bool(q),(q or {}).get("data",{}).get("attributes"))
+for t in todo:
+    if t.startswith("derleme="):
+        n=t.split("=")[1]; bl=call("GET","/v1/builds?"+urllib.parse.urlencode({"filter[app]":app,"filter[version]":n}))["data"]; assert len(bl)==1 and bl[0]["attributes"]["processingState"]=="VALID",bl
+        call("PATCH",f"/v1/appStoreVersions/{ver}/relationships/build",{"data":{"type":"builds","id":bl[0]["id"]}}); print("secilen derleme",call("GET",f"/v1/appStoreVersions/{ver}/build")["data"]["attributes"]["version"])
+print("bitti; incelemeye gonderim yapilmadi")
