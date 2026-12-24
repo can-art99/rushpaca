@@ -71,6 +71,25 @@ if "eskivideosil" in todo: # yedegi store/yedek/Rushpaca-Tanitim.mp4
         for x in call("GET",f"/v1/appPreviewSets/{st['id']}/appPreviews")["data"]:
             if x["id"]=="6617855c-ae68-4fc2-a9c7-1840cb37bc1a" and x["attributes"]["fileName"]=="Rushpaca-Tanitim.mp4": call("DELETE",f"/v1/appPreviews/{x['id']}"); print("kaldirildi",x["attributes"]["fileName"])
         print("kalan video",len(call("GET",f"/v1/appPreviewSets/{st['id']}/appPreviews")["data"]))
+if "video" in todo: # store/video/Rushpaca-Tanitim-{TR,EN}.mp4 ; kapak karesi 2.87 sn
+    isler=[]
+    for k,L in(("tr","TR"),("en-US","EN")):
+        f=f"{H}/video/Rushpaca-Tanitim-{L}.mp4"; b=open(f,"rb").read(); ad=os.path.basename(f)
+        sets={q["attributes"]["previewType"]:q["id"] for q in call("GET",f"/v1/appStoreVersionLocalizations/{locs[k]['id']}/appPreviewSets")["data"]}
+        for typ in("IPHONE_67","IPHONE_61"):
+            if typ not in sets: sets[typ]=call("POST","/v1/appPreviewSets",{"data":{"type":"appPreviewSets","attributes":{"previewType":typ},"relationships":{"appStoreVersionLocalization":{"data":{"type":"appStoreVersionLocalizations","id":locs[k]["id"]}}}}})["data"]["id"]
+            var=[x["attributes"]["fileName"] for x in call("GET",f"/v1/appPreviewSets/{sets[typ]}/appPreviews")["data"]]
+            if var: print("bu kumede zaten video var, atlandi",k,typ,var); continue
+            x=call("POST","/v1/appPreviews",{"data":{"type":"appPreviews","attributes":{"fileName":ad,"fileSize":len(b),"mimeType":"video/mp4"},"relationships":{"appPreviewSet":{"data":{"type":"appPreviewSets","id":sets[typ]}}}}})["data"]
+            put(x["attributes"]["uploadOperations"],b); patch("appPreviews",x["id"],{"uploaded":True,"sourceFileChecksum":hashlib.md5(b).hexdigest()}); isler.append((k,typ,x["id"])); print("yuklendi",k,typ,ad,flush=True)
+    for _ in range(120):
+        d={i:call("GET",f"/v1/appPreviews/{i}")["data"]["attributes"] for *_x,i in isler}
+        du={i:(a.get("videoDeliveryState") or a.get("assetDeliveryState") or {}) for i,a in d.items()}
+        if all(q.get("state") in("COMPLETE","FAILED") for q in du.values()): break
+        time.sleep(15)
+    for k,typ,i in isler:
+        if du[i].get("state")=="COMPLETE": call("PATCH",f"/v1/appPreviews/{i}",{"data":{"type":"appPreviews","id":i,"attributes":{"previewFrameTimeCode":"00:00:02:26"}}},soft=True)
+        a=call("GET",f"/v1/appPreviews/{i}")["data"]["attributes"]; print("video",k,typ,a["fileName"],du[i].get("state"),du[i].get("errors"),"kapak",a.get("previewFrameTimeCode"))
 for t in todo:
     if t.startswith("derleme="):
         n=t.split("=")[1]; bl=call("GET","/v1/builds?"+urllib.parse.urlencode({"filter[app]":app,"filter[version]":n}))["data"]; assert len(bl)==1 and bl[0]["attributes"]["processingState"]=="VALID",bl
