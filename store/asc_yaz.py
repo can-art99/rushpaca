@@ -66,6 +66,11 @@ if "genis" in todo:
         print("genis",f,a.get("state"))
         for k in("tr","en-US"):
             q=call("POST","/v1/appAssetLibraryPlacements",{"data":{"type":"appAssetLibraryPlacements","attributes":{"placementType":pt},"relationships":{"appStoreVersionLocalization":{"data":{"type":"appStoreVersionLocalizations","id":locs[k]["id"]}},"image":{"data":{"type":"appAssetLibraryImages","id":i}}}}},soft=True); print("  yerlesim",k,pt,bool(q),(q or {}).get("data",{}).get("attributes"))
+if "eskivideosil" in todo: # yedegi store/yedek/Rushpaca-Tanitim.mp4
+    for st in call("GET",f"/v1/appStoreVersionLocalizations/{locs['tr']['id']}/appPreviewSets")["data"]:
+        for x in call("GET",f"/v1/appPreviewSets/{st['id']}/appPreviews")["data"]:
+            if x["id"]=="6617855c-ae68-4fc2-a9c7-1840cb37bc1a" and x["attributes"]["fileName"]=="Rushpaca-Tanitim.mp4": call("DELETE",f"/v1/appPreviews/{x['id']}"); print("kaldirildi",x["attributes"]["fileName"])
+        print("kalan video",len(call("GET",f"/v1/appPreviewSets/{st['id']}/appPreviews")["data"]))
 for t in todo:
     if t.startswith("derleme="):
         n=t.split("=")[1]; bl=call("GET","/v1/builds?"+urllib.parse.urlencode({"filter[app]":app,"filter[version]":n}))["data"]; assert len(bl)==1 and bl[0]["attributes"]["processingState"]=="VALID",bl
