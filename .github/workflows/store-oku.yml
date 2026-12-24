@@ -2,7 +2,7 @@ name: Rushpaca mağaza bilgisi (salt okuma)
 on:
   push:
     branches: [store/hazirlik]
-    paths: ['store/asc_oku.py', '.github/workflows/store-oku.yml']
+    paths: ['store/asc_dogrula.py', '.github/workflows/store-oku.yml']
 permissions:
   contents: read
 jobs:
@@ -21,4 +21,4 @@ jobs:
           export P8_PATH="$RUNNER_TEMP/key.p8"
           printf '%s\n' "$P8" > "$P8_PATH"
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q "pyjwt[crypto]"
-          "$RUNNER_TEMP/v/bin/python" store/asc_oku.py
+          "$RUNNER_TEMP/v/bin/python" store/asc_dogrula.py
