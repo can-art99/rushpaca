@@ -24794,7 +24794,12 @@ function capMap(stage,parent){
       PA('chooseSalt', () => i('saltIntro'));
       PA('backSalt', () => i('selectChapter'));
       PA('startSalt', () => gA(false, 5));
-      PA('chooseSon',()=>i('sonIntro'));PA('startSon',()=>gA(false,8));PA('backSon',()=>i('selectChapter'));PA('chooseKara',()=>i('karaIntro'));PA('startKara',()=>gA(false,7));PA('backKara',()=>i('selectChapter'));PA('chooseCap',()=>i('capIntro'));PA('startCap',()=>gA(false,6));PA('backCap',()=>i('selectChapter'));
+      PA('chooseSon',()=>i('sonIntro'));PA('startSon',()=>gA(false,8));if(!rpLockMode){
+      const toBoss=()=>{sonKeep=true;gA(true,8)},btn=document.createElement('button');btn.id='bossBtn';btn.className='plain';btn.textContent='Doğrudan boss’a geç';
+      BA('startSon').after(btn);PA('bossBtn',toBoss);
+      const q=new URLSearchParams(location.search).get('harita'),n={2:'chooseValley',3:'chooseSnow',4:'choosePlateau',5:'chooseSalt',6:'chooseCap',7:'chooseKara',8:'chooseSon',boss:'chooseSon'}[q];
+      if(n)setTimeout(()=>{BA(n).click();if(q==='boss')BA('startSon').hidden=BA('backSon').hidden=true,btn.className='primary',BA('backSon').hidden=false},60);
+    }PA('backSon',()=>i('selectChapter'));PA('chooseKara',()=>i('karaIntro'));PA('startKara',()=>gA(false,7));PA('backKara',()=>i('selectChapter'));PA('chooseCap',()=>i('capIntro'));PA('startCap',()=>gA(false,6));PA('backCap',()=>i('selectChapter'));
       PA('backPlateau', () => i('selectChapter'));
       PA('startPlateau', () => gA(false, 4));
       PA('goPlateau', () => {
