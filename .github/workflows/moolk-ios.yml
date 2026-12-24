@@ -9,6 +9,11 @@ on:
         description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder'
         options: [hazirla, yukle]
         default: hazirla
+      mac:
+        type: choice
+        description: 'yukle hangi Mac ile derlensin. macos-26 sırada kalırsa macos-15 seç'
+        options: [macos-26, macos-15]
+        default: macos-26
 permissions:
   contents: read
 concurrency:
@@ -42,7 +47,7 @@ jobs:
           "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_hazirla.py
   yukle:
     if: inputs.islem == 'yukle' && github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +55,15 @@ jobs:
           repository: can-art99/moolk
           ref: main
           persist-credentials: false
+      - name: Xcode 26 seç
+        run: |
+          set -euo pipefail
+          # App Store Connect iOS 26 SDK ister. macos-15'te varsayılan Xcode daha eski.
+          if ! xcodebuild -version | grep -qE '^Xcode (2[6-9]|[3-9][0-9])'; then
+            x=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)
+            sudo xcode-select -s "$x"
+          fi
+          xcodebuild -version | tee /dev/stderr | grep -qE '^Xcode (2[6-9]|[3-9][0-9])'
       - name: Projeyi oluştur
         run: |
           command -v xcodegen || brew install xcodegen

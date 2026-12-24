@@ -18403,7 +18403,7 @@ void main() {
         return;
       } else if (eagleM) eagleM.root.visible = eagleShade.visible = eagleAim.visible = false;
       // Karli Daglar'da takipci kutup ayisi; vadide kurt.
-      const isBear = rpCh === 3 || rpCh === 8 && c.kind === 'bear', kind = rpCh===8?c.kind:rpCh===7?'boar':rpCh===6?'lynx':isBear ? 'bear' : rpCh === 5 ? 'jackal' : 'wolf';
+      const isBear = rpCh === 3 || rpCh === 8 && c.kind === 'bear', kind = rpCh===8?c.kind||'wolf':rpCh===7?'boar':rpCh===6?'lynx':isBear ? 'bear' : rpCh === 5 ? 'jackal' : 'wolf';
       if (!packM[kind]) {
         const made = kind==="lynx"?capCat(parent):kind==="boss"?sonApe(parent):PM(parent, kind, sL[kind].palette);
         if (isBear) xI(made.root, 0, 0, 0, 1.55, 3.1, .7);
@@ -23722,7 +23722,7 @@ function capMap(stage,parent){
         angle: -2.46,
         appear: 1,
         again: 0
-      }))) : (F.reset(), M.reset()), i(), aA.play("start");
+      }))) : (F.reset(), M.reset()), rpCh = I.chapter, i(), aA.play("start");
       Vw();
     }
     function $() {
