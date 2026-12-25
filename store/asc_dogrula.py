@@ -47,3 +47,7 @@ for b in get("/v1/builds?"+urllib.parse.urlencode({"filter[app]":_A["id"],"sort"
     u=ic["templateUrl"].replace("{w}","512").replace("{h}","512").replace("{f}","png")
     im=Image.open(io.BytesIO(urllib.request.urlopen(u).read())).convert("RGB").resize((128,128)).crop((16,16,112,112))
     print("## fark",b["attributes"]["version"],b["attributes"]["uploadedDate"][:10],round(sum(ImageStat.Stat(ImageChops.difference(im,_n)).mean)/3,1),"orta renk",[round(v) for v in ImageStat.Stat(im).mean])
+
+# --- inceleme durumu (salt okuma)
+for _s in get(f"/v1/reviewSubmissions?filter[app]={_A['id']}&limit=5")["data"]: print("## simdi inceleme",_s["attributes"].get("state"),_s["attributes"].get("submittedDate"))
+_v=get(f"/v1/apps/{_A['id']}/appStoreVersions?limit=1")["data"][0]["attributes"]; print("## simdi surum",_v["versionString"],_v["appVersionState"],_v["releaseType"])
