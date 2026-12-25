@@ -1,6 +1,9 @@
 import json
 src=open("store/asc_oku.py").read(); exec(src[:src.index('r=get(f"/v1/builds')])
 M=json.load(open("store/metin/metin.json"))
+for _s in get(f"/v1/reviewSubmissions?filter[app]={A}&limit=5")["data"]: print("## simdi inceleme",_s["attributes"].get("state"),_s["attributes"].get("submittedDate"))
+_v=get(f"/v1/apps/{A}/appStoreVersions?limit=1")["data"][0]["attributes"]; print("## simdi surum",_v["versionString"],_v["appVersionState"],_v["releaseType"])
+raise SystemExit(0) # gonderimden sonra yalniz durum okunur
 i=[x for x in get(f"/v1/apps/{A}/appInfos")["data"] if x["attributes"]["state"]=="PREPARE_FOR_SUBMISSION"][0]["id"]
 for l in get(f"/v1/appInfos/{i}/appInfoLocalizations")["data"]: print("##",l["attributes"]["locale"],"alt baslik ayni:",l["attributes"]["subtitle"]==M[l["attributes"]["locale"]]["subtitle"])
 v=get(f"/v1/apps/{A}/appStoreVersions?limit=1")["data"][0]; print("## surum",v["attributes"]["versionString"],v["attributes"]["appVersionState"],v["attributes"]["releaseType"],"derleme",get(f"/v1/appStoreVersions/{v['id']}/build")["data"]["attributes"]["version"])
