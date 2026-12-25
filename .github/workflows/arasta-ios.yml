@@ -11,9 +11,9 @@ on:
         default: hazirla
       mac:
         type: choice
-        description: 'yukle hangi Mac ile derlensin. macos-26 sırada kalırsa macos-15 seç'
-        options: [macos-26, macos-15]
-        default: macos-26
+        description: 'yukle hangi Mac ile derlensin. Biri sırada kalırsa öbürünü seç'
+        options: [macos-15-intel, macos-26, macos-15]
+        default: macos-15-intel
 permissions:
   contents: read
 concurrency:
