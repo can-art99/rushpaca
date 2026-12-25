@@ -95,6 +95,24 @@ if "altkategori" in todo:
     R=lambda k:{"data":{"type":"appCategories","id":k}}
     call("PATCH",f"/v1/appInfos/{info}",{"data":{"type":"appInfos","id":info,"relationships":{"primaryCategory":R("GAMES"),"primarySubcategoryOne":R("GAMES_ACTION"),"primarySubcategoryTwo":R("GAMES_ADVENTURE")}}})
     q=call("GET",f"/v1/appInfos/{info}?include=primaryCategory,primarySubcategoryOne,primarySubcategoryTwo")["data"]["relationships"]; print("kategori",{k:(q[k].get("data") or {}).get("id") for k in("primaryCategory","primarySubcategoryOne","primarySubcategoryTwo")})
+if "inceleme-notu" in todo:
+    d=call("GET",f"/v1/appStoreVersions/{ver}/appStoreReviewDetail")["data"]["id"]; ek=call("GET",f"/v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]
+    print("ek",[(os.path.splitext(x["attributes"]["fileName"])[1],x["attributes"]["fileSize"],(x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in ek])
+    if ek: patch("appStoreReviewDetails",d,{"notes":M["review"]}); print("not ayni:",call("GET",f"/v1/appStoreReviewDetails/{d}")["data"]["attributes"]["notes"]==M["review"])
+    else: print("ek yok, not degistirilmedi")
+if "denetle" in todo: # taslak gonderime ekleyip Apple'in eksik listesini okur; submitted alani hic yazilmaz
+    ds=[r for r in call("GET",f"/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS&limit=20")["data"]]; print("var olan gonderimler",[r["attributes"].get("state") for r in ds])
+    if not ds:
+        r=call("POST","/v1/reviewSubmissions",{"data":{"type":"reviewSubmissions","attributes":{"platform":"IOS"},"relationships":{"app":{"data":{"type":"apps","id":app}}}}})["data"]
+        q=urllib.request.Request(API+"/v1/reviewSubmissionItems",method="POST",data=json.dumps({"data":{"type":"reviewSubmissionItems","relationships":{"reviewSubmission":{"data":{"type":"reviewSubmissions","id":r["id"]}},"appStoreVersion":{"data":{"type":"appStoreVersions","id":ver}}}}}).encode(),headers={"Authorization":"Bearer "+tok(),"Content-Type":"application/json"})
+        try:
+            with urllib.request.urlopen(q) as x: print("eksik yok, taslaga eklendi",json.loads(x.read())["data"]["attributes"].get("state"))
+        except urllib.error.HTTPError as e:
+            for z in json.loads(e.read() or b"{}").get("errors",[]):
+                print("eksik:",z.get("title"),"|",z.get("detail"))
+                for k,l in (z.get("meta",{}).get("associatedErrors") or {}).items():
+                    for y in l: print("eksik ayrinti:",k.split("/")[2] if k.count("/")>1 else k,y.get("code"),y.get("detail"))
+        print("taslak durumu",call("GET",f"/v1/reviewSubmissions/{r['id']}")["data"]["attributes"]); print("surum durumu",call("GET",f"/v1/appStoreVersions/{ver}")["data"]["attributes"]["appVersionState"])
 for t in todo:
     if t.startswith("derleme="):
         n=t.split("=")[1]; bl=call("GET","/v1/builds?"+urllib.parse.urlencode({"filter[app]":app,"filter[version]":n}))["data"]; assert len(bl)==1 and bl[0]["attributes"]["processingState"]=="VALID",bl
