@@ -90,6 +90,11 @@ if "video" in todo: # store/video/Rushpaca-Tanitim-{TR,EN}.mp4 ; kapak karesi 2.
     for k,typ,i in isler:
         if du[i].get("state")=="COMPLETE": call("PATCH",f"/v1/appPreviews/{i}",{"data":{"type":"appPreviews","id":i,"attributes":{"previewFrameTimeCode":"00:00:02:26"}}},soft=True)
         a=call("GET",f"/v1/appPreviews/{i}")["data"]["attributes"]; print("video",k,typ,a["fileName"],du[i].get("state"),du[i].get("errors"),"kapak",a.get("previewFrameTimeCode"))
+if "altkategori" in todo:
+    info=[i for i in call("GET",f"/v1/apps/{app}/appInfos")["data"] if i["attributes"]["state"]=="PREPARE_FOR_SUBMISSION"][0]["id"]
+    R=lambda k:{"data":{"type":"appCategories","id":k}}
+    call("PATCH",f"/v1/appInfos/{info}",{"data":{"type":"appInfos","id":info,"relationships":{"primaryCategory":R("GAMES"),"primarySubcategoryOne":R("GAMES_ACTION"),"primarySubcategoryTwo":R("GAMES_ADVENTURE")}}})
+    q=call("GET",f"/v1/appInfos/{info}?include=primaryCategory,primarySubcategoryOne,primarySubcategoryTwo")["data"]["relationships"]; print("kategori",{k:(q[k].get("data") or {}).get("id") for k in("primaryCategory","primarySubcategoryOne","primarySubcategoryTwo")})
 for t in todo:
     if t.startswith("derleme="):
         n=t.split("=")[1]; bl=call("GET","/v1/builds?"+urllib.parse.urlencode({"filter[app]":app,"filter[version]":n}))["data"]; assert len(bl)==1 and bl[0]["attributes"]["processingState"]=="VALID",bl
