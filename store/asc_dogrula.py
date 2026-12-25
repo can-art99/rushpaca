@@ -18,3 +18,20 @@ for _i in get(f"/v1/apps/{_A['id']}/appInfos")["data"]:
     _d=get(f"/v1/appInfos/{_i['id']}/ageRatingDeclaration")["data"]; print("## yas beyani",_d and _d["id"])
     for k,v in sorted((_d or {}).get("attributes",{}).items()): print("   yas:",k,"=",v)
     for l in get(f"/v1/appInfos/{_i['id']}/appInfoLocalizations")["data"]: print("   gizlilik adresi",l["attributes"]["locale"],l["attributes"].get("privacyPolicyUrl"))
+
+# --- simge ve son durum (salt okuma)
+def _simge(ad,a):
+    ic=a.get("iconAssetToken")
+    print("  simge",ad,bool(ic))
+    if ic:
+        u=ic["templateUrl"].replace("{w}","512").replace("{h}","512").replace("{f}","png"); b=urllib.request.urlopen(u).read(); import hashlib,base64; print("   md5",hashlib.md5(b).hexdigest(),len(b)); print("   url",u)
+_r=get("/v1/builds?"+urllib.parse.urlencode({"filter[app]":_A["id"],"sort":"-uploadedDate","limit":4}))["data"]
+for b in _r: print("## derleme",b["attributes"]["version"],b["attributes"]["processingState"],b["attributes"]["uploadedDate"],"sifreleme",b["attributes"].get("usesNonExemptEncryption"),"sona erdi",b["attributes"]["expired"]); _simge(b["attributes"]["version"],b["attributes"])
+_v=get(f"/v1/apps/{_A['id']}/appStoreVersions?limit=1")["data"][0]; _b=get(f"/v1/appStoreVersions/{_v['id']}/build")["data"]; print("## secili",_b["attributes"]["version"],"telif",_v["attributes"].get("copyright"))
+for l in get(f"/v1/appStoreVersions/{_v['id']}/appStoreVersionLocalizations")["data"]:
+    a=l["attributes"]; print("## adres",a["locale"],"destek",a.get("supportUrl"),"pazarlama",a.get("marketingUrl"))
+    for s in get(f"/v1/appStoreVersionLocalizations/{l['id']}/appPreviewSets")["data"]:
+        print("  video",s["attributes"]["previewType"],[(p["attributes"]["fileName"],(p["attributes"].get("videoDeliveryState") or {}).get("state")) for p in get(f"/v1/appPreviewSets/{s['id']}/appPreviews")["data"]])
+_d=get(f"/v1/appStoreVersions/{_v['id']}/appStoreReviewDetail")["data"]["attributes"]; print("## inceleme iletisim",{k:bool(_d.get(k)) for k in("contactFirstName","contactLastName","contactPhone","contactEmail")},"demo",_d.get("demoAccountRequired"))
+show("fiyat",get(f"/v1/appPriceSchedules/{_A['id']}/manualPrices?include=appPricePoint&limit=3").get("included",[]))
+_i=[x for x in get(f"/v1/apps/{_A['id']}/appInfos?include=primaryCategory,secondaryCategory")["data"]][0]; print("## kategori",{k:(v.get("data") or {}).get("id") for k,v in _i["relationships"].items() if "ategory" in k})
