@@ -35,3 +35,15 @@ for l in get(f"/v1/appStoreVersions/{_v['id']}/appStoreVersionLocalizations")["d
 _d=get(f"/v1/appStoreVersions/{_v['id']}/appStoreReviewDetail")["data"]["attributes"]; print("## inceleme iletisim",{k:bool(_d.get(k)) for k in("contactFirstName","contactLastName","contactPhone","contactEmail")},"demo",_d.get("demoAccountRequired"))
 show("fiyat",get(f"/v1/appPriceSchedules/{_A['id']}/manualPrices?include=appPricePoint&limit=3").get("included",[]))
 _i=[x for x in get(f"/v1/apps/{_A['id']}/appInfos?include=primaryCategory,secondaryCategory")["data"]][0]; print("## kategori",{k:(v.get("data") or {}).get("id") for k,v in _i["relationships"].items() if "ategory" in k})
+
+# --- derlemelerin simgesini depodaki yeni simgeyle karsilastir (salt okuma)
+import subprocess, sys, io
+subprocess.run([sys.executable,"-m","pip","install","-q","pillow"],check=True)
+from PIL import Image, ImageChops, ImageStat
+_n=Image.open("store/simge-yeni.png").convert("RGB").resize((128,128)).crop((16,16,112,112))
+for b in get("/v1/builds?"+urllib.parse.urlencode({"filter[app]":_A["id"],"sort":"-uploadedDate","limit":60}))["data"]:
+    ic=b["attributes"].get("iconAssetToken")
+    if not ic: print("## fark",b["attributes"]["version"],"simge yok"); continue
+    u=ic["templateUrl"].replace("{w}","512").replace("{h}","512").replace("{f}","png")
+    im=Image.open(io.BytesIO(urllib.request.urlopen(u).read())).convert("RGB").resize((128,128)).crop((16,16,112,112))
+    print("## fark",b["attributes"]["version"],b["attributes"]["uploadedDate"][:10],round(sum(ImageStat.Stat(ImageChops.difference(im,_n)).mean)/3,1),"orta renk",[round(v) for v in ImageStat.Stat(im).mean])
