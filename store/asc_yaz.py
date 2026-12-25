@@ -95,6 +95,13 @@ if "altkategori" in todo:
     R=lambda k:{"data":{"type":"appCategories","id":k}}
     call("PATCH",f"/v1/appInfos/{info}",{"data":{"type":"appInfos","id":info,"relationships":{"primaryCategory":R("GAMES"),"primarySubcategoryOne":R("GAMES_ACTION"),"primarySubcategoryTwo":R("GAMES_ADVENTURE")}}})
     q=call("GET",f"/v1/appInfos/{info}?include=primaryCategory,primarySubcategoryOne,primarySubcategoryTwo")["data"]["relationships"]; print("kategori",{k:(q[k].get("data") or {}).get("id") for k in("primaryCategory","primarySubcategoryOne","primarySubcategoryTwo")})
+if "kayit" in todo: # inceleme eki: yarim kalan eki kaldirir, kucultulmus kaydi yukler
+    d=call("GET",f"/v1/appStoreVersions/{ver}/appStoreReviewDetail")["data"]["id"]
+    for x in call("GET",f"/v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]:
+        if (x["attributes"].get("assetDeliveryState") or {}).get("state")=="AWAITING_UPLOAD": call("DELETE",f"/v1/appStoreReviewAttachments/{x['id']}"); print("ek: yarim kalan kaldirildi",x["attributes"]["fileSize"])
+    f=H+"/ek/Rushpaca-Ekran-Kaydi.mp4"; b=open(f,"rb").read()
+    x=call("POST","/v1/appStoreReviewAttachments",{"data":{"type":"appStoreReviewAttachments","attributes":{"fileName":os.path.basename(f),"fileSize":len(b)},"relationships":{"appStoreReviewDetail":{"data":{"type":"appStoreReviewDetails","id":d}}}}})["data"]
+    put(x["attributes"]["uploadOperations"],b); patch("appStoreReviewAttachments",x["id"],{"uploaded":True,"sourceFileChecksum":hashlib.md5(b).hexdigest()}); print("ek: yuklendi",len(b),flush=True)
 if "inceleme-notu" in todo:
     d=call("GET",f"/v1/appStoreVersions/{ver}/appStoreReviewDetail")["data"]["id"]; ek=call("GET",f"/v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]
     print("ek",[(os.path.splitext(x["attributes"]["fileName"])[1],x["attributes"]["fileSize"],(x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in ek])
