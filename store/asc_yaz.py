@@ -102,8 +102,14 @@ if "inceleme-notu" in todo:
     else: print("ek yok, not degistirilmedi")
 if "denetle" in todo: # taslak gonderime ekleyip Apple'in eksik listesini okur; submitted alani hic yazilmaz
     ds=[r for r in call("GET",f"/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS&limit=20")["data"]]; print("var olan gonderimler",[r["attributes"].get("state") for r in ds])
-    if not ds:
-        r=call("POST","/v1/reviewSubmissions",{"data":{"type":"reviewSubmissions","attributes":{"platform":"IOS"},"relationships":{"app":{"data":{"type":"apps","id":app}}}}})["data"]
+    ds=[r for r in ds if r["attributes"].get("state")=="READY_FOR_REVIEW"] if ds else ds
+    for _ in range(60): # ekin yuklenmesini en cok 10 dk bekle
+        dd=call("GET",f"/v1/appStoreVersions/{ver}/appStoreReviewDetail")["data"]["id"]; e2=[(x["attributes"]["fileSize"],(x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in call("GET",f"/v1/appStoreReviewDetails/{dd}/appStoreReviewAttachments")["data"]]
+        if e2 and all(q[1] in("COMPLETE","FAILED","UPLOAD_COMPLETE") for q in e2): break
+        time.sleep(10)
+    print("ek son",e2)
+    if True:
+        r=ds[0] if ds else call("POST","/v1/reviewSubmissions",{"data":{"type":"reviewSubmissions","attributes":{"platform":"IOS"},"relationships":{"app":{"data":{"type":"apps","id":app}}}}})["data"]
         q=urllib.request.Request(API+"/v1/reviewSubmissionItems",method="POST",data=json.dumps({"data":{"type":"reviewSubmissionItems","relationships":{"reviewSubmission":{"data":{"type":"reviewSubmissions","id":r["id"]}},"appStoreVersion":{"data":{"type":"appStoreVersions","id":ver}}}}}).encode(),headers={"Authorization":"Bearer "+tok(),"Content-Type":"application/json"})
         try:
             with urllib.request.urlopen(q) as x: print("eksik yok, taslaga eklendi",json.loads(x.read())["data"]["attributes"].get("state"))
