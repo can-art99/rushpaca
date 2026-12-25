@@ -20,7 +20,7 @@ def put(ops,data):
     for o in ops:
         q=urllib.request.Request(o["url"],method=o["method"],data=data[o["offset"]:o["offset"]+o["length"]],headers={h["name"]:h["value"] for h in o["requestHeaders"]}); urllib.request.urlopen(q).read()
 app=call("GET","/v1/apps?"+urllib.parse.urlencode({"filter[bundleId]":"com.canart99.rushpaca"}))["data"][0]["id"]
-ver=[v for v in call("GET",f"/v1/apps/{app}/appStoreVersions?limit=5")["data"] if v["attributes"]["appVersionState"]=="PREPARE_FOR_SUBMISSION"][0]["id"]
+ver=[v for v in call("GET",f"/v1/apps/{app}/appStoreVersions?limit=5")["data"] if v["attributes"]["appVersionState"] in("PREPARE_FOR_SUBMISSION","READY_FOR_REVIEW")][0]["id"]; ver2=ver
 locs={l["attributes"]["locale"]:l for l in call("GET",f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations")["data"]}
 M=json.load(open(H+"/metin/metin.json")); todo=os.environ["ADIM"].split()
 if "metin" in todo:
@@ -130,4 +130,14 @@ for t in todo:
     if t.startswith("derleme="):
         n=t.split("=")[1]; bl=call("GET","/v1/builds?"+urllib.parse.urlencode({"filter[app]":app,"filter[version]":n}))["data"]; assert len(bl)==1 and bl[0]["attributes"]["processingState"]=="VALID",bl
         call("PATCH",f"/v1/appStoreVersions/{ver}/relationships/build",{"data":{"type":"builds","id":bl[0]["id"]}}); print("secilen derleme",call("GET",f"/v1/appStoreVersions/{ver}/build")["data"]["attributes"]["version"])
+if todo==["GONDER-1.0-30.11"]: # yalniz Erol Can'in acik onayiyla (25 Aralik 2026)
+    v=call("GET",f"/v1/appStoreVersions/{ver2}")["data"]["attributes"]; bd=call("GET",f"/v1/appStoreVersions/{ver2}/build")["data"]["attributes"]["version"]
+    d=call("GET",f"/v1/appStoreVersions/{ver2}/appStoreReviewDetail")["data"]["id"]; ek=[x["attributes"]["assetDeliveryState"]["state"] for x in call("GET",f"/v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]]
+    ds=[r for r in call("GET",f"/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS&limit=20")["data"] if r["attributes"]["state"]=="READY_FOR_REVIEW"]
+    it=call("GET",f"/v1/reviewSubmissions/{ds[0]['id']}/items?include=appStoreVersion")["data"]; ids=[(x["relationships"].get("appStoreVersion",{}).get("data") or {}).get("id") for x in it]
+    print("son kontrol",v["versionString"],v["appVersionState"],v["releaseType"],"derleme",bd,"ek",ek,"taslak",len(ds),"oge",len(it))
+    assert v["versionString"]=="1.0" and v["releaseType"]=="MANUAL" and bd=="30.11" and ek==["COMPLETE"] and len(ds)==1 and ids==[ver2]
+    call("PATCH",f"/v1/reviewSubmissions/{ds[0]['id']}",{"data":{"type":"reviewSubmissions","id":ds[0]["id"],"attributes":{"submitted":True}}}); time.sleep(8)
+    print("gonderildi",call("GET",f"/v1/reviewSubmissions/{ds[0]['id']}")["data"]["attributes"],"surum",call("GET",f"/v1/appStoreVersions/{ver2}")["data"]["attributes"]["appVersionState"])
+    sys.exit()
 print("bitti; incelemeye gonderim yapilmadi")
