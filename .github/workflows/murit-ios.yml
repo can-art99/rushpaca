@@ -11,13 +11,13 @@ on:
         default: hazirla
       mac:
         type: choice
-        description: 'yukle hangi Mac ile derlensin. macos-26 sırada kalırsa macos-15 seç'
-        options: [macos-26, macos-15]
+        description: 'yukle hangi Mac ile derlensin. Sırada kalırsa başka birini seç; Intel olanların sırası ayrıdır'
+        options: [macos-26, macos-15, macos-26-intel, macos-15-intel]
         default: macos-26
 permissions:
   contents: read
 concurrency:
-  group: murit
+  group: murit-${{ inputs.islem }}-${{ inputs.mac }}
 env:
   BUNDLE_ID: com.canart99.murit
 jobs:
