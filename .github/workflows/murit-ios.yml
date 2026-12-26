@@ -13,7 +13,7 @@ on:
         type: choice
         description: 'yukle hangi Mac ile derlensin. Sırada kalırsa başka birini seç; Intel olanların sırası ayrıdır'
         options: [macos-26, macos-15, macos-26-intel, macos-15-intel]
-        default: macos-26
+        default: macos-15-intel
 permissions:
   contents: read
 concurrency:
@@ -67,10 +67,21 @@ jobs:
           fi
           surum=$(xcodebuild -version); echo "$surum"
           grep -qE '^Xcode (2[6-9]|[3-9][0-9])' <<<"$surum"
+      # Intel'de xcodegen kurulumu 7 dakika sürüyor, bir kez kurulup saklanır
+      - uses: actions/cache@v4
+        with:
+          path: ~/xg
+          key: xcodegen-${{ inputs.mac }}
       - name: Projeyi oluştur
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
-          command -v xcodegen || brew install xcodegen
-          cd ios && xcodegen generate
+          set -euo pipefail
+          if ! ~/xg/bin/xcodegen --version; then
+            command -v xcodegen || brew install xcodegen
+            rm -rf ~/xg && cp -RL "$(brew --prefix xcodegen)" ~/xg
+          fi
+          cd ios && ~/xg/bin/xcodegen generate
       - name: İmzala ve TestFlight'a yükle
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
