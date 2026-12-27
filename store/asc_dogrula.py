@@ -3,6 +3,11 @@ src=open("store/asc_oku.py").read(); exec(src[:src.index('r=get(f"/v1/builds')])
 M=json.load(open("store/metin/metin.json"))
 for _s in get(f"/v1/reviewSubmissions?filter[app]={A}&limit=5")["data"]: print("## simdi inceleme",_s["attributes"].get("state"),_s["attributes"].get("submittedDate"))
 _v=get(f"/v1/apps/{A}/appStoreVersions?limit=1")["data"][0]["attributes"]; print("## simdi surum",_v["versionString"],_v["appVersionState"],_v["releaseType"])
+import urllib.request as _u, json as _j
+for _c in ("tr","us","de"):
+    try:
+        _r=_j.loads(_u.urlopen(f"https://itunes.apple.com/lookup?id={A}&country={_c}").read()); print("## simdi magaza",_c,_r["resultCount"],[(q["trackName"],q["version"],q["trackViewUrl"],q.get("formattedPrice")) for q in _r["results"]])
+    except Exception as e: print("## simdi magaza hata",_c,e)
 raise SystemExit(0) # gonderimden sonra yalniz durum okunur
 i=[x for x in get(f"/v1/apps/{A}/appInfos")["data"] if x["attributes"]["state"]=="PREPARE_FOR_SUBMISSION"][0]["id"]
 for l in get(f"/v1/appInfos/{i}/appInfoLocalizations")["data"]: print("##",l["attributes"]["locale"],"alt baslik ayni:",l["attributes"]["subtitle"]==M[l["attributes"]["locale"]]["subtitle"])
