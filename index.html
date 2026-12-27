@@ -399,7 +399,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 #veil #tapestry.fin #lastWords{min-height:0}
 #family{position:absolute;left:72%;translate:-50% 0;bottom:calc(max(var(--bottom),4.2cqh) + max(6.9cqh,43px) + 2px);font:italic 700 4.5cqw Barlow;padding:2cqw 3cqw;letter-spacing:.08em;color:#ffd98a;white-space:nowrap;text-shadow:0 2px 5px #11272b}
 #home.fin #chapters{left:28%;padding:2cqw 3cqw}
-</style>
+#langBtn{display:flex;width:max-content;margin:2.6cqw auto 0;gap:2px;padding:3px;border-radius:99px;background:#17252acc;font:italic 700 15px/1 Barlow,sans-serif;letter-spacing:.04em}#langBtn b{padding:8px 13px;border-radius:99px;color:#fff3d5a6}#langBtn b.on{background:#ff723f;color:#17252a}html[lang=en] #hud #toast,html[lang=en] #hud #tip{white-space:normal;width:max-content;max-width:92cqw;text-align:center;line-height:1.12}</style>
 </head>
 <body>
 <noscript><style>#app{display:none}body{padding:10vh 7vw;line-height:1.5}</style>Rushpaca için JavaScript ve WebGL 2 gerekir. Bu önizleme oyunu çalıştıramıyor. Dosyayı uyumlu bir tarayıcıda aç.</noscript>
@@ -424,7 +424,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
   <div id="stash"><svg viewBox="0 0 24 36"><path d="M12 0 23 13 12 36 1 13Z" fill="#ffad30"/><path d="M12 0 12 22 1 13Z" fill="#ffed98"/></svg><span id="total">0</span></div>
   <button id="openAlbum" aria-label="Hatıralar"><svg viewBox="0 0 32 32"><path fill="#efa04d" d="M16 0 31 16 16 32 1 16Z"/><path fill="#17494d" d="M16 4 27 16 16 28 5 16Z"/><path fill="#68decb" d="M16 8 23 16 16 24 9 16Z"/><path fill="#ffefbc" d="M16 12 19 16 16 20 13 16Z"/></svg>HATIRALAR<b id="albumTotal">0/7</b></button><button class="orb" id="music" aria-label="Ses ayarları"><svg class="ico"><use id="speaker" href="#sound"/></svg></button>
  </div>
- <div id="logo"><h1>RUSH<b>PACA</b></h1><small>TÜKÜR. ZIPLA. KAÇ!</small></div>
+ <div id="logo"><h1>RUSH<b>PACA</b></h1><small>TÜKÜR. ZIPLA. KAÇ!</small><button id="langBtn" aria-label="Türkçe / English"><b data-l="tr">TR</b><b data-l="en">EN</b></button></div>
  <div id="skill">
   <div><svg viewBox="0 0 48 48"><use href="#arrows"/></svg><b>ZIPLA</b><span id="skillStatus"></span></div>
   <div id="skillDetail"></div>
@@ -627,11 +627,17 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
 <div id="rpTrans" hidden aria-live="polite"><div class="loom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="card"><span class="chap"></span><h2></h2><svg class="trip" viewBox="0 0 480 96" aria-hidden="true"><path class="road" d="M20 66C40 66 52 40 83 46S124 70 146 56S186 30 209 40S252 60 278 32S316 58 338 50S376 36 398 40S438 58 460 48"/><path class="trail" d="M20 66C40 66 52 40 83 46S124 70 146 56S186 30 209 40S252 60 278 32S316 58 338 50S376 36 398 40S438 58 460 48"/><g class="node n1" transform="translate(20 66)"><circle class="burst" r="12"/><circle r="12"/><circle class="ic" r="4.3"/><path class="ic2" d="M0-8.6V-6.4M0 6.4V8.6M-8.6 0H-6.4M6.4 0H8.6M-6-6L-4.5-4.5M4.5 4.5L6 6M-6 6L-4.5 4.5M4.5-4.5L6-6"/></g><g class="node n2" transform="translate(83 46)"><circle class="burst" r="12"/><circle r="12"/><path class="ic" d="M0-7.7L5.6.9H2.7L6.4 5.6H-6.4L-2.7.9H-5.6Z"/></g><g class="node n3" transform="translate(146 56)"><circle class="burst" r="12"/><circle r="12"/><path class="ic" d="M-7.7 6L-2.6-4.7L.9.9L3.4-2.2L7.7 6Z"/><path class="snow" d="M-4-1.7L-2.6-4.7L-.9-1.7Z"/></g><g class="node n4" transform="translate(209 40)"><circle class="burst" r="12"/><circle r="12"/><path class="ic" d="M-7.7 5.1L0-6L7.7 5.1Z"/><path class="snow" d="M-1.7 5.1L0 1.3L1.7 5.1Z"/></g><g class="node n5" transform="translate(278 32)"><circle class="burst" r="12"/><circle r="12"/><path class="ic" d="M-8 3.4H8L5.4 6.4H-5.4Z"/><path class="snow" d="M-4.5 3.4L-2.5-2.5L-.5 3.4ZM1 3.4L3-1L5 3.4Z"/></g><g class="node n6" transform="translate(338 50)"><circle class="burst" r="12"/><circle r="12"/><path class="ic" d="M-3.4 6.8L-2-1.4H2L3.4 6.8Z"/><path class="snow" d="M-4.8-1C-4.4-7.6 4.4-7.6 4.8-1Z"/></g><g class="node n7" transform="translate(398 40)"><circle class="burst" r="12"/><circle r="12"/><path class="ic" d="M0-8L4.4-2.4H2.4L6 2.4H3.6L7 7H-7L-3.6 2.4H-6L-2.4-2.4H-4.4Z"/></g><g class="node n8" transform="translate(460 48)"><circle class="burst" r="12"/><circle r="12"/><path class="snow" d="M-4.4-3.4H4.4V3.6H-4.4Z"/><path class="ic" d="M-5.6-6.5V6.5M5.6-6.5V6.5M-7-5H7M-7 5.2H7"/></g><g class="me"><circle r="7.5"/><path d="M-2.5-4.5L-2-8L0-5L2-8L2.5-4.5L3 2L-3 2Z"/></g></svg><p class="l1"></p><p class="l2"></p><p class="l3"></p><small>Geçmek için dokun</small></div></div>
 <div id="loading"><div><svg><use href="#sunIcon"/></svg><span id="wait">Çöl hazırlanıyor…</span></div></div>
 </main>
+<script>(()=>{const D={"360° AÇILDI":"360° UNLOCKED","VADİ GEÇİDİ AÇILDI":"VALLEY GATE IS OPEN","VAŞAK":"LYNX","ÇAKAL":"JACKAL","TİLKİ":"FOX","KURT":"WOLF","DOMUZ":"BOAR","AYI":"BEAR","KARTAL":"EAGLE","ORANGUTAN":"ORANGUTAN","HAYVAN":"ANIMALS","TAKİPÇİ":"CHASERS","GEÇİT":"GATE","YÜN TUTAMI":"TUFT OF WOOL","KIRIK ÇAN":"BROKEN BELL","TURKUAZ İPLİK":"TURQUOISE THREAD","TOYNAK İZİ":"HOOFPRINT","ATKI PARÇASI":"PIECE OF SCARF","İLK İZİ BUL · YANKIYI DENE":"FIND THE FIRST TRACK · TRY ECHO","TAŞ KÖPRÜYE ULAŞ":"REACH THE STONE BRIDGE","KÖPRÜ KAPALI · ":"BRIDGE CLOSED · ","TAŞ KÖPRÜ":"STONE BRIDGE","İZ ":"TRACK ","İZ":"TRACK","SİSLİ VADİ":"MISTY VALLEY","ÜÇLÜ ATIŞ":"TRIPLE SHOT","Kehribar, PIRT beklemesini 1 sn azaltır.":"Amber cuts the FART wait by 1 s.","Köz":"Ember","PIRT ile %12,5 daha hızlı depar at.":"FART makes you sprint 12.5% faster.","Alacakaranlık":"Twilight","Dikkat dağınıklığı 2,4 sn yerine 3,2 sn sürer.":"Distraction lasts 3.2 s instead of 2.4 s.","Az sürükle ve yerinde dön. Daha fazla sürükle ve koş. Bırakınca durursun.":"Drag a little to turn on the spot. Drag further to run. Let go to stop.","Sol çubuğu hafif iterek dön. İleri iterek koş. Bırakınca durursun.":"Nudge the left stick to turn. Push it to run. Let go to stop.","KÖY ÇEŞMESİ":"VILLAGE FOUNTAIN","TİLKİ VE KURT":"FOXES AND WOLVES","ÇAKAL VE DOMUZ":"JACKALS AND BOARS","BOYAHANE":"DYE HOUSE","YÜN AMBARI":"WOOL BARN","VAŞAK, AYI, KARTAL":"LYNXES, BEARS, EAGLES","GÖLGEDE GİZLENDİN":"HIDDEN IN THE SHADOW","01    ÇÖL":"01    DESERT","Güneş Kapısı":"Sun Gate","Kumdan bir kilim parçası çıktı.":"A piece of kilim came out of the sand.","Üstünde az önce geçtiğim kapı var!":"It shows the gate I just passed!","02    SİSLİ VADİ":"02    MISTY VALLEY","Annemin atkısı":"Mum’s scarf","Köprüde annemin atkısını buldum.":"I found Mum’s scarf on the bridge.","Kilimde de aynı turkuaz atkı var!":"The same turquoise scarf is on the kilim!","03    KARLI DAĞLAR":"03    SNOWY PEAKS","İkiz Zirveler":"Twin Peaks","Zirvede babamın çanını duydum.":"I heard Dad’s bell on the summit.","İki kısa, bir uzun.":"Two short, one long.","04    BULUT YAYLASI":"04    CLOUD PASTURE","Sırt kilimi":"Saddle kilim","Rüzgâr iplikleri çadırlara savurmuştu.":"The wind had blown the threads to the tents.","Çadırdaki kilim sırtımdakinin aynısı.":"The kilim in the tent matches the one on my back.","05    TUZ GÖLÜ":"05    SALT LAKE","Göl kıyısı":"Lakeshore","Tuz kervanı parçayı taşımış.":"The salt caravan carried the piece.","Kilimin köşesinde gölün kayaları var.":"The rocks of the lake are in its corner.","06    PERİBACALARI":"06    FAIRY CHIMNEYS","Çan":"Bell","İki kısa, bir uzun…":"Two short, one long…","Babamın çanı vadide yankılandı.":"Dad’s bell echoed through the valley.","07    KARA ORMAN":"07    DARK FOREST","Yavru":"Little one","Babam":"Dad","Yayla evinin kapısında asılıydı.":"It was hanging on the cabin door.","Kilimdeki yavru benim! Yanımdaki kim?":"The little one is me! Who is beside me?","08    ANNEMİN TEZGÂHI":"08    MUM’S LOOM","Annem son ilmeği attı.":"Mum tied the last knot.","Fırtınadan önceki gibi, hep birlikteyiz.":"All together again, like before the storm.","Bir ses daha…":"One more sound…","İki zirvenin arasından":"From between the two peaks","aynı ses geldi.":"came the same sound.","01    GÜNEŞ VADİSİ":"01    SUN VALLEY","Yün tutamı":"Tuft of wool","Bu deseni tanıyorum.":"I know this pattern.","Sırtımdaki örtüde de var!":"It’s on my blanket too!","Kırık çan":"Broken bell","Kilimdeki çanın aynısı!":"Just like the bell on the kilim!","Ama bu kırılmış.":"But this one is broken.","Turkuaz iplik":"Turquoise thread","Annem boynumdaki atkıyı":"Mum knitted my scarf","bu iplikle örmüştü.":"with this very thread.","Toynak izi":"Hoofprint","Bu izler kilimdeki iki zirveye":"These tracks lead to","doğru gidiyor.":"the two peaks on the kilim.","Kilimdeki yavru da benim!":"And the little one is me!","Babamın çanı":"Dad’s bell","Babam beni böyle çağırırdı.":"That’s how Dad used to call me.","MACERAYA DEVAM ET":"CONTINUE","OYNA":"PLAY","Tamamlandı":"Done","Çöl":"Desert","Dene":"Try","Açık":"On","AÇIK":"READY","Kapalı":"Off","Kilitli":"Locked","Takip":"Follow","Yakın":"Close","Panoramik":"Panoramic","Tasarruf":"Battery saver","Otomatik":"Auto","Serbest":"Free","Klasik":"Classic","Karlı Dağlar · İki çanı çal, ayılardan kaç.":"Snowy Peaks · Ring two bells, escape the bears.","Sisli Vadi · Beş izi bul ve köprüyü geç.":"Misty Valley · Find five tracks and cross the bridge.","Oklu duvarları aş, tilkileri geride bırak.":"Leap the arrow walls and leave the foxes behind.","Zıplamayı açmak için ":"Collect "," kehribar topla.":" amber to unlock the jump."," kehribar daha topla.":" more amber to unlock the jump.","Az it · Dön　 Tam it · Koş　 Bırak · Dur":"Nudge · Turn　 Push · Run　 Let go · Stop"," takipçiyi atlattın\n":" chasers shaken off\n"," kehribar · ":" amber · "," kehribar":" amber","Yeni rekor!":"New record!","Rekor ":"Best ","REKOR ":"BEST ","Deneme sonucu kaydedilmedi":"Trial result was not saved","Zıplama açık · Toplam ":"Jump unlocked · Total "," PIRT ile hızlan.":" FART for a burst of speed.","ZIPLA açık. Oklu duvarın hemen önünde zıpla.":"JUMP is unlocked. Jump right in front of an arrow wall.","Toplam 3 kehribar topla. ZIPLA açılınca oklu duvarları aş.":"Collect 3 amber gems. Once JUMP is unlocked, leap the arrow walls.","360° İÇİN ":"360° NEEDS "," PUAN DAHA":" MORE POINTS"," KEHRİBAR DAHA TOPLA":" MORE AMBER TO COLLECT","ZIPLA AÇILDI":"JUMP UNLOCKED","TÜKÜRÜK BİTTİ · BİRAZ BEKLE":"OUT OF SPIT · WAIT A MOMENT","TÜKÜRÜK BİTTİ · SU KENARINA GİT":"OUT OF SPIT · FIND WATER","RÜZGÂR  ·  ":"WIND  ·  ","SAĞA":"PUSHING RIGHT","SOLA":"PUSHING LEFT"," İTİYOR":"","FENEK · YANA KAÇ":"FENNEC · DODGE SIDEWAYS"," KAÇTI":" FLED","DOMUZ KAÇTI":"BOAR FLED","VAŞAK KAÇTI":"LYNX FLED","ÇAKAL KAÇTI":"JACKAL FLED","KARTAL KAÇTI":"EAGLE FLED","AYI KAÇTI":"BEAR FLED","KURT KAÇTI":"WOLF FLED","TİLKİ KAÇTI":"FOX FLED","  −1 CAN":"  −1 LIFE","ELMA  +1 CAN":"APPLE  +1 LIFE","Görüntü geri yükleniyor…":"Restoring the picture…","SÜRÜKLE":"DRAG","KIZIL KANYON":"RED CANYON","TUZ DÜZLÜĞÜ":"SALT FLATS","KUZEY VAHALARI":"NORTHERN OASES","TAŞ GEÇİT":"STONE PASS","GÜNEŞ VADİSİ":"SUN VALLEY","YANKI":"ECHO","GEÇİT · ":"GATE · ","/20 TİLKİ · ":"/20 FOXES · ","SÜRE TAMAM":"TIME DONE","KALKAN":"SHIELD","DEPAR":"SPRINT","ÜÇLÜ":"TRIPLE","Hatıra Kilimi · ":"Memory Kilim · ","Hatıra Kilimi  ·  ":"Memory Kilim  ·  ","Aile bir arada.":"The family is together.","Annemin Tezgâhı açık.":"Mum’s Loom is open.","Kara Orman açık.":"Dark Forest is open.","Peribacaları açık.":"Fairy Chimneys is open.","Tuz Gölü açık.":"Salt Lake is open.","Bulut Yaylası açık.":"Cloud Pasture is open.","Karlı Dağlar · Son parçayı bul.":"Snowy Peaks · Find the last piece.","BAŞTAN OYNA":"PLAY AGAIN","Deneme  ·  ":"Trial  ·  ","DENEME":"TRIAL","HATIRALAR":"MEMORIES","Ana ekran":"Home","Geri dön":"Back","Kilitli parça ":"Locked piece ","Hatıra Kilimi":"Memory Kilim","Güneş Kapısı’ndan geçerek":"Pass through the Sun Gate","ilk parçayı bul.":"to find the first piece.","Bulut Yaylası":"Cloud Pasture","Tuz Gölü":"Salt Lake","Peribacaları":"Fairy Chimneys","Kara Orman":"Dark Forest","Annemin Tezgâhı":"Mum’s Loom","Karlı Dağlar":"Snowy Peaks","Sisli Vadi":"Misty Valley","Güneş Vadisi":"Sun Valley","Karlı Dağlar’ı dene":"Try Snowy Peaks","Karlı Dağlar’a git":"Go to Snowy Peaks","Annemin Tezgâhı’nı dene":"Try Mum’s Loom","Annemin Tezgâhı’na git":"Go to Mum’s Loom","Kara Orman’ı dene":"Try Dark Forest","Kara Orman’a git":"Go to Dark Forest","Peribacaları’nı dene":"Try Fairy Chimneys","Peribacaları’na git":"Go to Fairy Chimneys","Bulut Yaylası’nı dene":"Try Cloud Pasture","Bulut Yaylası’na git":"Go to Cloud Pasture","Tuz Gölü’nü dene":"Try Salt Lake","Tuz Gölü’ne git":"Go to Salt Lake","HATIRA KİLİMİ":"MEMORY KILIM","Deneme turu: kayıt değişmedi.":"Trial run: your save is unchanged.","Hatıra Kilimi tamamlandı.":"The Memory Kilim is complete.","Sırada: Annemin Tezgâhı.":"Next: Mum’s Loom.","Sırada: Kara Orman.":"Next: Dark Forest.","Sırada: Peribacaları.":"Next: Fairy Chimneys.","Sırada: Tuz Gölü.":"Next: Salt Lake.","İLK ÇANI BUL  ·  YANKIYI DENE":"FIND THE FIRST BELL  ·  TRY ECHO","İLK ÇAN  ·  1 / 2":"FIRST BELL  ·  1 / 2","SON PARÇA  ·  ZİRVELERE KOŞ":"LAST PIECE  ·  RUN TO THE PEAKS","PARÇA HENÜZ AÇILMADI  ·  ":"PIECE NOT READY YET  ·  ","SON PARÇA":"LAST PIECE","İLK ÇADIRA KOŞ  ·  GÖLGEYE DİKKAT":"RUN TO THE FIRST TENT  ·  WATCH THE SHADOW","İPLİK 1 / 2  ·  SIRADAKİ ÇADIR":"THREAD 1 / 2  ·  NEXT TENT","İPLİK 2 / 2  ·  PARÇA SON ÇADIRDA":"THREAD 2 / 2  ·  PIECE IS IN THE LAST TENT","KİLİM PARÇASI 4 / 8  ·  YAYLA GEÇİDİ AÇILDI":"KILIM PIECE 4 / 8  ·  PASTURE GATE OPEN","YAYLA GEÇİDİ  ·  ":"PASTURE GATE  ·  ","KİLİM PARÇASI":"KILIM PIECE","İLK KERVANA KOŞ  ·  ÇAKALLAR SÜRÜYLE GELİR":"RUN TO THE FIRST CARAVAN  ·  JACKALS HUNT IN PACKS","PARLAMA  ·  GÖZÜNÜ KIS":"GLARE  ·  SQUINT","İPLİK 1 / 2  ·  SIRADAKİ KERVAN":"THREAD 1 / 2  ·  NEXT CARAVAN","İPLİK 2 / 2  ·  PARÇA SON KERVANDA":"THREAD 2 / 2  ·  PIECE IS AT THE LAST CARAVAN","KİLİM PARÇASI 5 / 8  ·  KERVAN YOLU AÇILDI":"KILIM PIECE 5 / 8  ·  CARAVAN ROAD OPEN","KERVAN YOLU  ·  ":"CARAVAN ROAD  ·  ","Sizi çok aradım.":"I looked everywhere for you.","Artık hep birlikteyiz.":"Now we’re all together.","KÖYÜM!  ·  ÖNCE ÇEŞMEYE KOŞ":"MY VILLAGE!  ·  RUN TO THE FOUNTAIN FIRST","ÖNCE HAYVANLARI UZAKLAŞTIR  ·  ":"DRIVE THE ANIMALS OFF FIRST  ·  ","KIRMIZI İPLİK 1 / 3  ·  BOYAHANEYE GİT":"RED THREAD 1 / 3  ·  GO TO THE DYE HOUSE","TURKUAZ İPLİK 2 / 3  ·  YÜN AMBARINA GİT":"TURQUOISE THREAD 2 / 3  ·  GO TO THE WOOL BARN","SARI İPLİK 3 / 3  ·  TEZGÂH MEYDANINA GİT":"YELLOW THREAD 3 / 3  ·  GO TO THE LOOM SQUARE","MEYDANDAN DEVAM":"BACK TO THE SQUARE","FIRTINA DİNİYOR":"THE STORM IS FADING","TEZGÂH MEYDANI  ·  ":"LOOM SQUARE  ·  ","ANNENE KOŞ  ·  ":"RUN TO MUM  ·  ","SERSEMLEDİ  ·  ŞİMDİ TÜKÜR":"DAZED  ·  SPIT NOW","DALGANIN ÜSTÜNDEN ZIPLA":"JUMP OVER THE WAVE","YANA KAÇ  ·  TAŞA ÇARPSIN":"DODGE  ·  MAKE IT HIT A STONE","KIRMIZI HALKADAN ÇIK":"GET OUT OF THE RED RING","FIRTINA ORANGUTANI":"STORM ORANGUTAN","FIRTINA ORANGUTANI  ·  ":"STORM ORANGUTAN  ·  ","İPLİKLERİ O ÇALMIŞ!  ·  GERİ AL":"IT STOLE THE THREADS!  ·  TAKE THEM BACK","BİR İPLİK ÇÖZÜLDÜ  ·  ÇAKALLAR GELDİ":"ONE THREAD FREED  ·  JACKALS ARE HERE","İKİNCİ İPLİK ÇÖZÜLDÜ  ·  YUMAKLARDAN KAÇ":"SECOND THREAD FREED  ·  DODGE THE YARN","TAŞA ÇARPTI  ·  ŞİMDİ TÜKÜR!":"IT HIT A STONE  ·  SPIT NOW!","FIRTINA DİNDİ  ·  SON İPLİK DE ÇÖZÜLDÜ":"THE STORM IS OVER  ·  LAST THREAD FREED","ANNENE KOŞ!":"RUN TO MUM!","SERANDERE KOŞ  ·  OKLARDAN YANA KAÇ":"RUN TO THE GRANARY  ·  DODGE THE ARROWS","İPLİK 1 / 2  ·  ŞELALEDEKİ DEĞİRMENE GİT":"THREAD 1 / 2  ·  GO TO THE WATERFALL MILL","İPLİK 2 / 2  ·  PARÇA YAYLA EVİNDE":"THREAD 2 / 2  ·  PIECE IS AT THE CABIN","KİLİM PARÇASI 7 / 8  ·  ORMAN YOLU AÇILDI":"KILIM PIECE 7 / 8  ·  FOREST ROAD OPEN","SERANDER":"GRANARY","DEĞİRMEN":"MILL","YAYLA EVİ":"CABIN","ORMAN YOLU":"FOREST ROAD","DOMUZ SERSEMLEDİ  ·  TÜKÜR":"BOAR DAZED  ·  SPIT","YAĞMUR  ·  YANKI SİSİ AÇAR":"RAIN  ·  ECHO CLEARS THE MIST","BALON GÖLGESİNDE SAKLAN":"HIDE IN THE BALLOON’S SHADOW","İPLİK 1 / 2  ·  SIRADAKİ DURAK":"THREAD 1 / 2  ·  NEXT STOP","İPLİK 2 / 2  ·  PARÇA SON DURAKTA":"THREAD 2 / 2  ·  PIECE IS AT THE LAST STOP","ÇAN 6 / 8  ·  KAYA GEÇİDİ AÇILDI":"BELL 6 / 8  ·  ROCK PASS OPEN","KAYA GEÇİDİ  ·  ":"ROCK PASS  ·  ","ANNEMİN ATKISI":"MUM’S SCARF","İZLERİN KAYITLI  ·  YANKIYI DENE":"YOUR TRACKS ARE SAVED  ·  TRY ECHO","Ormandan eve":"From forest to home","Yağmur durdu, orman yolu köyüme çıktı.":"The rain stopped, and the forest road led to my village.","Annemin tezgâhı hâlâ meydanda duruyor.":"Mum’s loom still stands in the square.","Ama üstünde kara bir fırtına dönüyor.":"But a dark storm is spinning above it.","Kayadan ormana":"From rocks to forest","Çanın sesi kayalardan ormana indi.":"The bell led down from the rocks into a forest.","Serin bir yağmur, ıslak ladin kokusu.":"Cool rain, and the smell of wet spruce.","Dere boyunda bir ışık yanıyor.":"A light is burning by the stream.","Tuzdan kayalara":"From salt to rocks","Kervan yolu beyaz gölü arkada bıraktı.":"The caravan road left the white lake behind.","Uzakta sivri kayalar, üstlerinde balonlar.":"Pointed rocks far away, balloons above them.","Kayaların arasından bir çan sesi geliyor.":"A bell is ringing among the rocks.","Kumdan sise":"From sand to mist","Güneş Kapısı ardımda usulca kapandı.":"The Sun Gate closed softly behind me.","Kumların ötesinde serin bir sis yükseliyordu.":"Beyond the sand, a cool mist was rising.","Annemin kilimindeki desen beni vadiye çağırıyor.":"The pattern on Mum’s kilim calls me to the valley.","Yayladan tuza":"From pasture to salt","Çadırların ışığı arkamda kaldı.":"The lights of the tents are behind me now.","Uzakta bembeyaz bir göl parlıyor.":"A pure white lake shines in the distance.","Kervanlar tuzu taşıyor; belki kilimi de.":"Caravans carry salt; maybe the kilim too.","Kardan yaylaya":"From snow to pasture","Zirvede babamın çanı, uzaktan bir ses daha.":"Dad’s bell on the summit, then one more far away.","Rüzgâr kilimin ipliklerini aşağı savurmuş.":"The wind has blown the kilim’s threads downhill.","Çadırların ışığı yanıyor; belki ailem orada.":"The tents are lit; maybe my family is there.","Sisten kara":"From mist to snow","Taş köprü geride kaldı, atkı rüzgârda dalgalandı.":"The stone bridge is behind me, the scarf in the wind.","İzler karlı zirvelere doğru uzanıyor.":"The tracks lead up to the snowy peaks.","Çanların sesini izlersem aileme ulaşacağım.":"If I follow the bells, I’ll reach my family.","3D görüntü başlatılamadı. Oyunu WebGL 2 destekleyen Safari veya Chrome’da aç.":"The 3D view could not start. Open the game in Safari or Chrome with WebGL 2.","Rushpaca 3D Çöl Kaçışı oyun alanı":"Rushpaca 3D game area","Nasıl oynanır":"How to play","Hatıralar":"Memories","Ses ayarları":"Sound settings","TÜKÜR. ZIPLA. KAÇ!":"SPIT. JUMP. RUN!","ZIPLA":"JUMP","BÖLÜM SEÇ":"CHOOSE CHAPTER","AİLEYİ GÖR":"SEE THE FAMILY","KAÇTI":"FLED","Canlar":"Lives","Duraklat":"Pause","Kaçmak için sürükle":"Drag to run","YÖN VER":"STEER","Yankı":"Echo","360 derece tükürük bombası":"360 degree spit burst","Zıpla":"Jump","Tükür":"Spit","TÜKÜR":"SPIT","Gaz bırak ve hızlan":"Fart for a burst of speed","PIRT":"FART","Rekor 00:00":"Best 00:00","Geç":"Skip","ALPAKANIN YOLCULUĞU":"THE ALPACA’S JOURNEY","Bölüm seç":"Choose chapter","01　Güneş Vadisi":"01　Sun Valley","02　Sisli Vadi":"02　Misty Valley","03　Karlı Dağlar":"03　Snowy Peaks","04　Bulut Yaylası":"04　Cloud Pasture","05　Tuz Gölü":"05　Salt Lake","06　Peribacaları":"06　Fairy Chimneys","07　Kara Orman":"07　Dark Forest","08　Annemin Tezgâhı":"08　Mum’s Loom","Çölde 1,5 dakika dayan, 20 tilkiyi uzaklaştır ve Güneş Kapısı’ndan geç. Her bölümü bitirince sıradaki açılır.":"Survive 1.5 minutes in the desert, drive off 20 foxes and pass the Sun Gate. Finishing a chapter opens the next one.","“Dene” seçeneğiyle oynadığın bölümler ilerlemeni değiştirmez.":"Chapters you play with “Try” don’t change your progress.","Fırtınadan Önce":"Before the Storm","Hatıra kilimi":"Memory kilim","Yeniden izle":"Watch again","02　·　AİLENİN İZİNDE":"02　·　ON THE FAMILY’S TRAIL","Güneş Kapısı parçası":"Sun Gate piece","Güneş Kapısı　·　1 / 8":"Sun Gate　·　1 / 8","Kumun altında annemin dokuduğu kilimden bir parça buldum. Üstünde az önce geçtiğim kapı var!":"Under the sand I found a piece of the kilim my mum wove. It shows the gate I just passed!","YANKI, izleri ve takipçileri 4 saniye gösterir. Beş izi bul, 12 kurdu uzaklaştır, 1,5 dakika dayan ve taş köprüyü geç.":"ECHO shows tracks and chasers for 4 seconds. Find five tracks, drive off 12 wolves, survive 1.5 minutes and cross the stone bridge.","İzleri takip et":"Follow the tracks","02　·　SİSLİ VADİ":"02　·　MISTY VALLEY","Köprüyü geçtin":"You crossed the bridge","Altı parçalı kilim":"Kilim in six pieces","Hatıra Kilimi　·　2 / 8":"Memory Kilim　·　2 / 8","Korkuluktaki turkuaz atkı annemin. Kilimdeki atkı da aynı! Peki ailem nerede?":"The turquoise scarf on the railing is Mum’s. It’s the same as on the kilim! But where is my family?","Karda taze izler ve kutup ayıları var. İki çanı sırayla çal, 8 ayıyı uzaklaştır, 2 dakika dayan ve ikiz zirvelerin arasındaki son parçayı bul.":"There are fresh tracks and polar bears in the snow. Ring the two bells in order, drive off 8 bears, survive 2 minutes and find the piece between the twin peaks.","Vadiyi tekrar oyna":"Replay the valley","03　·　İKİZ ZİRVELER":"03　·　TWIN PEAKS","Dağlara giden izler":"Tracks to the mountains","İzler karda kayboluyor. Rüzgârın arasında tanıdık bir çan sesi duydum.":"The tracks fade in the snow. In the wind I heard a bell I know.","YANKI ile yolu gör. İki çanın altından sırayla geç, sonra parlayan kilim parçasına ulaş.":"Use ECHO to see the way. Pass under the two bells in order, then reach the glowing kilim piece.","Deneme turu kaydını değiştirmez.":"A trial run doesn’t change your save.","Sesi takip et":"Follow the sound","04　·　ÇADIRLARIN IŞIĞI":"04　·　LIGHT OF THE TENTS","Yayladaki çadırlar":"Tents on the pasture","Zirveden inince yeşil bir yayla gördüm. Rüzgâr kilimin ipliklerini çadırlara savurmuş.":"Below the summit I saw a green pasture. The wind has blown the kilim’s threads to the tents.","Gökyüzünde kartallar var: yere düşen gölgeye ve kırmızı halkaya dikkat et, pike yapınca yana kaç. Tükürük uçarken de vurur, düşen kartalı bir daha vurursan kaçar. Tükürüğünü taş çeşmelerde doldur. Rüzgâr esince seni iter. 3 çadıra sırayla uğra, 10 kartalı uzaklaştır, 2 dakika dayan; parçayı bulunca açılan geçitten çık.":"Eagles hunt from the sky: watch for the shadow and the red ring, and dodge when they dive. Spit hits them in the air; hit a fallen eagle again and it flees. Refill your spit at the stone fountains. Gusts of wind push you. Visit 3 tents in order, drive off 10 eagles and survive 2 minutes; find the piece and leave through the gate.","Çadırlara koş":"Run to the tents","05　·　TUZ KERVANI":"05　·　SALT CARAVAN","Tuz gölü":"Salt lake","Yayladan inince bembeyaz bir göl gördüm. Tuz kervanları kilimin bir parçasını taşıyor olabilir.":"Below the pasture I saw a pure white lake. The salt caravans may be carrying a piece of the kilim.","Çakallar sürüyle gelir, seni çevirmeye çalışır. Güneş tuza vurunca ekran parlar. Tükürüğü pembe havuzlarda doldur. 3 kervana sırayla uğra, 15 çakalı uzaklaştır, 2 dakika dayan; parçayı bulunca açılan kervan yolundan çık.":"Jackals come in packs and try to surround you. When the sun hits the salt, the screen glares. Refill your spit at the pink pools. Visit 3 caravans in order, drive off 15 jackals and survive 2 minutes; find the piece and leave by the caravan road.","Kervana koş":"Run to the caravan","06　·　KAPADOKYA":"06　·　CAPPADOCIA","Kayaların arasında bir çan sesi duydum. İki kısa, bir uzun… Babamın çanı!":"I heard a bell among the rocks. Two short, one long… Dad’s bell!","Pati izlerinden yana kaç. Balon gölgesinde vaşaklar izini kaybeder. Turkuaz pınarlarda tükürüğünü doldur.":"Dodge away from the paw prints. Lynxes lose you in a balloon’s shadow. Refill your spit at the turquoise springs.","3 durağa sırayla uğra, 10 vaşak uzaklaştır ve 2 dakika dayan. Çanı alıp kaya geçidinden çık.":"Visit 3 stops in order, drive off 10 lynxes and survive 2 minutes. Take the bell and leave through the rock pass.","Vadiye gir":"Enter the valley","07　·　KARADENİZ":"07　·　BLACK SEA","Çanın sesi sisli bir ormana indi. Ağaçların arasında bir yayla evinin ışığı yanıyor.":"The bell led into a misty forest. Between the trees, a cabin light is on.","Yerde kırmızı oklar çıkınca yana kaç: domuz düz hücum eder. Ağaca çarparsa sersemler, tek tükürük yeter. Derede yavaşlarsın ama tükürüğün dolar. Yağmurda YANKI sisi açar.":"When red arrows appear, dodge sideways: boars charge in a straight line. If one hits a tree it is dazed, and one spit is enough. The stream slows you down but refills your spit. In the rain, ECHO clears the mist.","3 durağa sırayla uğra, 12 domuz uzaklaştır ve 2 dakika dayan. Parçayı alıp orman yolundan çık.":"Visit 3 stops in order, drive off 12 boars and survive 2 minutes. Take the piece and leave by the forest road.","Ormana gir":"Enter the forest","08　·　SON BÖLÜM":"08　·　FINAL CHAPTER","Köyümün ışıkları! Ama biri annemin ipliklerini çalmış, fırtına gibi dönüyor.":"The lights of my village! But someone stole Mum’s threads and is spinning like a storm.","Bütün hayvanlar karışık gelir. Üç ipliği topla, meydana gir. Fırtına Orangutanı yere vurunca zıpla, attığı yumakların halkasından çık. Hücumunda yana kaç: taşa çarparsa sersemler, tükürük 3 kat vurur. Yakalanırsan meydandan devam edersin.":"All the animals come at once. Collect three threads and enter the square. Jump when the Storm Orangutan slams the ground, and leave the rings where its yarn lands. Dodge its charge: if it hits a stone it is dazed and spit hits 3 times harder. If you’re caught, you continue from the square.","Köye gir":"Enter the village","HATIRA KİLİMİ　·　3 / 8":"MEMORY KILIM　·　3 / 8","Küçük alpaka ve babası":"The little alpaca and its dad","Baştan oyna":"Play again","Aileyi gör":"See the family","Tekrar dinle":"Listen again","Ses ve titreşim":"Sound and vibration","Oyun sesi":"Game sound","Ses seviyesi":"Volume","Titreşim":"Vibration","Kumdaki izler":"Tracks in the sand","01　·　ÇÖL":"01　·　DESERT","Kum fırtınasında ailesini kaybeden küçük alpaka, kumda tanıdık izler buldu. Ama peşinde tilkiler var!":"A little alpaca lost its family in a sandstorm and found familiar tracks in the sand. But foxes are on its tail!","Fırtına, annesinin dokuduğu kilimi de parçalamış. İlk parça Güneş Kapısı’nda onu bekliyor.":"The storm also tore apart the kilim its mother wove. The first piece is waiting at the Sun Gate.","1,5 dakika dayan ve 20 tilkiyi uzaklaştır.":"Survive 1.5 minutes and drive off 20 foxes.","Nasıl oynanır?":"How to play?","Atla ve koş":"Skip and run","Tilkileri atlat":"Shake off the foxes","TÜKÜR düğmesini sürükleyerek arkana da atış yap. Mavi halka sönmeden ikinci kez isabet ettir.":"Drag the SPIT button to shoot behind you too. Hit again before the blue ring fades.","Koşuya başla":"Start running","Hafif sürükle ve yerinde dön. Daha uzağa sürükle ve koş. Parmağını kaldırınca durursun.":"Drag a little to turn on the spot. Drag further to run. Lift your finger to stop.","TÜKÜR düğmesini sürükleyerek nişan al. Basılı tutarak seri tükür. Mavi halka sönmeden ikinci kez isabet ettir.":"Drag the SPIT button to aim. Hold it to keep spitting. Hit again before the blue ring fades.","PIRT ile gaz bırakıp hızlan. Kehribarlar PIRT’ı doldurur. Kırmızı elma 1 can verir. En fazla 3 canın olur.":"FART for a burst of speed. Amber refills FART. A red apple gives 1 life. You can have up to 3 lives.","3 kehribarla ZIPLA açılır. Oklu duvarları aş. Her tur 100 puanda 360° açılır. Her 15 saniyede bir her yöne tükürebilirsin.":"3 amber gems unlock JUMP. Leap the arrow walls. 360° opens at 100 points each run. You can spit in all directions every 15 seconds.","Her tükürük 1 yudum harcar (16 yudum). Su kenarında ya da çeşmede hızla dolar, başka yerde yavaşça birikir.":"Each spit uses 1 of 16 sips. It refills fast near water or a fountain, and slowly elsewhere.","Anladım":"Got it","Hikâyeyi tekrar gör":"See the story again","Mola":"Paused","Yönlendirme":"Controls","Kamera":"Camera","Görüntü":"Graphics","Devam et":"Resume","Yakalandın!":"Caught!","Tekrar oyna":"Play again","Geçmek için dokun":"Tap to skip","Çöl hazırlanıyor…":"Preparing the desert…"};let l=null;try{l=localStorage.getItem('rushpaca.lang')}catch{}if(l!=='tr'&&l!=='en')l=/^tr/i.test(window.__sysLang||(navigator.languages&&navigator.languages[0])||navigator.language||'')?'tr':'en';
+const E=l==='en';window.__LANG=l;window.__L=E?s=>D[s]??s:s=>s;window.__P=(a,b)=>E?b:a;window.__N=(n,t,e,p='')=>E?e+n+(p?p:''):p+n+t;
+window.__setLang=v=>{try{localStorage.setItem('rushpaca.lang',v)}catch{}location.reload()};
+if(E){document.documentElement.lang='en';document.title='Rushpaca · Memory Kilim';const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE'||p==='NOSCRIPT')continue;const s=n.nodeValue,k=s.replace(/^[ \n\t]+|[ \n\t]+$/g,'');if(k&&D[k]!=null)n.nodeValue=s.replace(k,()=>D[k])}
+for(const e of document.querySelectorAll('[aria-label]')){const k=e.getAttribute('aria-label');if(D[k])e.setAttribute('aria-label',D[k])}const p=document.getElementById('percent');if(p)p.textContent='100%'}
+const b=document.getElementById('langBtn');for(const e of b.children)e.classList.toggle('on',e.dataset.l===l);b.addEventListener('click',()=>window.__setLang(l==='tr'?'en':'tr'))})();</script>
 <script>(() => {
   var aL = L => Math.floor(L.t) + 5 * L.coins + 10 * L.kills;
   function AK(L, A) {
     if (!(!L.started || L.ended)) {
-      if (!L.canBomb && aL(L) >= 100) return L.canBomb = !0, L.toast = "360\xB0 A\xC7ILDI", L.notice = 1.6, "unlock";
+      if (!L.canBomb && aL(L) >= 100) return L.canBomb = !0, L.toast = __L("360\xB0 A\xC7ILDI"), L.notice = 1.6, "unlock";
       if (!(L.chapter >= 2 || L.kills < 20 || L.t < 90)) {
         if (!L.gate) {
           for (let w = 0; w < 96; w++) {
@@ -642,7 +648,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
             if (!(Math.abs(P) > 100 || Math.abs(H) > 112 || A.some(f => Math.hypot(f.x - P, f.z - H) < f.r + 3))) return L.gate = {
               x: P,
               z: H
-            }, L.toast = "VAD\u0130 GE\xC7\u0130D\u0130 A\xC7ILDI", L.notice = 2.4, "open";
+            }, L.toast = __L("VAD\u0130 GE\xC7\u0130D\u0130 A\xC7ILDI"), L.notice = 2.4, "open";
           }
           return;
         }
@@ -651,7 +657,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
     }
   }
   // Her haritada hafif zorluk: bitis icin hem takipci uzaklastirma hem sure kosulu (bolume girildigi andan itibaren)
-  var RP_GOALS = { 7:{kills:12,t:120,name:"DOMUZ"}, 6:{kills:10,t:120,name:"VAŞAK"}, 2: { kills: 12, t: 90, name: "KURT" }, 3: { kills: 8, t: 120, name: "AYI" }, 4: { kills: 10, t: 120, name: "KARTAL" }, 5: { kills: 15, t: 120, name: "ÇAKAL" } };
+  var RP_GOALS = { 7:{kills:12,t:120,name:__P("DOMUZ","BOARS")}, 6:{kills:10,t:120,name:__P("VAŞAK","LYNXES")}, 2: { kills: 12, t: 90, name:__P("KURT","WOLVES") }, 3: { kills: 8, t: 120, name:__P("AYI","BEARS") }, 4: { kills: 10, t: 120, name:__P("KARTAL","EAGLES") }, 5: { kills: 15, t: 120, name:__P("ÇAKAL","JACKALS") } };
   function rpGoal(L) {
     let G = RP_GOALS[L.chapter];
     if (!G) return null;
@@ -661,7 +667,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
   function rpGoalText(g) {
     return g.k + "/" + g.need + " " + g.name + (g.left > 0 ? " \xB7 " + _f(g.left) : "");
   }
-  function mP(L, A = L.gate, w = "GE\xC7\u0130T") {
+  function mP(L, A = L.gate, w = __L("GE\xC7\u0130T")) {
     let Q = A.x - L.x,
       g = A.z - L.z;
     return ["\u2191", "\u2197", "\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196"][(Math.round(Math.atan2(Q, -g) * 4 / Math.PI) + 8) % 8] + " " + w + " " + Math.ceil(Math.hypot(Q, g)) + " m";
@@ -669,23 +675,23 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
   var xL = [{
       x: 2,
       z: -9,
-      label: "Y\xDCN TUTAMI"
+      label: __L("Y\xDCN TUTAMI")
     }, {
       x: -14,
       z: -23,
-      label: "KIRIK \xC7AN"
+      label: __L("KIRIK \xC7AN")
     }, {
       x: 8,
       z: -37,
-      label: "TURKUAZ \u0130PL\u0130K"
+      label: __L("TURKUAZ \u0130PL\u0130K")
     }, {
       x: 19,
       z: -52,
-      label: "TOYNAK \u0130Z\u0130"
+      label: __L("TOYNAK \u0130Z\u0130")
     }, {
       x: -6,
       z: -65,
-      label: "ATKI PAR\xC7ASI"
+      label: __L("ATKI PAR\xC7ASI")
     }],
     Mg = {
       x: 0,
@@ -705,7 +711,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
       drops: [],
       clouds: [],
       notice: 3,
-      toast: "\u0130LK \u0130Z\u0130 BUL \xB7 YANKIYI DENE",
+      toast: __L("\u0130LK \u0130Z\u0130 BUL \xB7 YANKIYI DENE"),
       echo: 0,
       echoCD: 0,
       found: 0,
@@ -728,18 +734,18 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
       for (let A = 0; A < xL.length; A++) {
         if (L.found & 1 << A) continue;
         let w = xL[A];
-        if (!(Math.hypot(L.x - w.x, L.z - w.z) > 2.05)) return L.traceIndex = A, L.found |= 1 << A, L.notice = 2, L.toast = L.found === 31 ? "TA\u015E K\xD6PR\xDCYE ULA\u015E" : w.label + " BULUNDU", "clue";
+        if (!(Math.hypot(L.x - w.x, L.z - w.z) > 2.05)) return L.traceIndex = A, L.found |= 1 << A, L.notice = 2, L.toast = L.found === 31 ? __L("TA\u015E K\xD6PR\xDCYE ULA\u015E") : w.label + " BULUNDU", "clue";
       }
       if (L.found === 31 && Math.abs(L.x) < 3.1 && Math.abs(L.z - Mg.z) < 2) {
         let g = rpGoal(L);
         if (!g) return L.complete = !0, "finish";
-        L.notice < .3 && (L.notice = 1.6, L.toast = "K\xD6PR\xDC KAPALI \xB7 " + rpGoalText(g));
+        L.notice < .3 && (L.notice = 1.6, L.toast = __L("K\xD6PR\xDC KAPALI \xB7 ") + rpGoalText(g));
       }
     }
   }
   function bI(L) {
     let gl = rpGoal(L);
-    if (L.found === 31) return mP(L, Mg, "TA\u015E K\xD6PR\xDC") + (gl ? " \xB7 " + rpGoalText(gl) : "");
+    if (L.found === 31) return mP(L, Mg, __L("TA\u015E K\xD6PR\xDC")) + (gl ? " \xB7 " + rpGoalText(gl) : "");
     let A = 0,
       w = null,
       Q = 1 / 0;
@@ -752,7 +758,7 @@ h3{font:italic 700 1.64em Barlow;color:#ff9051;margin:.26em auto}
         H = (L.x - P.x) ** 2 + (L.z - P.z) ** 2;
       H < Q && (Q = H, w = P);
     }
-    return "\u0130Z " + A + "/5 \xB7 " + (L.echo ? mP(L, w, "\u0130Z") : gl ? rpGoalText(gl) : "S\u0130SL\u0130 VAD\u0130");
+    return __L("\u0130Z ") + A + "/5 \xB7 " + (L.echo ? mP(L, w, __L("\u0130Z")) : gl ? rpGoalText(gl) : __L("S\u0130SL\u0130 VAD\u0130"));
   }
   var QK = globalThis.webkit?.messageHandlers?.rushFeedback,
     XI = !!QK;
@@ -17798,15 +17804,15 @@ void main() {
   var VE = {
     shield: {
       duration: 8,
-      title: "KALKAN"
+      title: __L("KALKAN")
     },
     haste: {
       duration: 6,
-      title: "DEPAR"
+      title: __L("DEPAR")
     },
     triple: {
       duration: 9,
-      title: "\xDC\xC7L\xDC ATI\u015E"
+      title: __L("\xDC\xC7L\xDC ATI\u015E")
     }
   };
   function dE(L, A) {
@@ -18819,13 +18825,13 @@ void main() {
   var Ig = [{
     id: "oasis",
     name: "Vaha",
-    info: "Kehribar, PIRT beklemesini 1 sn azalt\u0131r.",
+    info: __L("Kehribar, PIRT beklemesini 1 sn azalt\u0131r."),
     goal: 0,
     colors: {}
   }, {
     id: "ember",
-    name: "K\xF6z",
-    info: "PIRT ile %12,5 daha h\u0131zl\u0131 depar at.",
+    name: __L("K\xF6z"),
+    info: __L("PIRT ile %12,5 daha h\u0131zl\u0131 depar at."),
     goal: 4,
     colors: {
       c3783c: "7e392a",
@@ -18847,8 +18853,8 @@ void main() {
     }
   }, {
     id: "dusk",
-    name: "Alacakaranl\u0131k",
-    info: "Dikkat da\u011F\u0131n\u0131kl\u0131\u011F\u0131 2,4 sn yerine 3,2 sn s\xFCrer.",
+    name: __L("Alacakaranl\u0131k"),
+    info: __L("Dikkat da\u011F\u0131n\u0131kl\u0131\u011F\u0131 2,4 sn yerine 3,2 sn s\xFCrer."),
     goal: 12,
     colors: {
       c3783c: "484159",
@@ -20794,8 +20800,8 @@ void main() {
   aA.volume = cA.volume;
   aA.enabled = cA.enabled;
   aA.wind = cA.wind;
-  var gG = ["Serbest", "", "Klasik"],
-    TM = ["Az s\xFCr\xFCkle ve yerinde d\xF6n. Daha fazla s\xFCr\xFCkle ve ko\u015F. B\u0131rak\u0131nca durursun.", "", "Sol \xE7ubu\u011Fu hafif iterek d\xF6n. \u0130leri iterek ko\u015F. B\u0131rak\u0131nca durursun."]; // Snow pass. Reuse the chase, camera, light, touch controls and pooled pickups.
+  var gG = [__L("Serbest"), "", __L("Klasik")],
+    TM = [__L("Az s\xFCr\xFCkle ve yerinde d\xF6n. Daha fazla s\xFCr\xFCkle ve ko\u015F. B\u0131rak\u0131nca durursun."), "", __L("Sol \xE7ubu\u011Fu hafif iterek d\xF6n. \u0130leri iterek ko\u015F. B\u0131rak\u0131nca durursun.")]; // Snow pass. Reuse the chase, camera, light, touch controls and pooled pickups.
   const rpMarkers = [{
     x: 8.2,
     z: -19,
@@ -21114,12 +21120,12 @@ void main() {
 // Durak sirasi: serander, degirmen (selalenin yaninda), yayla evi.
 // ---- 08 ANNEMIN TEZGAHI: karisik hayvan dalgalari ve Firtina Orangutani ----
 const SON_STOPS=[
- {x:-7,z:-17,radius:2.8,name:'KÖY ÇEŞMESİ',foes:'TİLKİ VE KURT',need:4},
- {x:7,z:-38,radius:2.8,name:'BOYAHANE',foes:'ÇAKAL VE DOMUZ',need:5},
- {x:-7,z:-58,radius:2.8,name:'YÜN AMBARI',foes:'VAŞAK, AYI, KARTAL',need:5}];
+ {x:-7,z:-17,radius:2.8,name:__L('KÖY ÇEŞMESİ'),foes:__L('TİLKİ VE KURT'),need:4},
+ {x:7,z:-38,radius:2.8,name:__L('BOYAHANE'),foes:__L('ÇAKAL VE DOMUZ'),need:5},
+ {x:-7,z:-58,radius:2.8,name:__L('YÜN AMBARI'),foes:__L('VAŞAK, AYI, KARTAL'),need:5}];
 // Her takipci sirasinin durak basina hayvani; boss asamalarinda cagrilanlar en sonda.
 const SON_KINDS=[['fox','jackal','lynx'],['wolf','boar','bear'],['fox','jackal','eagle']];
-const SON_NAMES={fox:'TİLKİ',wolf:'KURT',jackal:'ÇAKAL',boar:'DOMUZ',lynx:'VAŞAK',bear:'AYI',eagle:'KARTAL',boss:'ORANGUTAN'};
+const SON_NAMES={fox:__L('TİLKİ'),wolf:__L('KURT'),jackal:__L('ÇAKAL'),boar:__L('DOMUZ'),lynx:__L('VAŞAK'),bear:__L('AYI'),eagle:__L('KARTAL'),boss:__L('ORANGUTAN')};
 const SON_ARENA={x:0,z:-87,r:12.6},SON_STONES=[[-6.4,-81.6],[6.4,-81.6],[-6.4,-92],[6.4,-92]];
 const SON_WELLS=[[-10.6,-14.6],[11,-34.5],[-11,-55.5],[-10.4,-86.8],[10.4,-86.8]];
 const sonPath=z=>z<-66?0:3.6*Math.sin(-.085*z)*Math.min(1,(z+72)/8);
@@ -22160,7 +22166,7 @@ function capWind(i,t){
 function capCover(s,w){
  let shade=false;
  for(let i=0;i<13;i++){let p=capWind(i,s.t);if(Math.hypot(s.x-p.x,(s.z-p.z)*1.12)<3.45){shade=true;break}}
- if(shade&&!s.cloak&&s.notice<.6){s.toast='GÖLGEDE GİZLENDİN';s.notice=1.5}
+ if(shade&&!s.cloak&&s.notice<.6){s.toast=__L('GÖLGEDE GİZLENDİN');s.notice=1.5}
  s.cloak=shade?1.6:Math.max(0,(s.cloak||0)-w);
 }
 // The lynx is an ordinary chaser with one extra: a short, rare lunge.
@@ -23384,8 +23390,8 @@ function capMap(stage,parent){
       return path;
     });
     const cues = [0, 3.36, 6.12, 8.96, 11.68, 14.56, 18.04, 21.80];
-    const lines = [['01    ÇÖL', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimde de aynı turkuaz atkı var!'], ['03    KARLI DAĞLAR', 'İkiz Zirveler', 'Zirvede babamın çanını duydum.', 'İki kısa, bir uzun.'], ['04    BULUT YAYLASI', 'Sırt kilimi', 'Rüzgâr iplikleri çadırlara savurmuştu.', 'Çadırdaki kilim sırtımdakinin aynısı.'], ['05    TUZ GÖLÜ', 'Göl kıyısı', 'Tuz kervanı parçayı taşımış.', 'Kilimin köşesinde gölün kayaları var.'], ['06    PERİBACALARI', 'Çan', 'İki kısa, bir uzun…', 'Babamın çanı vadide yankılandı.'], ['07    KARA ORMAN', 'Yavru', 'Yayla evinin kapısında asılıydı.', 'Kilimdeki yavru benim! Yanımdaki kim?'], ['08    ANNEMİN TEZGÂHI', 'Babam', 'Annem son ilmeği attı.', 'Fırtınadan önceki gibi, hep birlikteyiz.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
-    const rpOldLines = [['01    GÜNEŞ VADİSİ', 'Güneş Kapısı', 'Kumdan bir kilim parçası çıktı.', 'Üstünde az önce geçtiğim kapı var!'], ['02    SİSLİ VADİ', 'Yün tutamı', 'Bu deseni tanıyorum.', 'Sırtımdaki örtüde de var!'], ['02    SİSLİ VADİ', 'Kırık çan', 'Kilimdeki çanın aynısı!', 'Ama bu kırılmış.'], ['02    SİSLİ VADİ', 'Turkuaz iplik', 'Annem boynumdaki atkıyı', 'bu iplikle örmüştü.'], ['02    SİSLİ VADİ', 'Toynak izi', 'Bu izler kilimdeki iki zirveye', 'doğru gidiyor.'], ['02    SİSLİ VADİ', 'Annemin atkısı', 'Köprüde annemin atkısını buldum.', 'Kilimdeki yavru da benim!'], ['03    KARLI DAĞLAR', 'Babamın çanı', 'Babam beni böyle çağırırdı.', 'İki kısa, bir uzun.'], ['03    KARLI DAĞLAR', 'Bir ses daha…', 'İki zirvenin arasından', 'aynı ses geldi.']];
+    const lines = [[__L('01    ÇÖL'), __L('Güneş Kapısı'), __L('Kumdan bir kilim parçası çıktı.'), __L('Üstünde az önce geçtiğim kapı var!')], [__L('02    SİSLİ VADİ'), __L('Annemin atkısı'), __L('Köprüde annemin atkısını buldum.'), __L('Kilimde de aynı turkuaz atkı var!')], [__L('03    KARLI DAĞLAR'), __L('İkiz Zirveler'), __L('Zirvede babamın çanını duydum.'), __L('İki kısa, bir uzun.')], [__L('04    BULUT YAYLASI'), __L('Sırt kilimi'), __L('Rüzgâr iplikleri çadırlara savurmuştu.'), __L('Çadırdaki kilim sırtımdakinin aynısı.')], [__L('05    TUZ GÖLÜ'), __L('Göl kıyısı'), __L('Tuz kervanı parçayı taşımış.'), __L('Kilimin köşesinde gölün kayaları var.')], [__L('06    PERİBACALARI'), __L('Çan'), __L('İki kısa, bir uzun…'), __L('Babamın çanı vadide yankılandı.')], [__L('07    KARA ORMAN'), __L('Yavru'), __L('Yayla evinin kapısında asılıydı.'), __L('Kilimdeki yavru benim! Yanımdaki kim?')], [__L('08    ANNEMİN TEZGÂHI'), __L('Babam'), __L('Annem son ilmeği attı.'), __L('Fırtınadan önceki gibi, hep birlikteyiz.')], [__L('03    KARLI DAĞLAR'), __L('Bir ses daha…'), __L('İki zirvenin arasından'), __L('aynı ses geldi.')]];
+    const rpOldLines = [[__L('01    GÜNEŞ VADİSİ'), __L('Güneş Kapısı'), __L('Kumdan bir kilim parçası çıktı.'), __L('Üstünde az önce geçtiğim kapı var!')], [__L('02    SİSLİ VADİ'), __L('Yün tutamı'), __L('Bu deseni tanıyorum.'), __L('Sırtımdaki örtüde de var!')], [__L('02    SİSLİ VADİ'), __L('Kırık çan'), __L('Kilimdeki çanın aynısı!'), __L('Ama bu kırılmış.')], [__L('02    SİSLİ VADİ'), __L('Turkuaz iplik'), __L('Annem boynumdaki atkıyı'), __L('bu iplikle örmüştü.')], [__L('02    SİSLİ VADİ'), __L('Toynak izi'), __L('Bu izler kilimdeki iki zirveye'), __L('doğru gidiyor.')], [__L('02    SİSLİ VADİ'), __L('Annemin atkısı'), __L('Köprüde annemin atkısını buldum.'), __L('Kilimdeki yavru da benim!')], [__L('03    KARLI DAĞLAR'), __L('Babamın çanı'), __L('Babam beni böyle çağırırdı.'), __L('İki kısa, bir uzun.')], [__L('03    KARLI DAĞLAR'), __L('Bir ses daha…'), __L('İki zirvenin arasından'), __L('aynı ses geldi.')]];
     const smallMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const backing = document.createElement('canvas');
     backing.width = backing.height = 627;
@@ -23593,7 +23599,7 @@ function capMap(stage,parent){
       J = vQ();
     function C() {
       let X = cA.total >= XQ;
-      BA("play").querySelector("span").textContent = cA.chapter === 2 ? "MACERAYA DEVAM ET" : "OYNA", BA("chapters").hidden = false, BA("chooseValley").disabled = false, BA("desertState").textContent = cA.chapter >= 2 || cA.cleared || cA.summit ? "Tamamland\u0131" : "\xC7\xF6l", BA("chapterState").textContent = cA.cleared ? "Tamamland\u0131" : cA.chapter === 2 ? "A\xE7\u0131k" : "Dene", BA("total").textContent = cA.total, BA("skillStatus").textContent = X ? "A\xC7IK" : Math.min(cA.total, XQ) + " / " + XQ, BA("skillDetail").textContent = cA.cleared ? "Karl\u0131 Da\u011Flar \xB7 \u0130ki \xE7an\u0131 \xE7al, ay\u0131lardan ka\xE7." : cA.chapter === 2 ? "Sisli Vadi \xB7 Be\u015F izi bul ve k\xF6pr\xFCy\xFC ge\xE7." : X ? "Oklu duvarlar\u0131 a\u015F, tilkileri geride b\u0131rak." : "Z\u0131plamay\u0131 a\xE7mak i\xE7in " + (XQ - cA.total) + " kehribar topla.", BA("skill").classList.toggle("ready", X);
+      BA("play").querySelector("span").textContent = cA.chapter === 2 ? __L("MACERAYA DEVAM ET") : __L("OYNA"), BA("chapters").hidden = false, BA("chooseValley").disabled = false, BA("desertState").textContent = cA.chapter >= 2 || cA.cleared || cA.summit ? __L("Tamamland\u0131") : __L("\xC7\xF6l"), BA("chapterState").textContent = cA.cleared ? __L("Tamamland\u0131") : cA.chapter === 2 ?  __P("Açık","Open") : __L("Dene"), BA("total").textContent = cA.total, BA("skillStatus").textContent = X ? __L("A\xC7IK") : Math.min(cA.total, XQ) + " / " + XQ, BA("skillDetail").textContent = cA.cleared ? __L("Karl\u0131 Da\u011Flar \xB7 \u0130ki \xE7an\u0131 \xE7al, ay\u0131lardan ka\xE7.") : cA.chapter === 2 ? __L("Sisli Vadi \xB7 Be\u015F izi bul ve k\xF6pr\xFCy\xFC ge\xE7.") : X ? __L("Oklu duvarlar\u0131 a\u015F, tilkileri geride b\u0131rak.") : __L("Z\u0131plamay\u0131 a\xE7mak i\xE7in ") + (XQ - cA.total) + __L(" kehribar topla."), BA("skill").classList.toggle("ready", X);
       rpHomeSync();
     }
     let U = 0,
@@ -23660,8 +23666,8 @@ function capMap(stage,parent){
     }
     function eA() {
       dA("home", h !== "home"), BA("trialLabel").hidden = !I.trial, BA("hud").classList.toggle("frost", I.chapter === 3), dA("hud", h !== "game" || !!_ || !!I.cine), CA(), BA("speaker").setAttribute("href", aA.on ? "#sound" : "#mute");
-      for (let [X, vA] of [["control", gG[cA.controls]], ["cameraMode", ["Takip", "Panoramik", "Yak\u0131n"][IA]], ["quality", N() ? "Tasarruf" : "Otomatik"], ["audioMode", aA.on ? "A\xE7\u0131k" : "Kapal\u0131"]]) BA(X).querySelector("b").textContent = vA;
-      BA("modeTip").textContent = TM[cA.controls], BA("tip").textContent = "Az it \xB7 D\xF6n\u3000 Tam it \xB7 Ko\u015F\u3000 B\u0131rak \xB7 Dur", BA("pad").classList.toggle("moving", cA.controls !== 2), BA("pad").classList.toggle("quiet", cA.controls !== 2 && D === null), BA("driving").hidden = cA.controls === 2 || D !== null;
+      for (let [X, vA] of [["control", gG[cA.controls]], ["cameraMode", [__L("Takip"), __L("Panoramik"), __L("Yak\u0131n")][IA]], ["quality", N() ? __L("Tasarruf") : __L("Otomatik")], ["audioMode", aA.on ? __L("A\xE7\u0131k") : __L("Kapal\u0131")]]) BA(X).querySelector("b").textContent = vA;
+      BA("modeTip").textContent = TM[cA.controls], BA("tip").textContent = __L("Az it \xB7 D\xF6n\u3000 Tam it \xB7 Ko\u015F\u3000 B\u0131rak \xB7 Dur"), BA("pad").classList.toggle("moving", cA.controls !== 2), BA("pad").classList.toggle("quiet", cA.controls !== 2 && D === null), BA("driving").hidden = cA.controls === 2 || D !== null;
     }
     function Bw(X = !1) {
       D = null, X ? T.release() : T.stop(), BA("driving").hidden = cA.controls === 2, BA("pad").classList.toggle("quiet", cA.controls !== 2), BA("nub").style.transform = "", BA("pad").style.left = BA("pad").style.top = BA("pad").style.bottom = "";
@@ -23730,8 +23736,7 @@ function capMap(stage,parent){
     }
     function YA() {
       let X = !I.trial && I.t > jg;
-      t(), aA.play("end"), BA("score").textContent = _f(I.t) + " \xB7 " + Math.floor(I.meters) + " m \xB7 " + aL(I) + " P", BA("stat").textContent = I.coins + " kehribar \xB7 " + I.kills + ` takip\xE7iyi atlatt\u0131n
-` + (X ? "Yeni rekor!" : "Rekor " + _f(jg)), BA("goal").textContent = I.trial ? "Deneme sonucu kaydedilmedi" : I.canJump ? "Z\u0131plama a\xE7\u0131k \xB7 Toplam " + cA.total + " kehribar" : "Z\u0131plamay\u0131 a\xE7mak i\xE7in " + (XQ - cA.total) + " kehribar daha topla.", i("result");
+      t(), aA.play("end"), BA("score").textContent = _f(I.t) + " \xB7 " + Math.floor(I.meters) + " m \xB7 " + aL(I) + " P", BA("stat").textContent = I.coins + __L(" kehribar \xB7 ") + I.kills + `${__L(" takipçiyi atlattın\n")}` + (X ? __L("Yeni rekor!") : __L("Rekor ") + _f(jg)), BA("goal").textContent = I.trial ? __L("Deneme sonucu kaydedilmedi") : I.canJump ? __L("Z\u0131plama a\xE7\u0131k \xB7 Toplam ") + cA.total + __L(" kehribar") : __L("Z\u0131plamay\u0131 a\xE7mak i\xE7in ") + (XQ - cA.total) + __L(" kehribar daha topla."), i("result");
     }
     function PA(X, vA) {
       BA(X).onclick = () => {
@@ -23739,9 +23744,9 @@ function capMap(stage,parent){
       };
     }
     function CA() {
-      BA("vibration").hidden = !XI, BA("vibration").setAttribute("aria-checked", String(cA.haptics)), BA("vibration").querySelector("b").textContent = cA.haptics ? "A\xE7\u0131k" : "Kapal\u0131";
+      BA("vibration").hidden = !XI, BA("vibration").setAttribute("aria-checked", String(cA.haptics)), BA("vibration").querySelector("b").textContent = cA.haptics ? __L("A\xE7\u0131k") : __L("Kapal\u0131");
       let X = aA.on ? cA.volume : 0;
-      BA("volume").value = X, BA("volume").setAttribute("aria-valuetext", "%" + X), BA("percent").textContent = "%" + X, BA("muteToggle").setAttribute("aria-checked", String(aA.on)), BA("muteToggle").querySelector("b").textContent = aA.on ? "A\xE7\u0131k" : "Kapal\u0131";
+      BA("volume").value = X, BA("volume").setAttribute("aria-valuetext", __N(X,"","","%")), BA("percent").textContent = __N(X,"","","%"), BA("muteToggle").setAttribute("aria-checked", String(aA.on)), BA("muteToggle").querySelector("b").textContent = aA.on ? __L("A\xE7\u0131k") : __L("Kapal\u0131");
     }
     function $A(X) {
       cA.enabled = X, aA.volume = cA.volume, X !== aA.on && (aA.enabled = X), eA();
@@ -23766,7 +23771,7 @@ function capMap(stage,parent){
       cA.introSeen || (cA.introSeen = !0, _Q.store()), sonFresh ? gA(!1, 1) : gA();
     }
     PA("play", () => sonFinished() ? sonAgain() : cA.introSeen ? gA() : i("story")), PA("reviewStory", () => i("story")), PA("teach", () => {
-      BA("steerTip").textContent = TM[cA.controls] + " PIRT ile h\u0131zlan.", BA("amberTip").textContent = cA.total >= XQ ? "ZIPLA a\xE7\u0131k. Oklu duvar\u0131n hemen \xF6n\xFCnde z\u0131pla." : "Toplam 3 kehribar topla. ZIPLA a\xE7\u0131l\u0131nca oklu duvarlar\u0131 a\u015F.", i("lesson");
+      BA("steerTip").textContent = TM[cA.controls] + __L(" PIRT ile h\u0131zlan."), BA("amberTip").textContent = cA.total >= XQ ? __L("ZIPLA a\xE7\u0131k. Oklu duvar\u0131n hemen \xF6n\xFCnde z\u0131pla.") : __L("Toplam 3 kehribar topla. ZIPLA a\xE7\u0131l\u0131nca oklu duvarlar\u0131 a\u015F."), i("lesson");
     }), PA("skipStory", DA), PA("runStory", DA), PA("again", () => gA(!0, I.chapter)), PA("chapters", () => i("selectChapter")), PA("closeChapters", () => i()), PA("chooseDesert", () => gA(!1, 1)), PA("chooseValley", () => gA(!1, 2)), PA("explore", () => i()), PA("endHome", $), PA("revisit", () => gA(!0, 2)), PA("exit", $), PA("leave", $), PA("help", () => i("how")), PA("ok", () => i()), PA("pause", () => {
       I.ended || i("options");
     }), PA("resume", () => i()), PA("cameraMode", () => {
@@ -23791,14 +23796,14 @@ function capMap(stage,parent){
       ZE(I, P.tail()) && (GL(cA, "puff"), aA.play("puff"), M.burst("stink", I.x - EA(I.angle) * 1.46, .73 + I.lift, I.z - RA(I.angle) * 1.46, 8, 2.86));
     }
     function pA() {
-      I.canBomb ? pE(I) && (GL(cA, "burst"), aA.play("spit"), M.burst("splash", I.x, 1.55 + I.lift, I.z, 16, 2.4)) : (I.notice = 1.35, I.toast = "360\xB0 \u0130\xC7\u0130N " + (100 - aL(I)) + " PUAN DAHA");
+      I.canBomb ? pE(I) && (GL(cA, "burst"), aA.play("spit"), M.burst("splash", I.x, 1.55 + I.lift, I.z, 16, 2.4)) : (I.notice = 1.35, I.toast = __L("360\xB0 \u0130\xC7\u0130N ") + (100 - aL(I)) + __L(" PUAN DAHA"));
     }
     function VA() {
       if (!I.canJump) {
-        I.notice = 1.32, I.toast = XQ - cA.total + " KEHR\u0130BAR DAHA TOPLA";
+        I.notice = 1.32, I.toast = XQ - cA.total + __L(" KEHR\u0130BAR DAHA TOPLA");
         return;
       }
-      jE(I) && (GL(cA, "jump"), aA.play("step", .52), M.burst("dirt", I.x, .13, I.z, 5, 1.25), I.toast === "ZIPLA A\xC7ILDI" && (I.notice = 0));
+      jE(I) && (GL(cA, "jump"), aA.play("step", .52), M.burst("dirt", I.x, .13, I.z, 5, 1.25), I.toast === __L("ZIPLA A\xC7ILDI") && (I.notice = 0));
     }
     function Iw() {
       !U && I.spit <= o && !I.ended && (I.started = !0, U = o, aA.play("lip", .5));
@@ -23807,7 +23812,7 @@ function capMap(stage,parent){
       let X = P.mouth(),
         rpA = c !== null ? rpAssist(I, c) : null,
         ca = rpA ? rpA.ang : c;
-      (I.spinTime || ca !== null) && (X.x = I.x + EA(ca ?? I.angle) * 1.42, X.z = I.z + RA(ca ?? I.angle) * 1.42), mE(I, X, ca) ? (GL(cA, "spit"), aA.play("spit", .42), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE" : "T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T", aA.play("lip", .5)));
+      (I.spinTime || ca !== null) && (X.x = I.x + EA(ca ?? I.angle) * 1.42, X.z = I.z + RA(ca ?? I.angle) * 1.42), mE(I, X, ca) ? (GL(cA, "spit"), aA.play("spit", .42), M.burst("splash", X.x, X.y, X.z, 6, 1.33)) : I.dry && (I.dry = 0, I.notice || (I.notice = 1.4, I.toast = I.chapter !== 1 ? __L("T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 B\u0130RAZ BEKLE") : __L("T\xDCK\xDCR\xDCK B\u0130TT\u0130 \xB7 SU KENARINA G\u0130T"), aA.play("lip", .5)));
     }
     function FA(X, vA) {
       if (I.chapter >= 7) karaEvent(X, vA);
@@ -23816,12 +23821,12 @@ function capMap(stage,parent){
       if(X==="lynxLand")M.burst("dirt",vA.x+.64*EA(vA.aim),.11,vA.z+.64*RA(vA.aim),6,1.7);
       if (X === "eagleAim") aA.play("lip", .28), globalThis.rpMusicFx && globalThis.rpMusicFx.cry && globalThis.rpMusicFx.cry(Math.max(-.7, Math.min(.7, (vA.x - I.x) / 9)), .3);
       if (X === "eagleMiss") M.burst("dirt", vA.tx, .2, vA.tz, 12, 2.2), aA.play("step", .6);
-      if (X === "gust") I.notice < .4 && (I.notice = 1.4, I.toast = "RÜZGÂR  ·  " + (vA.windX > 0 ? "SAĞA" : "SOLA") + " İTİYOR");
-      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = "FENEK \xB7 YANA KA\xC7"), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter===8?SON_NAMES[vA.kind]+" KAÇTI":I.chapter===7?"DOMUZ KAÇTI":I.chapter===6?"VAŞAK KAÇTI":I.chapter === 5 ? "ÇAKAL KA\xC7TI" : I.chapter === 4 ? "KARTAL KA\xC7TI" : I.chapter === 3 ? "AYI KA\xC7TI" : vA.wolf ? "KURT KA\xC7TI" : "T\u0130LK\u0130 KA\xC7TI"), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter===8?SON_NAMES[vA.kind]:I.chapter===7?"DOMUZ":I.chapter===6?"VAŞAK":I.chapter === 5 ? "ÇAKAL" : I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : vA.wolf ? "KURT" : "TİLKİ") + "  −1 CAN", I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
+      if (X === "gust") I.notice < .4 && (I.notice = 1.4, I.toast = __L("RÜZGÂR  ·  ") + (vA.windX > 0 ? __L("SAĞA") : __L("SOLA")) + __L(" İTİYOR"));
+      (X === "stun" || X === "out") && GL(cA, X), X === "land" && (aA.play("step", .82), M.burst("dirt", vA.x, .13, vA.z, 9, 2.12)), X === "fennec" && (aA.play("fennec", .83, (vA.x - I.x) / 9), I.notice = .81, I.toast = __L("FENEK \xB7 YANA KA\xC7")), X === "pot" && (M.burst("shards", vA.x, 1.4, vA.z, 29, 3.1), aA.play("pot")), X === "out" && (aA.play("splash", .5), M.burst("dirt", vA.x, .5, vA.z, 24, 3.26), I.notice = .92, I.toast = I.chapter===8?SON_NAMES[vA.kind]+__L(" KAÇTI"):I.chapter===7?__L("DOMUZ KAÇTI"):I.chapter===6?__L("VAŞAK KAÇTI"):I.chapter === 5 ? __L("ÇAKAL KA\xC7TI") : I.chapter === 4 ? __L("KARTAL KA\xC7TI") : I.chapter === 3 ? __L("AYI KA\xC7TI") : vA.wolf ? __L("KURT KA\xC7TI") : __L("T\u0130LK\u0130 KA\xC7TI")), (X === "shield" || X === "gas") && M.burst("dirt", vA.x, .2, vA.z, 9, 1.6), X === "stun" && (aA.play("splash", .5), M.burst("splash", vA.x, .12, vA.z, 16, 2.66)), X === "bump" && (I.toast = (I.chapter===8?SON_NAMES[vA.kind]:I.chapter===7?__L("DOMUZ"):I.chapter===6?__L("VAŞAK"):I.chapter === 5 ? __L("ÇAKAL") : I.chapter === 4 ? __L("KARTAL") : I.chapter === 3 ? __L("AYI") : vA.wolf ? __L("KURT") : __L("TİLKİ")) + __L("  −1 CAN"), I.notice = 1.15, aA.play("bump"), HA = .22, M.burst("dirt", I.x, .2, I.z, 12, 2.4)), X === "drink" && (aA.play("splash", .8), M.burst("splash", I.x, .3, I.z, 10, 1.6)), X === "splash" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash"), M.burst("splash", vA.x, .27, vA.z, vA.bomb ? 4 : 10, 2.89)), X === "wall" && ((vA.bomb ? vA.id === 0 : vA.id % 3 === 0) && aA.play("splash", .7), M.burst("splash", vA.x, JQ(.27, vA.y), vA.z, vA.bomb ? 3 : 8, 2.2));
     }
     function q(X) {
       if (I.complete) return;
-      AA = .147, !I.canBomb && aL(I) >= 100 && AK(I, []) === "unlock" && aA.play("unlock", .55), aA.play(X.kind === "amber" ? "suncoin" : X.kind), X.kind === "amber" && (!I.trial && _Q.earn(), !I.canJump && cA.total >= XQ && (I.canJump = !0, I.notice = 1.35, I.toast = "ZIPLA A\xC7ILDI", aA.play("unlock", .34))), M.burst("sun", X.x, .77, X.z, 14, 2.7);
+      AA = .147, !I.canBomb && aL(I) >= 100 && AK(I, []) === "unlock" && aA.play("unlock", .55), aA.play(X.kind === "amber" ? "suncoin" : X.kind), X.kind === "amber" && (!I.trial && _Q.earn(), !I.canJump && cA.total >= XQ && (I.canJump = !0, I.notice = 1.35, I.toast = __L("ZIPLA A\xC7ILDI"), aA.play("unlock", .34))), M.burst("sun", X.x, .77, X.z, 14, 2.7);
     }
     gQ.addEventListener("pointerdown", X => {
       if (X.button !== 0 || _ || (I.ended || I.cine) && h === "game") return;
@@ -23873,7 +23878,7 @@ function capMap(stage,parent){
     }), document.addEventListener("contextmenu", X => X.preventDefault()), document.addEventListener("visibilitychange", () => {
       document.hidden && (rA(), h === "game" && (t(), !I.ended && !I.cine && !_ && i("options"))), Kw = 0, UA = !0;
     }), qf.addEventListener("webglcontextlost", X => {
-      X.preventDefault(), rA(), BA("wait").textContent = "G\xF6r\xFCnt\xFC geri y\xFCkleniyor\u2026", BA("loading").hidden = !1;
+      X.preventDefault(), rA(), BA("wait").textContent = __L("G\xF6r\xFCnt\xFC geri y\xFCkleniyor\u2026"), BA("loading").hidden = !1;
     }), qf.addEventListener("webglcontextrestored", () => {
       UA = !0, Kw = 0, BA("loading").hidden = !0;
     });
@@ -24010,14 +24015,14 @@ function capMap(stage,parent){
       SQ(), rpAimHud(), rpGateHud(), iA("timer", _f(I.t));
       let X = BA("driving");
       if (!X.hidden) {
-        let ZA = "S\xDCR\xDCKLE",
+        let ZA = __L("S\xDCR\xDCKLE"),
           Fw = X.querySelector("span");
         Fw.textContent !== ZA && (Fw.textContent = ZA);
       }
       iA("pack", I.pursuers.reduce((ZA, Fw) => ZA + (Fw.live ? 1 : 0), 0)), iA("kills", I.kills);
-      let vA = I.z > 39 ? "KIZIL KANYON" : I.x < -42 ? "TUZ D\xDCZL\xDC\u011E\xDC" : I.z < -50 ? "KUZEY VAHALARI" : I.x > 22 ? "TA\u015E GE\xC7\u0130T" : "G\xDCNE\u015E VAD\u0130S\u0130";
-      BA("sonar").hidden = I.chapter < 2, I.chapter >= 2 && iA("echoTime", I.echoCD > 0 ? String(Math.ceil(I.echoCD)) : "YANKI"), iA("animal", I.chapter===8?"HAYVAN":I.chapter===7?"DOMUZ":I.chapter===6?"VAŞAK":I.chapter === 5 ? "ÇAKAL" : I.chapter === 4 ? "KARTAL" : I.chapter === 3 ? "AYI" : I.chapter === 2 ? "TAK\u0130P\xC7\u0130" : "T\u0130LK\u0130"), iA("points", aL(I) + " P"), sonHud(), iA("zone", I.chapter===8?sonBrief():I.chapter===7?karaBrief():I.chapter===6?capBrief():I.chapter === 5 ? rpBrief5() : I.chapter === 4 ? rpBrief4() : I.chapter === 3 ? rpBrief() : I.gate ? mP(I) : I.chapter === 2 ? bI(I) : I.kills >= 10 ? "GE\xC7\u0130T \xB7 " + Math.min(I.kills, 20) + "/20 T\u0130LK\u0130 \xB7 " + (I.t >= 90 ? "S\xDCRE TAMAM" : "01:30") : vA);
-      for (let [ZA, Fw] of [["shield", "KALKAN"], ["triple", "\xDC\xC7L\xDC"], ["haste", "DEPAR"]]) BA(ZA).hidden = !I[ZA], I[ZA] && iA(ZA, Fw + " " + Math.ceil(I[ZA]) + "s");
+      let vA = I.z > 39 ? __L("KIZIL KANYON") : I.x < -42 ? __L("TUZ D\xDCZL\xDC\u011E\xDC") : I.z < -50 ? __L("KUZEY VAHALARI") : I.x > 22 ? __L("TA\u015E GE\xC7\u0130T") : __L("G\xDCNE\u015E VAD\u0130S\u0130");
+      BA("sonar").hidden = I.chapter < 2, I.chapter >= 2 && iA("echoTime", I.echoCD > 0 ? String(Math.ceil(I.echoCD)) : __L("YANKI")), iA("animal", I.chapter===8?__L("HAYVAN"):I.chapter===7?__L("DOMUZ"):I.chapter===6?__L("VAŞAK"):I.chapter === 5 ? __L("ÇAKAL") : I.chapter === 4 ? __L("KARTAL") : I.chapter === 3 ? __L("AYI") : I.chapter === 2 ? __L("TAK\u0130P\xC7\u0130") : __L("T\u0130LK\u0130")), iA("points", aL(I) + " P"), sonHud(), iA("zone", I.chapter===8?sonBrief():I.chapter===7?karaBrief():I.chapter===6?capBrief():I.chapter === 5 ? rpBrief5() : I.chapter === 4 ? rpBrief4() : I.chapter === 3 ? rpBrief() : I.gate ? mP(I) : I.chapter === 2 ? bI(I) : I.kills >= 10 ? __L("GE\xC7\u0130T \xB7 ") + Math.min(I.kills, 20) + __L("/20 T\u0130LK\u0130 \xB7 ") + (I.t >= 90 ? __L("S\xDCRE TAMAM") : "01:30") : vA);
+      for (let [ZA, Fw] of [["shield", __L("KALKAN")], ["triple", __L("\xDC\xC7L\xDC")], ["haste", __L("DEPAR")]]) BA(ZA).hidden = !I[ZA], I[ZA] && iA(ZA, Fw + " " + Math.ceil(I[ZA]) + "s");
       BA("toast").hidden = !I.notice, iA("toast", I.toast), iA("count", I.coins);
       let WA = BA("bomb");
       WA.classList.toggle("locked", !I.canBomb), WA.classList.toggle("charging", I.bombCD > 0), iA("bombNumber", I.canBomb ? I.bombCD ? Math.ceil(I.bombCD) + "" : "" : 100 - aL(I) + " P"), BA("bombNumber").style.setProperty("--percent", 100 * (1 - I.bombCD / rI) + "%");
@@ -24025,7 +24030,7 @@ function capMap(stage,parent){
         rpLv = I.water / RP_WATER_MAX;
       rpSp.classList.toggle("dry", I.water < 1), rpSp.classList.toggle("refill", !!I.atWater && I.water < RP_WATER_MAX), rpSp.classList.toggle("low", I.water >= 1 && rpLv <= .25), rpSp.style.setProperty("--water", (100 * rpLv).toFixed(1) + "%"), iA("spitCount", String(Math.floor(I.water)));
       let Aw = BA("jump");
-      Aw.classList.toggle("locked", !I.canJump), Aw.classList.toggle("charging", I.jumpCD > 0), Aw.classList.toggle("air", I.air > 0), iA("jumpNumber", I.canJump ? I.jumpCD > 0 ? (Math.ceil(I.jumpCD * 10) / 10).toFixed(1).replace(".", ",") : "" : cA.total + "/" + XQ), BA("jumpNumber").style.setProperty("--percent", 100 * (1 - I.jumpCD / SI) + "%"), iA("distance", Math.floor(I.meters) + " m"), iA("best", "REKOR " + _f(Math.max(jg, I.t))), BA("meter").classList.toggle("pop", AA > 0), BA("tip").hidden = I.started || !!I.notice, BA("impact").style.opacity = HA, BA("sprint").style.opacity = uw(I.boost * 3), BA("spit").classList.toggle("on", I.spit > .103), BA("puff").classList.toggle("charging", I.gas > 0), BA("puff").classList.toggle("boost", I.boost > 0), BA("cool").style.setProperty("--percent", 100 * (1 - I.gas / kI) + "%"), iA("cool", (Math.ceil(I.gas * 10) / 10).toFixed(1).replace(".", ",")), TA.forEach((ZA, Fw) => ZA.classList.toggle("lost", Fw >= I.life));
+      Aw.classList.toggle("locked", !I.canJump), Aw.classList.toggle("charging", I.jumpCD > 0), Aw.classList.toggle("air", I.air > 0), iA("jumpNumber", I.canJump ? I.jumpCD > 0 ? (Math.ceil(I.jumpCD * 10) / 10).toFixed(1).replace(".", __P(",",".")) : "" : cA.total + "/" + XQ), BA("jumpNumber").style.setProperty("--percent", 100 * (1 - I.jumpCD / SI) + "%"), iA("distance", Math.floor(I.meters) + " m"), iA("best", __L("REKOR ") + _f(Math.max(jg, I.t))), BA("meter").classList.toggle("pop", AA > 0), BA("tip").hidden = I.started || !!I.notice, BA("impact").style.opacity = HA, BA("sprint").style.opacity = uw(I.boost * 3), BA("spit").classList.toggle("on", I.spit > .103), BA("puff").classList.toggle("charging", I.gas > 0), BA("puff").classList.toggle("boost", I.boost > 0), BA("cool").style.setProperty("--percent", 100 * (1 - I.gas / kI) + "%"), iA("cool", (Math.ceil(I.gas * 10) / 10).toFixed(1).replace(".", __P(",","."))), TA.forEach((ZA, Fw) => ZA.classList.toggle("lost", Fw >= I.life));
     }
     // One pooled mesh. Track a limited number of chances per stage, never per frame.
     const rpFruit = hA(Q);
@@ -24065,7 +24070,7 @@ function capMap(stage,parent){
           I.life++;
           rpFruit.visible = false;
           I.notice = 1.55;
-          I.toast = 'ELMA  +1 CAN';
+          I.toast = __L('ELMA  +1 CAN');
           aA.play('unlock', .75);
           M.burst('sun', p.x, 1, p.z, 10, 2);
         }
@@ -24176,21 +24181,21 @@ function capMap(stage,parent){
       ids.forEach(([btn, label], k) => {
         BA(btn).disabled = !open[k];
         BA(btn).classList.toggle('locked', !open[k]);
-        BA(label).textContent = done[k] ? 'Tamamlandı' : open[k] ? 'Açık' : 'Kilitli';
+        BA(label).textContent = done[k] ? __L('Tamamlandı') : open[k] ?  __P("Açık","Open") : __L('Kilitli');
       });
       BA('trialNote').hidden = true;
     }
     function rpHomeSync() {
       BA('albumTotal').textContent = rpCloth.count(cA.kilim) + '/8';
-      BA('snowState').textContent = cA.summit ? 'Tamamlandı' : cA.cleared ? 'Açık' : 'Dene';
-      BA('plateauState').textContent = cA.plateau ? 'Tamamlandı' : cA.summit ? 'Açık' : 'Dene';
-      BA('saltState').textContent = cA.salt ? 'Tamamlandı' : cA.plateau ? 'Açık' : 'Dene';
-      if (cA.cleared) BA('skillDetail').textContent = cA.summit ? 'Hatıra Kilimi · ' + rpCloth.count(cA.kilim) + '/8 · ' + (cA.loom ? 'Aile bir arada.' : cA.kara ? 'Annemin Tezgâhı açık.' : cA.cap ? 'Kara Orman açık.' : cA.salt ? 'Peribacaları açık.' : cA.plateau ? 'Tuz Gölü açık.' : 'Bulut Yaylası açık.') : 'Karlı Dağlar · Son parçayı bul.';
-      if (cA.summit || sonSeen) BA('play').querySelector('span').textContent = sonFinished() ? 'BAŞTAN OYNA' : 'MACERAYA DEVAM ET';
+      BA('snowState').textContent = cA.summit ? __L('Tamamlandı') : cA.cleared ?  __P("Açık","Open") : __L('Dene');
+      BA('plateauState').textContent = cA.plateau ? __L('Tamamlandı') : cA.summit ?  __P("Açık","Open") : __L('Dene');
+      BA('saltState').textContent = cA.salt ? __L('Tamamlandı') : cA.plateau ?  __P("Açık","Open") : __L('Dene');
+      if (cA.cleared) BA('skillDetail').textContent = cA.summit ? __L('Hatıra Kilimi · ') + rpCloth.count(cA.kilim) + '/8 · ' + (cA.loom ? __L('Aile bir arada.') : cA.kara ? __L('Annemin Tezgâhı açık.') : cA.cap ? __L('Kara Orman açık.') : cA.salt ? __L('Peribacaları açık.') : cA.plateau ? __L('Tuz Gölü açık.') : __L('Bulut Yaylası açık.')) : __L('Karlı Dağlar · Son parçayı bul.');
+      if (cA.summit || sonSeen) BA('play').querySelector('span').textContent = sonFinished() ? __L('BAŞTAN OYNA') : __L('MACERAYA DEVAM ET');
       BA('home').classList.toggle('fin', sonFinished()), BA('family').hidden = !sonFinished();
-      BA('sonState').textContent = cA.loom ? 'Tamamlandı' : cA.kara ? 'Açık' : 'Dene';
-      BA('karaState').textContent = cA.kara ? 'Tamamlandı' : cA.cap ? 'Açık' : 'Dene';
-      BA('capState').textContent=cA.cap?'Tamamlandı':cA.salt?'Açık':'Dene';
+      BA('sonState').textContent = cA.loom ? __L('Tamamlandı') : cA.kara ?  __P("Açık","Open") : __L('Dene');
+      BA('karaState').textContent = cA.kara ? __L('Tamamlandı') : cA.cap ?  __P("Açık","Open") : __L('Dene');
+      BA('capState').textContent=cA.cap?__L('Tamamlandı'):cA.salt? __P("Açık","Open"):__L('Dene');
       rpLockSync();
     }
     function rpLanding(where) {
@@ -24200,8 +24205,8 @@ function capMap(stage,parent){
       if(where==='capIntro')rpCloth.draw('capCloth',cA.kilim|31,5);
       if (where === 'arrival') rpCloth.draw('gateCloth', 1, 0);
       if (where === 'complete') {
-        BA('bridgeCaption').textContent = (I.trial ? 'Deneme  ·  ' : 'Hatıra Kilimi  ·  ') + rpCloth.count(rpBits()) + ' / 8';
-        BA('continueSnow').textContent = I.trial ? 'Karlı Dağlar’ı dene' : 'Karlı Dağlar’a git';
+        BA('bridgeCaption').textContent = (I.trial ? __L('Deneme  ·  ') : __L('Hatıra Kilimi  ·  ')) + rpCloth.count(rpBits()) + ' / 8';
+        BA('continueSnow').textContent = I.trial ? __L('Karlı Dağlar’ı dene') : __L('Karlı Dağlar’a git');
         rpCloth.draw('bridgeCloth', rpBits(), 1);
       }
       if (where === 'snowIntro') {
@@ -24216,7 +24221,7 @@ function capMap(stage,parent){
         BA('plateauAlert').hidden = cA.summit;
         rpCloth.draw('plateauCloth', cA.kilim | 7);
       }
-      if (where === 'options') BA('pauseTotal').textContent = (I.trial ? 'Deneme  ·  ' : '') + rpCloth.count(rpBits()) + '/8';
+      if (where === 'options') BA('pauseTotal').textContent = (I.trial ? __L('Deneme  ·  ') : '') + rpCloth.count(rpBits()) + '/8';
     }
     function rpOpenAlbum(from) {
       rpFrom = from;
@@ -24224,9 +24229,9 @@ function capMap(stage,parent){
       rpAlbumBits = from === '' ? cA.kilim : rpBits();
       i('album');
       let count = rpCloth.count(rpAlbumBits);
-      BA('albLabel').textContent = (rpTrialAlbum ? 'DENEME' : 'HATIRALAR') + '　·　' + count + ' / 8';
+      BA('albLabel').textContent = (rpTrialAlbum ? __L('DENEME') : __L('HATIRALAR')) + '　·　' + count + ' / 8';
       BA('albReplay').hidden = !count;
-      BA('albClose').textContent = from === 'tapestry' ? 'Ana ekran' : 'Geri dön';
+      BA('albClose').textContent = from === 'tapestry' ? __L('Ana ekran') : __L('Geri dön');
       let bar = BA('patches');
       bar.replaceChildren();
       for (let idx = 0; idx < 8; idx++) {
@@ -24235,7 +24240,7 @@ function capMap(stage,parent){
         part.disabled = !(rpAlbumBits & 1 << idx);
         digit.textContent = idx + 1;
         part.append(digit);
-        part.setAttribute('aria-label', part.disabled ? 'Kilitli parça ' + (idx + 1) : rpCloth.lines[idx][1]);
+        part.setAttribute('aria-label', part.disabled ? __L('Kilitli parça ') + (idx + 1) : rpCloth.lines[idx][1]);
         part.onclick = () => {
           aA.unlock();
           aA.play('tap');
@@ -24247,7 +24252,7 @@ function capMap(stage,parent){
     }
     function rpShowPiece(idx, bits, sequence = false) {
       if (!sequence) rpEndAnimation();
-      const lines = idx < 0 ? ['', 'Hatıra Kilimi', 'Güneş Kapısı’ndan geçerek', 'ilk parçayı bul.'] : rpCloth.lines[idx];
+      const lines = idx < 0 ? ['', __L('Hatıra Kilimi'), __L('Güneş Kapısı’ndan geçerek'), __L('ilk parçayı bul.')] : rpCloth.lines[idx];
       let label = BA('albTitle'),
         words = BA('albText');
       label.textContent = lines[1];
@@ -24283,15 +24288,15 @@ function capMap(stage,parent){
       idx = idx===7||idx===6||idx===5||idx === 3 || idx === 4 ? idx : 2;
       rpEndIdx = idx;
       i('tapestry');
-      BA('tapestry').querySelector('h2').textContent = ['', '', 'İkiz Zirveler', 'Bulut Yaylası', 'Tuz Gölü','Peribacaları','Kara Orman','Annemin Tezgâhı'][idx];
+      BA('tapestry').querySelector('h2').textContent = ['', '', __L('İkiz Zirveler'), __L('Bulut Yaylası'), __L('Tuz Gölü'),__L('Peribacaları'),__L('Kara Orman'),__L('Annemin Tezgâhı')][idx];
       // sonraki harita hazirsa gecis dugmesi
-      const NEXT = {6:['Annemin Tezgâhı’nı dene','Annemin Tezgâhı’na git','kara'],5:['Kara Orman’ı dene','Kara Orman’a git','cap'],4:['Peribacaları’nı dene','Peribacaları’na git','salt'],2: ['Bulut Yaylası’nı dene', 'Bulut Yaylası’na git', 'summit'], 3: ['Tuz Gölü’nü dene', 'Tuz Gölü’ne git', 'plateau']}[idx];
+      const NEXT = {6:[__L('Annemin Tezgâhı’nı dene'),__L('Annemin Tezgâhı’na git'),'kara'],5:[__L('Kara Orman’ı dene'),__L('Kara Orman’a git'),'cap'],4:[__L('Peribacaları’nı dene'),__L('Peribacaları’na git'),'salt'],2: [__L('Bulut Yaylası’nı dene'), __L('Bulut Yaylası’na git'), 'summit'], 3: [__L('Tuz Gölü’nü dene'), __L('Tuz Gölü’ne git'), 'plateau']}[idx];
       BA('goPlateau').hidden = !NEXT;
       if (NEXT) BA('goPlateau').textContent = I.trial && !cA[NEXT[2]] ? NEXT[0] : NEXT[1];
       BA('notes').hidden = idx !== 2;
       BA('sonAgain').hidden = BA('sonFamily').hidden = idx !== 7;
       BA('tapestry').classList.toggle('fin', idx === 7);
-      BA('finishLabel').textContent = (I.trial ? 'DENEME' : 'HATIRA KİLİMİ') + '　·　' + rpCloth.count(rpBits()) + ' / 8';
+      BA('finishLabel').textContent = (I.trial ? __L('DENEME') : __L('HATIRA KİLİMİ')) + '　·　' + rpCloth.count(rpBits()) + ' / 8';
       let lights = [...BA('notes').children];
       lights.forEach(n => n.classList.remove('lit'));
       function phrase(idx) {
@@ -24302,7 +24307,7 @@ function capMap(stage,parent){
       if (idx >= 3) {
         phrase(idx);
         rpCloth.draw('lastCloth', rpBits(), idx);
-        BA('lastWords').append(document.createElement('br'), I.trial ? 'Deneme turu: kayıt değişmedi.' : idx === 7 ? 'Hatıra Kilimi tamamlandı.' : idx === 6 ? 'Sırada: Annemin Tezgâhı.' : idx === 5 ? 'Sırada: Kara Orman.' : idx === 4 ? 'Sırada: Peribacaları.' : 'Sırada: Tuz Gölü.');
+        BA('lastWords').append(document.createElement('br'), I.trial ? __L('Deneme turu: kayıt değişmedi.') : idx === 7 ? __L('Hatıra Kilimi tamamlandı.') : idx === 6 ? __L('Sırada: Annemin Tezgâhı.') : idx === 5 ? __L('Sırada: Kara Orman.') : idx === 4 ? __L('Sırada: Peribacaları.') : __L('Sırada: Tuz Gölü.'));
         aA.play('unlock', .5);
         return;
       }
@@ -24328,7 +24333,7 @@ function capMap(stage,parent){
       I.echoCD = 0;
       I.bells = 0;
       I.immune = 3;
-      I.toast = 'İLK ÇANI BUL  ·  YANKIYI DENE';
+      I.toast = __L('İLK ÇANI BUL  ·  YANKIYI DENE');
       I.notice = 3;
       I.complete = false;
       I.pursuers.forEach((hunter, index) => Object.assign(hunter, {
@@ -24349,7 +24354,7 @@ function capMap(stage,parent){
       if (I.bells < 2) {
         I.bells++;
         I.notice = 2;
-        I.toast = I.bells === 1 ? 'İLK ÇAN  ·  1 / 2' : 'SON PARÇA  ·  ZİRVELERE KOŞ';
+        I.toast = I.bells === 1 ? __L('İLK ÇAN  ·  1 / 2') : __L('SON PARÇA  ·  ZİRVELERE KOŞ');
         I.echoCD = 0;
         I.echo = 3;
         I.immune = Math.max(I.immune, 1.7);
@@ -24359,7 +24364,7 @@ function capMap(stage,parent){
       } else {
         let g = rpGoal(I);
         if (g) {
-          I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
+          I.notice < .3 && (I.notice = 1.6, I.toast = __L('PARÇA HENÜZ AÇILMADI  ·  ') + rpGoalText(g));
           return;
         }
         I.complete = true;
@@ -24375,7 +24380,7 @@ function capMap(stage,parent){
       const point = rpMarkers[Math.min(2, I.bells)];
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
       const g = rpGoal(I);
-      return (I.bells === 2 ? 'SON PARÇA' : I.bells + 1 + '. ÇAN') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
+      return (I.bells === 2 ? __L('SON PARÇA') : __N(I.bells + 1,'. ÇAN','BELL ')) + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
     function rpStartPlateau() {
       if (!rpPlate) {
@@ -24394,7 +24399,7 @@ function capMap(stage,parent){
       I.exit = null;
       I.immune = 3;
       I.gust = 0, I.windX = 1, I.windZ = 0, I.windNext = 10;
-      I.toast = 'İLK ÇADIRA KOŞ  ·  GÖLGEYE DİKKAT';
+      I.toast = __L('İLK ÇADIRA KOŞ  ·  GÖLGEYE DİKKAT');
       I.notice = 3;
       I.complete = false;
       I.pursuers.forEach((hunter, index) => Object.assign(hunter, {
@@ -24420,7 +24425,7 @@ function capMap(stage,parent){
       if (I.tents < 2) {
         I.tents++;
         I.notice = 2.2;
-        I.toast = I.tents === 1 ? 'İPLİK 1 / 2  ·  SIRADAKİ ÇADIR' : 'İPLİK 2 / 2  ·  PARÇA SON ÇADIRDA';
+        I.toast = I.tents === 1 ? __L('İPLİK 1 / 2  ·  SIRADAKİ ÇADIR') : __L('İPLİK 2 / 2  ·  PARÇA SON ÇADIRDA');
         I.echoCD = 0;
         I.echo = 3;
         I.immune = Math.max(I.immune, 1.7);
@@ -24429,14 +24434,14 @@ function capMap(stage,parent){
       } else {
         let g = rpGoal(I);
         if (g) {
-          I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
+          I.notice < .3 && (I.notice = 1.6, I.toast = __L('PARÇA HENÜZ AÇILMADI  ·  ') + rpGoalText(g));
           return;
         }
         // parca bulundu: kilimde yerine oturur, yayla gecidi acilir
         I.tents = 3;
         I.exit = rpPlate.openExit(I);
         I.notice = 2.6;
-        I.toast = 'KİLİM PARÇASI 4 / 8  ·  YAYLA GEÇİDİ AÇILDI';
+        I.toast = __L('KİLİM PARÇASI 4 / 8  ·  YAYLA GEÇİDİ AÇILDI');
         I.immune = Math.max(I.immune, 2);
         I.echo = 3;
         aA.play('passage', .7);
@@ -24456,8 +24461,8 @@ function capMap(stage,parent){
       const point = rpPlate.goalPoint(Math.min(3, I.tents));
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
       const g = rpGoal(I);
-      if (I.tents === 3) return 'YAYLA GEÇİDİ  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m';
-      return (I.tents === 2 ? 'KİLİM PARÇASI' : I.tents + 1 + '. ÇADIR') + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
+      if (I.tents === 3) return __L('YAYLA GEÇİDİ  ·  ') + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m';
+      return (I.tents === 2 ? __L('KİLİM PARÇASI') : __N(I.tents + 1,'. ÇADIR','TENT ')) + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
     function rpStartSalt() {
       if (!rpSaltW) {
@@ -24476,7 +24481,7 @@ function capMap(stage,parent){
       I.exit = null;
       I.immune = 3;
       I.glare = 0, I.glareNext = 14;
-      I.toast = 'İLK KERVANA KOŞ  ·  ÇAKALLAR SÜRÜYLE GELİR';
+      I.toast = __L('İLK KERVANA KOŞ  ·  ÇAKALLAR SÜRÜYLE GELİR');
       I.notice = 3;
       I.complete = false;
       // cakal surusu: 5 cakal, birbirine yakin zamanda gelir
@@ -24509,7 +24514,7 @@ function capMap(stage,parent){
         if (I.glare <= 0) I.glareNext = I.t + 15 + Math.random() * 8;
       } else if (I.t >= I.glareNext) {
         I.glare = 2.9;
-        I.notice < .5 && (I.notice = 1.2, I.toast = 'PARLAMA  ·  GÖZÜNÜ KIS');
+        I.notice < .5 && (I.notice = 1.2, I.toast = __L('PARLAMA  ·  GÖZÜNÜ KIS'));
       } else el.style.opacity = 0;
     }
     function rpRoute5() {
@@ -24520,7 +24525,7 @@ function capMap(stage,parent){
       if (I.tents < 2) {
         I.tents++;
         I.notice = 2.2;
-        I.toast = I.tents === 1 ? 'İPLİK 1 / 2  ·  SIRADAKİ KERVAN' : 'İPLİK 2 / 2  ·  PARÇA SON KERVANDA';
+        I.toast = I.tents === 1 ? __L('İPLİK 1 / 2  ·  SIRADAKİ KERVAN') : __L('İPLİK 2 / 2  ·  PARÇA SON KERVANDA');
         I.echoCD = 0;
         I.echo = 3;
         I.immune = Math.max(I.immune, 1.7);
@@ -24529,13 +24534,13 @@ function capMap(stage,parent){
       } else {
         let g = rpGoal(I);
         if (g) {
-          I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
+          I.notice < .3 && (I.notice = 1.6, I.toast = __L('PARÇA HENÜZ AÇILMADI  ·  ') + rpGoalText(g));
           return;
         }
         I.tents = 3;
         I.exit = rpSaltW.openExit(I);
         I.notice = 2.6;
-        I.toast = 'KİLİM PARÇASI 5 / 8  ·  KERVAN YOLU AÇILDI';
+        I.toast = __L('KİLİM PARÇASI 5 / 8  ·  KERVAN YOLU AÇILDI');
         I.immune = Math.max(I.immune, 2);
         I.echo = 3;
         aA.play('passage', .7);
@@ -24555,8 +24560,8 @@ function capMap(stage,parent){
       const point = rpSaltW.goalPoint(Math.min(3, I.tents));
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
       const g = rpGoal(I), m = Math.ceil(Math.hypot(I.x - point.x, I.z - point.z));
-      if (I.tents === 3) return 'KERVAN YOLU  ·  ' + m + ' m';
-      return (I.tents === 2 ? 'KİLİM PARÇASI' : I.tents + 1 + '. KERVAN') + '  ·  ' + m + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
+      if (I.tents === 3) return __L('KERVAN YOLU  ·  ') + m + ' m';
+      return (I.tents === 2 ? __L('KİLİM PARÇASI') : __N(I.tents + 1,'. KERVAN','CARAVAN ')) + '  ·  ' + m + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
     // Aile sahnesi: bolum sonunda kendiliginden, bitince de "Aileyi gör" ile acilir. Hicbir kaydi degistirmez.
     let sonSeen = false, sonFresh = false;
@@ -24590,7 +24595,7 @@ function capMap(stage,parent){
       if (h !== 'game') return h === 'home' && (I.cine = null), X;
       if (c.done) return X * .5;
       c.r += X, c.a += dt, cineKid(I, dt);
-      const u = c.a - c.run, G = CINE.greet, line = u < .7 ? 'Anne! Baba!' : u > G + .35 && u < cineHugEnd() + .1 ? 'Sizi çok aradım.' : u > cineHugEnd() + .45 ? 'Artık hep birlikteyiz.' : '';
+      const u = c.a - c.run, G = CINE.greet, line = u < .7 ? 'Anne! Baba!' : u > G + .35 && u < cineHugEnd() + .1 ? __L('Sizi çok aradım.') : u > cineHugEnd() + .45 ? __L('Artık hep birlikteyiz.') : '';
       const cap = BA('cineLine');
       if (cap.dataset.t !== line) cap.dataset.t = line, line && (cap.textContent = line), cap.classList.toggle('show', !!line);
       BA('cineSkip').classList.toggle('show', c.r > 1.2);
@@ -24633,7 +24638,7 @@ function capMap(stage,parent){
       I.immune = 3;
       I.complete = false;
       if (sonKeep) I.x = 0, I.z = -69;
-      I.toast = sonKeep ? 'MEYDANDAN DEVAM' : 'KÖYÜM!  ·  ÖNCE ÇEŞMEYE KOŞ';
+      I.toast = sonKeep ? __L('MEYDANDAN DEVAM') : __L('KÖYÜM!  ·  ÖNCE ÇEŞMEYE KOŞ');
       I.notice = 3;
       I.pursuers.forEach((c, j) => Object.assign(c, {
         live: false, wolf: true, em: null, mode: null, y: 0, boss: false, want: null, shrink: 0,
@@ -24672,11 +24677,11 @@ function capMap(stage,parent){
       }
       const stop = SON_STOPS[I.tents];
       if (sonCount() < stop.need) {
-        I.notice < .3 && (I.notice = 1.6, I.toast = 'ÖNCE HAYVANLARI UZAKLAŞTIR  ·  ' + sonCount() + '/' + stop.need);
+        I.notice < .3 && (I.notice = 1.6, I.toast = __L('ÖNCE HAYVANLARI UZAKLAŞTIR  ·  ') + sonCount() + '/' + stop.need);
         return;
       }
       I.tents++, I.stageK = I.kills, I.echo = 3, I.echoCD = 0, I.immune = Math.max(I.immune, 1.8), I.notice = 2.4;
-      I.toast = ['', 'KIRMIZI İPLİK 1 / 3  ·  BOYAHANEYE GİT', 'TURKUAZ İPLİK 2 / 3  ·  YÜN AMBARINA GİT', 'SARI İPLİK 3 / 3  ·  TEZGÂH MEYDANINA GİT'][I.tents];
+      I.toast = ['', __L('KIRMIZI İPLİK 1 / 3  ·  BOYAHANEYE GİT'), __L('TURKUAZ İPLİK 2 / 3  ·  YÜN AMBARINA GİT'), __L('SARI İPLİK 3 / 3  ·  TEZGÂH MEYDANINA GİT')][I.tents];
       I.pursuers.forEach((c, j) => { if (j < 3) c.want = null, c.live && I.tents === 3 ? (c.live = false, c.flee = 1.42, c.exitAngle = Math.atan2(c.x - I.x, c.z - I.z)) : 0, c.live || (c.again = I.tents < 3 ? I.t + 1.5 + j * 3 : Infinity); });
       aA.play('unlock', .7);
       M.burst('sun', target.x, 1.5, target.z, 16, 3);
@@ -24686,9 +24691,9 @@ function capMap(stage,parent){
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
       const m = Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m';
       if (I.tents < 3) return SON_STOPS[I.tents].name + '  ·  ' + m + '  ·  ' + sonCount() + '/' + SON_STOPS[I.tents].need + ' ' + SON_STOPS[I.tents].foes;
-      if (I.tents === 3) return 'TEZGÂH MEYDANI  ·  ' + m;
-      if (I.tents === 5) return I.calm < 2.6 ? 'FIRTINA DİNİYOR' : 'ANNENE KOŞ  ·  ' + m;
-      return e.daze > 0 ? 'SERSEMLEDİ  ·  ŞİMDİ TÜKÜR' : e.mode === 'rear' || I.boss.waves.length ? 'DALGANIN ÜSTÜNDEN ZIPLA' : e.mode === 'mark' || e.mode === 'charge' ? 'YANA KAÇ  ·  TAŞA ÇARPSIN' : I.boss.bolts.length ? 'KIRMIZI HALKADAN ÇIK' : 'FIRTINA ORANGUTANI  ·  ' + (I.boss.phase + 1) + '. AŞAMA';
+      if (I.tents === 3) return __L('TEZGÂH MEYDANI  ·  ') + m;
+      if (I.tents === 5) return I.calm < 2.6 ? __L('FIRTINA DİNİYOR') : __L('ANNENE KOŞ  ·  ') + m;
+      return e.daze > 0 ? __L('SERSEMLEDİ  ·  ŞİMDİ TÜKÜR') : e.mode === 'rear' || I.boss.waves.length ? __L('DALGANIN ÜSTÜNDEN ZIPLA') : e.mode === 'mark' || e.mode === 'charge' ? __L('YANA KAÇ  ·  TAŞA ÇARPSIN') : I.boss.bolts.length ? __L('KIRMIZI HALKADAN ÇIK') : __L('FIRTINA ORANGUTANI  ·  ') + __N(I.boss.phase + 1,'. AŞAMA','PHASE ');
     }
     function sonHud() {
       const box = BA('bossBar'), on = I.chapter === 8 && I.tents === 4 && h === 'game' && !I.ended;
@@ -24698,17 +24703,17 @@ function capMap(stage,parent){
     function sonEvent(X, e) {
       const pan = Math.max(-.8, Math.min(.8, ((e?.x ?? I.x) - I.x) / 9)), core = globalThis.rpMusicFx?.core;
       if (X === 'sonCall') ({wolf: () => core?.howl(pan, .16, undefined, .5), jackal: () => core?.yip(pan, .26), bear: () => core?.growl(pan, .3, undefined, .3), boar: () => core?.boar('grunt', pan, .4), eagle: () => core?.cry(pan, .2), lynx: () => core?.lynx(pan), fox: () => aA.play('fox', .5, pan)})[e.kind]?.();
-      if (X === 'bossStart') sonKeep = true, core?.boss('roar'), I.notice = 2.6, I.toast = 'İPLİKLERİ O ÇALMIŞ!  ·  GERİ AL';
-      if (X === 'bossPhase') core?.boss('roar'), I.notice = 2.2, I.toast = I.boss.phase === 1 ? 'BİR İPLİK ÇÖZÜLDÜ  ·  ÇAKALLAR GELDİ' : 'İKİNCİ İPLİK ÇÖZÜLDÜ  ·  YUMAKLARDAN KAÇ', M.burst('sun', e.x, 2, e.z, 26, 4);
+      if (X === 'bossStart') sonKeep = true, core?.boss('roar'), I.notice = 2.6, I.toast = __L('İPLİKLERİ O ÇALMIŞ!  ·  GERİ AL');
+      if (X === 'bossPhase') core?.boss('roar'), I.notice = 2.2, I.toast = I.boss.phase === 1 ? __L('BİR İPLİK ÇÖZÜLDÜ  ·  ÇAKALLAR GELDİ') : __L('İKİNCİ İPLİK ÇÖZÜLDÜ  ·  YUMAKLARDAN KAÇ'), M.burst('sun', e.x, 2, e.z, 26, 4);
       if (X === 'bossRear') core?.boss('rear', pan);
       if (X === 'bossThrow') core?.boss('throw', pan);
       if (X === 'bossSlam') core?.boss('slam', pan), HA = .26, M.burst('dirt', e.x, .2, e.z, 26, 4.2);
       if (X === 'bossCharge') core?.boss('charge', pan), M.burst('dirt', e.x, .2, e.z, 14, 2.6);
-      if (X === 'bossCrash') core?.boss('crash', pan), HA = .22, I.notice = 1.5, I.toast = 'TAŞA ÇARPTI  ·  ŞİMDİ TÜKÜR!', M.burst('shards', e.x + Math.sin(e.aim), 1.4, e.z + Math.cos(e.aim), 22, 3.4);
+      if (X === 'bossCrash') core?.boss('crash', pan), HA = .22, I.notice = 1.5, I.toast = __L('TAŞA ÇARPTI  ·  ŞİMDİ TÜKÜR!'), M.burst('shards', e.x + Math.sin(e.aim), 1.4, e.z + Math.cos(e.aim), 22, 3.4);
       if (X === 'bossHit') aA.play('splash', .5), M.burst('splash', e.x, 1.6, e.z, e.daze > 0 ? 14 : 6, 2.4);
       if (X === 'bolt') core?.boss('bolt', pan), M.burst('dirt', e.x, .3, e.z, 14, 3.2);
-      if (X === 'bossDown') core?.boss('down', pan), HA = .3, I.notice = 2.8, I.toast = 'FIRTINA DİNDİ  ·  SON İPLİK DE ÇÖZÜLDÜ', M.burst('sun', e.x, 2, e.z, 30, 4);
-      if (X === 'bossLeave') I.notice = 2.4, I.toast = 'ANNENE KOŞ!';
+      if (X === 'bossDown') core?.boss('down', pan), HA = .3, I.notice = 2.8, I.toast = __L('FIRTINA DİNDİ  ·  SON İPLİK DE ÇÖZÜLDÜ'), M.burst('sun', e.x, 2, e.z, 30, 4);
+      if (X === 'bossLeave') I.notice = 2.4, I.toast = __L('ANNENE KOŞ!');
     }
     function karaStart() {
       if (!karaW) karaField = hA(Q), karaW = karaMap(L, karaField);
@@ -24721,7 +24726,7 @@ function capMap(stage,parent){
       I.rainNext = 15;
       I.exit = null;
       I.immune = 3;
-      I.toast = 'SERANDERE KOŞ  ·  OKLARDAN YANA KAÇ';
+      I.toast = __L('SERANDERE KOŞ  ·  OKLARDAN YANA KAÇ');
       I.notice = 3;
       I.complete = false;
       I.pursuers.forEach((hunter, index) => Object.assign(hunter, {
@@ -24750,7 +24755,7 @@ function capMap(stage,parent){
       if (I.tents === 2) {
         const g = rpGoal(I);
         if (g) {
-          I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
+          I.notice < .3 && (I.notice = 1.6, I.toast = __L('PARÇA HENÜZ AÇILMADI  ·  ') + rpGoalText(g));
           return;
         }
       }
@@ -24760,12 +24765,12 @@ function capMap(stage,parent){
       I.immune = Math.max(I.immune, 1.8);
       if (I.tents < 3) {
         I.notice = 2.2;
-        I.toast = I.tents === 1 ? 'İPLİK 1 / 2  ·  ŞELALEDEKİ DEĞİRMENE GİT' : 'İPLİK 2 / 2  ·  PARÇA YAYLA EVİNDE';
+        I.toast = I.tents === 1 ? __L('İPLİK 1 / 2  ·  ŞELALEDEKİ DEĞİRMENE GİT') : __L('İPLİK 2 / 2  ·  PARÇA YAYLA EVİNDE');
         aA.play('unlock', .7);
       } else {
         I.exit = karaW.openExit(I);
         I.notice = 2.6;
-        I.toast = 'KİLİM PARÇASI 7 / 8  ·  ORMAN YOLU AÇILDI';
+        I.toast = __L('KİLİM PARÇASI 7 / 8  ·  ORMAN YOLU AÇILDI');
         aA.play('passage', .7);
       }
       M.burst('sun', target.x, 1.5, target.z, 16, 3);
@@ -24774,7 +24779,7 @@ function capMap(stage,parent){
       const point = karaW.goalPoint(Math.min(3, I.tents));
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
       const g = rpGoal(I);
-      return ['SERANDER', 'DEĞİRMEN', 'YAYLA EVİ', 'ORMAN YOLU'][I.tents] + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (I.tents < 3 && g ? '  ·  ' + rpGoalText(g) : '');
+      return [__L('SERANDER'), __L('DEĞİRMEN'), __L('YAYLA EVİ'), __L('ORMAN YOLU')][I.tents] + '  ·  ' + Math.ceil(Math.hypot(I.x - point.x, I.z - point.z)) + ' m' + (I.tents < 3 && g ? '  ·  ' + rpGoalText(g) : '');
     }
     function karaEvent(X, e) {
       const pan = Math.max(-.8, Math.min(.8, (e.x - I.x) / 9)), core = globalThis.rpMusicFx?.core;
@@ -24785,9 +24790,9 @@ function capMap(stage,parent){
       if (X === 'boarCrash') {
         core?.boar?.('squeal', pan, .5), aA.play('bump', .45);
         M.burst('dirt', e.x + .8 * Math.sin(e.aim), 1, e.z + .8 * Math.cos(e.aim), 16, 2.8);
-        I.notice = 1.2, I.toast = 'DOMUZ SERSEMLEDİ  ·  TÜKÜR';
+        I.notice = 1.2, I.toast = __L('DOMUZ SERSEMLEDİ  ·  TÜKÜR');
       }
-      if (X === 'rain') I.notice < .5 && (I.notice = 1.8, I.toast = 'YAĞMUR  ·  YANKI SİSİ AÇAR');
+      if (X === 'rain') I.notice < .5 && (I.notice = 1.8, I.toast = __L('YAĞMUR  ·  YANKI SİSİ AÇAR'));
       if (X === 'wade') M.burst('splash', I.x, .1, I.z, 3, 1.2), aA.play('splash', .16);
     }
     function capStart() {
@@ -24807,7 +24812,7 @@ function capMap(stage,parent){
       I.exit = null;
       I.immune = 3;
       I.glare = 0, I.glareNext = 14;
-      I.toast = 'BALON GÖLGESİNDE SAKLAN';
+      I.toast = __L('BALON GÖLGESİNDE SAKLAN');
       I.notice = 3;
       I.complete = false;
       // Three lynxes enter at 3, 9 and 15 seconds.
@@ -24835,7 +24840,7 @@ function capMap(stage,parent){
       if (I.tents < 2) {
         I.tents++;globalThis.rpMusicFx?.core?.chime();
         I.notice = 2.2;
-        I.toast = I.tents === 1 ? 'İPLİK 1 / 2  ·  SIRADAKİ DURAK' : 'İPLİK 2 / 2  ·  PARÇA SON DURAKTA';
+        I.toast = I.tents === 1 ? __L('İPLİK 1 / 2  ·  SIRADAKİ DURAK') : __L('İPLİK 2 / 2  ·  PARÇA SON DURAKTA');
         I.echoCD = 0;
         I.echo = 3;
         I.immune = Math.max(I.immune, 1.7);
@@ -24844,13 +24849,13 @@ function capMap(stage,parent){
       } else {
         let g = rpGoal(I);
         if (g) {
-          I.notice < .3 && (I.notice = 1.6, I.toast = 'PARÇA HENÜZ AÇILMADI  ·  ' + rpGoalText(g));
+          I.notice < .3 && (I.notice = 1.6, I.toast = __L('PARÇA HENÜZ AÇILMADI  ·  ') + rpGoalText(g));
           return;
         }
         I.tents = 3;globalThis.rpMusicFx?.core?.chime();
         I.exit = capW.openExit(I);
         I.notice = 2.6;
-        I.toast = 'ÇAN 6 / 8  ·  KAYA GEÇİDİ AÇILDI';
+        I.toast = __L('ÇAN 6 / 8  ·  KAYA GEÇİDİ AÇILDI');
         I.immune = Math.max(I.immune, 2);
         I.echo = 3;
         aA.play('passage', .7);
@@ -24870,13 +24875,13 @@ function capMap(stage,parent){
       const point = capW.goalPoint(Math.min(3, I.tents));
       BA('zone').style.setProperty('--bearing', Math.atan2(point.x - I.x, I.z - point.z) + 'rad');
       const g = rpGoal(I), m = Math.ceil(Math.hypot(I.x - point.x, I.z - point.z));
-      if (I.tents === 3) return 'KAYA GEÇİDİ  ·  ' + m + ' m';
-      return (I.tents === 2 ? 'KİLİM PARÇASI' : I.tents + 1 + '. DURAK') + '  ·  ' + m + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
+      if (I.tents === 3) return __L('KAYA GEÇİDİ  ·  ') + m + ' m';
+      return (I.tents === 2 ? __L('KİLİM PARÇASI') : __N(I.tents + 1,'. DURAK','STOP ')) + '  ·  ' + m + ' m' + (g ? '  ·  ' + rpGoalText(g) : '');
     }
-    var RP_IZ = ["YÜN TUTAMI", "KIRIK ÇAN", "TURKUAZ İPLİK", "TOYNAK İZİ", "ANNEMİN ATKISI"];
+    var RP_IZ = [__L("YÜN TUTAMI"), __L("KIRIK ÇAN"), __L("TURKUAZ İPLİK"), __L("TOYNAK İZİ"), __L("ANNEMİN ATKISI")];
     function rpTrace() {
       let mask = I.found;
-      I.toast = "İZ " + rpCloth.count(mask) + "/5  ·  " + (RP_IZ[I.traceIndex] || "");
+      I.toast = __L("İZ ") + rpCloth.count(mask) + "/5  ·  " + (RP_IZ[I.traceIndex] || "");
       I.notice = 2.4;
       if (!I.trial) {
         cA.checkpoint = mask;
@@ -24890,18 +24895,18 @@ function capMap(stage,parent){
       }
       if (cA.checkpoint > 0 && !cA.cleared) {
         I.found = cA.checkpoint;
-        I.toast = I.found === 31 ? 'TAŞ KÖPRÜYE ULAŞ' : 'İZLERİN KAYITLI  ·  YANKIYI DENE';
+        I.toast = I.found === 31 ? __L('TAŞ KÖPRÜYE ULAŞ') : __L('İZLERİN KAYITLI  ·  YANKIYI DENE');
       }
     }
     // Bolum gecisi ara sahnesi: oyun arkada duraklatilmis sayfanin ustunde oynar, dokununca gecilir.
     const RP_TRANS = {
-      7: ["07  →  08", "Ormandan eve", "Yağmur durdu, orman yolu köyüme çıktı.", "Annemin tezgâhı hâlâ meydanda duruyor.", "Ama üstünde kara bir fırtına dönüyor."],
-      6: ["06  →  07", "Kayadan ormana", "Çanın sesi kayalardan ormana indi.", "Serin bir yağmur, ıslak ladin kokusu.", "Dere boyunda bir ışık yanıyor."],
-      5: ["05  →  06", "Tuzdan kayalara", "Kervan yolu beyaz gölü arkada bıraktı.", "Uzakta sivri kayalar, üstlerinde balonlar.", "Kayaların arasından bir çan sesi geliyor."],
-      1: ["01  →  02", "Kumdan sise", "Güneş Kapısı ardımda usulca kapandı.", "Kumların ötesinde serin bir sis yükseliyordu.", "Annemin kilimindeki desen beni vadiye çağırıyor."],
-      4: ["04  →  05", "Yayladan tuza", "Çadırların ışığı arkamda kaldı.", "Uzakta bembeyaz bir göl parlıyor.", "Kervanlar tuzu taşıyor; belki kilimi de."],
-      3: ["03  →  04", "Kardan yaylaya", "Zirvede babamın çanı, uzaktan bir ses daha.", "Rüzgâr kilimin ipliklerini aşağı savurmuş.", "Çadırların ışığı yanıyor; belki ailem orada."],
-      2: ["02  →  03", "Sisten kara", "Taş köprü geride kaldı, atkı rüzgârda dalgalandı.", "İzler karlı zirvelere doğru uzanıyor.", "Çanların sesini izlersem aileme ulaşacağım."]
+      7: ["07  →  08", __L("Ormandan eve"), __L("Yağmur durdu, orman yolu köyüme çıktı."), __L("Annemin tezgâhı hâlâ meydanda duruyor."), __L("Ama üstünde kara bir fırtına dönüyor.")],
+      6: ["06  →  07", __L("Kayadan ormana"), __L("Çanın sesi kayalardan ormana indi."), __L("Serin bir yağmur, ıslak ladin kokusu."), __L("Dere boyunda bir ışık yanıyor.")],
+      5: ["05  →  06", __L("Tuzdan kayalara"), __L("Kervan yolu beyaz gölü arkada bıraktı."), __L("Uzakta sivri kayalar, üstlerinde balonlar."), __L("Kayaların arasından bir çan sesi geliyor.")],
+      1: ["01  →  02", __L("Kumdan sise"), __L("Güneş Kapısı ardımda usulca kapandı."), __L("Kumların ötesinde serin bir sis yükseliyordu."), __L("Annemin kilimindeki desen beni vadiye çağırıyor.")],
+      4: ["04  →  05", __L("Yayladan tuza"), __L("Çadırların ışığı arkamda kaldı."), __L("Uzakta bembeyaz bir göl parlıyor."), __L("Kervanlar tuzu taşıyor; belki kilimi de.")],
+      3: ["03  →  04", __L("Kardan yaylaya"), __L("Zirvede babamın çanı, uzaktan bir ses daha."), __L("Rüzgâr kilimin ipliklerini aşağı savurmuş."), __L("Çadırların ışığı yanıyor; belki ailem orada.")],
+      2: ["02  →  03", __L("Sisten kara"), __L("Taş köprü geride kaldı, atkı rüzgârda dalgalandı."), __L("İzler karlı zirvelere doğru uzanıyor."), __L("Çanların sesini izlersem aileme ulaşacağım.")]
     };
     let rpTransTimer = 0,
       rpTransRaf = 0;
@@ -25514,7 +25519,7 @@ const rpMusic=(()=>{let core=null,li=-1,ll=-1;
   try {
     PG();
   } catch (L) {
-    console.error(L), BA("wait").textContent = "3D g\xF6r\xFCnt\xFC ba\u015Flat\u0131lamad\u0131. Oyunu WebGL 2 destekleyen Safari veya Chrome\u2019da a\xE7.";
+    console.error(L), BA("wait").textContent = __L("3D g\xF6r\xFCnt\xFC ba\u015Flat\u0131lamad\u0131. Oyunu WebGL 2 destekleyen Safari veya Chrome\u2019da a\xE7.");
   }
 })();</script>
 <!--

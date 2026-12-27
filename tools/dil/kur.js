@@ -14,7 +14,7 @@ const t=acorn.parse(src,{ecmaVersion:'latest',sourceType:/module/.test(m[1])?'mo
  if(x.type==='TemplateLiteral')for(const q of x.quasis)if(q.value.cooked in D){ed.push([q.start,q.end,'${__L('+JSON.stringify(q.value.cooked)+')}']);used.add(q.value.cooked)}else if(tr.test(q.value.cooked)&&q.value.cooked.length<300)miss.add('T:'+q.value.cooked);
  for(const k in x)if(k!=='type'&&x[k]&&typeof x[k]==='object')w(x[k],x,k)})(t,{},'');
 ed.sort((a,b)=>b[0]-a[0]);for(const [a,b,c] of ed){const kw=/[a-z]$/.test(src.slice(a-1,a))&&c[0]==='_';src=src.slice(0,a)+(kw?' ':'')+c+src.slice(b)}
-const pre=`(()=>{const D=${JSON.stringify(D)};let l=null;try{l=localStorage.getItem('rushpaca.lang')}catch{}if(l!=='tr'&&l!=='en')l=/^tr/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'tr':'en';
+const pre=`(()=>{const D=${JSON.stringify(D)};let l=null;try{l=localStorage.getItem('rushpaca.lang')}catch{}if(l!=='tr'&&l!=='en')l=/^tr/i.test(window.__sysLang||(navigator.languages&&navigator.languages[0])||navigator.language||'')?'tr':'en';
 const E=l==='en';window.__LANG=l;window.__L=E?s=>D[s]??s:s=>s;window.__P=(a,b)=>E?b:a;window.__N=(n,t,e,p='')=>E?e+n+(p?p:''):p+n+t;
 window.__setLang=v=>{try{localStorage.setItem('rushpaca.lang',v)}catch{}location.reload()};
 if(E){document.documentElement.lang='en';document.title='Rushpaca · Memory Kilim';const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE'||p==='NOSCRIPT')continue;const s=n.nodeValue,k=s.replace(/^[ \\n\\t]+|[ \\n\\t]+$/g,'');if(k&&D[k]!=null)n.nodeValue=s.replace(k,()=>D[k])}
