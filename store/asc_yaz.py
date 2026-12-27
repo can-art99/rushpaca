@@ -147,13 +147,13 @@ if "denetle" in todo: # taslak gonderime ekleyip Apple'in eksik listesini okur; 
                 for k,l in (z.get("meta",{}).get("associatedErrors") or {}).items():
                     for y in l: print("eksik ayrinti:",k.split("/")[2] if k.count("/")>1 else k,y.get("code"),y.get("detail"))
         print("taslak durumu",call("GET",f"/v1/reviewSubmissions/{r['id']}")["data"]["attributes"]); print("surum durumu",call("GET",f"/v1/appStoreVersions/{ver}")["data"]["attributes"]["appVersionState"])
-if todo==["GONDER-1.0-30.11"]: # yalniz Erol Can'in acik onayiyla (25 Aralik 2026)
+if todo==["GONDER-1.1-30.13"]: # yalniz Erol Can'in acik onayiyla (27 Aralik 2026)
     v=call("GET",f"/v1/appStoreVersions/{ver2}")["data"]["attributes"]; bd=call("GET",f"/v1/appStoreVersions/{ver2}/build")["data"]["attributes"]["version"]
     d=call("GET",f"/v1/appStoreVersions/{ver2}/appStoreReviewDetail")["data"]["id"]; ek=[x["attributes"]["assetDeliveryState"]["state"] for x in call("GET",f"/v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]]
     ds=[r for r in call("GET",f"/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS&limit=20")["data"] if r["attributes"]["state"]=="READY_FOR_REVIEW"]
     it=call("GET",f"/v1/reviewSubmissions/{ds[0]['id']}/items?include=appStoreVersion")["data"]; ids=[(x["relationships"].get("appStoreVersion",{}).get("data") or {}).get("id") for x in it]
     print("son kontrol",v["versionString"],v["appVersionState"],v["releaseType"],"derleme",bd,"ek",ek,"taslak",len(ds),"oge",len(it))
-    assert v["versionString"]=="1.0" and v["releaseType"]=="MANUAL" and bd=="30.11" and ek==["COMPLETE"] and len(ds)==1 and ids==[ver2]
+    assert v["versionString"]=="1.1" and v["releaseType"]=="MANUAL" and bd=="30.13" and ek==["COMPLETE"] and len(ds)==1 and ids==[ver2]
     call("PATCH",f"/v1/reviewSubmissions/{ds[0]['id']}",{"data":{"type":"reviewSubmissions","id":ds[0]["id"],"attributes":{"submitted":True}}}); time.sleep(8)
     print("gonderildi",call("GET",f"/v1/reviewSubmissions/{ds[0]['id']}")["data"]["attributes"],"surum",call("GET",f"/v1/appStoreVersions/{ver2}")["data"]["attributes"]["appVersionState"])
     sys.exit()
