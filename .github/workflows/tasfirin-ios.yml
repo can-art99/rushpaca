@@ -6,8 +6,8 @@ on:
     inputs:
       islem:
         type: choice
-        description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder'
-        options: [hazirla, yukle]
+        description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder. satis: satılan görünüşleri kur (incelemeye göndermez)'
+        options: [hazirla, yukle, satis]
         default: hazirla
       dal:
         type: choice
@@ -45,6 +45,30 @@ jobs:
           unset P8
           python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
           "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_hazirla.py
+  satis:
+    if: inputs.islem == 'satis' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: can-art99/tasfirin
+          ref: satis
+          persist-credentials: false
+      - name: Satılan görünüşler
+        env:
+          ORNEK_BUNDLE: com.canart99.rushpaca
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export P8_PATH="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$P8_PATH"' EXIT
+          printf '%s\n' "$P8" > "$P8_PATH"
+          unset P8
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_satis.py
   yukle:
     if: inputs.islem == 'yukle' && github.ref == 'refs/heads/main'
     runs-on: macos-26
