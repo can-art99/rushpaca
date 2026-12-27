@@ -25,6 +25,16 @@ if "surum=1.1" in os.environ["ADIM"].split() and not any(v["attributes"]["versio
 ver=[v for v in call("GET",f"/v1/apps/{app}/appStoreVersions?limit=5")["data"] if v["attributes"]["appVersionState"] in("PREPARE_FOR_SUBMISSION","READY_FOR_REVIEW")][0]["id"]; ver2=ver
 locs={l["attributes"]["locale"]:l for l in call("GET",f"/v1/appStoreVersions/{ver}/appStoreVersionLocalizations")["data"]}
 M=json.load(open(H+"/metin/metin.json")); todo=os.environ["ADIM"].split()
+DIL=(("en-US","EN"),) if "yalniz-en" in todo else (("tr","TR"),("en-US","EN"))
+if "taslaktan-cikar" in todo: # duzenleme icin surumu gonderilmemis taslaktan cikarir
+    for r in call("GET",f"/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS&limit=20")["data"]:
+        if r["attributes"]["state"]=="READY_FOR_REVIEW" and not r["attributes"].get("submittedDate"):
+            for x in call("GET",f"/v1/reviewSubmissions/{r['id']}/items")["data"]: call("DELETE",f"/v1/reviewSubmissionItems/{x['id']}"); print("taslaktan cikti")
+    time.sleep(5); print("surum",call("GET",f"/v1/appStoreVersions/{ver}")["data"]["attributes"]["appVersionState"])
+if "envideoyenile" in todo: # Ingilizce sayfadaki eski video (yedegi git gecmisinde)
+    for st in call("GET",f"/v1/appStoreVersionLocalizations/{locs['en-US']['id']}/appPreviewSets")["data"]:
+        for x in call("GET",f"/v1/appPreviewSets/{st['id']}/appPreviews")["data"]:
+            assert x["attributes"]["fileName"]=="Rushpaca-Tanitim-EN.mp4"; call("DELETE",f"/v1/appPreviews/{x['id']}"); print("eski EN video kaldirildi",st["attributes"]["previewType"])
 if "metin" in todo:
     info=[i for i in call("GET",f"/v1/apps/{app}/appInfos")["data"] if i["attributes"]["state"]=="PREPARE_FOR_SUBMISSION"][0]["id"]
     il={l["attributes"]["locale"]:l["id"] for l in call("GET",f"/v1/appInfos/{info}/appInfoLocalizations")["data"]}
@@ -33,7 +43,7 @@ if "metin" in todo:
     patch("appStoreReviewDetails",call("GET",f"/v1/appStoreVersions/{ver}/appStoreReviewDetail")["data"]["id"],{"notes":M["review"]}); print("inceleme notu yazildi")
 if "gorsel" in todo:
     os.makedirs("yedek",exist_ok=True)
-    for k,L in(("tr","TR"),("en-US","EN")):
+    for k,L in DIL:
         sets={s["attributes"]["screenshotDisplayType"]:s["id"] for s in call("GET",f"/v1/appStoreVersionLocalizations/{locs[k]['id']}/appScreenshotSets")["data"]}
         for typ,d in(("APP_IPHONE_67","buyuk-1320x2868"),("APP_IPHONE_61","orta-1206x2622")):
             files=sorted(glob.glob(f"{H}/gorsel/{L}/{d}/*.jpg")); assert len(files)==8
@@ -75,7 +85,7 @@ if "eskivideosil" in todo: # yedegi store/yedek/Rushpaca-Tanitim.mp4
         print("kalan video",len(call("GET",f"/v1/appPreviewSets/{st['id']}/appPreviews")["data"]))
 if "video" in todo: # store/video/Rushpaca-Tanitim-{TR,EN}.mp4 ; kapak karesi 2.87 sn
     isler=[]
-    for k,L in(("tr","TR"),("en-US","EN")):
+    for k,L in DIL:
         f=f"{H}/video/Rushpaca-Tanitim-{L}.mp4"; b=open(f,"rb").read(); ad=os.path.basename(f)
         sets={q["attributes"]["previewType"]:q["id"] for q in call("GET",f"/v1/appStoreVersionLocalizations/{locs[k]['id']}/appPreviewSets")["data"]}
         for typ in("IPHONE_67","IPHONE_61"):
@@ -109,6 +119,15 @@ if "inceleme-notu" in todo:
     print("ek",[(os.path.splitext(x["attributes"]["fileName"])[1],x["attributes"]["fileSize"],(x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in ek])
     if ek: patch("appStoreReviewDetails",d,{"notes":M["review"]}); print("not ayni:",call("GET",f"/v1/appStoreReviewDetails/{d}")["data"]["attributes"]["notes"]==M["review"])
     else: print("ek yok, not degistirilmedi")
+if "guncelleme" in todo: # 1.1 metinleri
+    for k in("tr","en-US"):
+        f={q:M[k][q] for q in("description","whatsNew","keywords","promotionalText")}; patch("appStoreVersionLocalizations",locs[k]["id"],f); g=call("GET",f"/v1/appStoreVersionLocalizations/{locs[k]['id']}")["data"]["attributes"]; print("metin ayni",k,all(g[q]==f[q] for q in f))
+        for ty,se,ic in(("gorsel","appScreenshotSets","appScreenshots"),("video","appPreviewSets","appPreviews")): print("  tasinan",k,ty,[len(call("GET",f"/v1/{se}/{z['id']}/{ic}")["data"]) for z in call("GET",f"/v1/appStoreVersionLocalizations/{locs[k]['id']}/{se}")["data"]])
+    q=call("GET",f"/v1/appStoreVersions/{ver}/appStoreReviewDetail")["data"]; patch("appStoreReviewDetails",q["id"],{"notes":M["review"]}); print("inceleme notu yazildi, iletisim",bool(q["attributes"].get("contactEmail")),"ek",len(call("GET",f"/v1/appStoreReviewDetails/{q['id']}/appStoreReviewAttachments")["data"]))
+for t in todo:
+    if t.startswith("derleme="):
+        n=t.split("=")[1]; bl=call("GET","/v1/builds?"+urllib.parse.urlencode({"filter[app]":app,"filter[version]":n}))["data"]; assert len(bl)==1 and bl[0]["attributes"]["processingState"]=="VALID",bl
+        call("PATCH",f"/v1/appStoreVersions/{ver}/relationships/build",{"data":{"type":"builds","id":bl[0]["id"]}}); print("secilen derleme",call("GET",f"/v1/appStoreVersions/{ver}/build")["data"]["attributes"]["version"])
 if "denetle" in todo: # taslak gonderime ekleyip Apple'in eksik listesini okur; submitted alani hic yazilmaz
     ds=[r for r in call("GET",f"/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS&limit=20")["data"]]; print("var olan gonderimler",[r["attributes"].get("state") for r in ds])
     ds=[r for r in ds if r["attributes"].get("state")=="READY_FOR_REVIEW"] if ds else ds
@@ -128,15 +147,6 @@ if "denetle" in todo: # taslak gonderime ekleyip Apple'in eksik listesini okur; 
                 for k,l in (z.get("meta",{}).get("associatedErrors") or {}).items():
                     for y in l: print("eksik ayrinti:",k.split("/")[2] if k.count("/")>1 else k,y.get("code"),y.get("detail"))
         print("taslak durumu",call("GET",f"/v1/reviewSubmissions/{r['id']}")["data"]["attributes"]); print("surum durumu",call("GET",f"/v1/appStoreVersions/{ver}")["data"]["attributes"]["appVersionState"])
-if "guncelleme" in todo: # 1.1 metinleri
-    for k in("tr","en-US"):
-        f={q:M[k][q] for q in("description","whatsNew","keywords","promotionalText")}; patch("appStoreVersionLocalizations",locs[k]["id"],f); g=call("GET",f"/v1/appStoreVersionLocalizations/{locs[k]['id']}")["data"]["attributes"]; print("metin ayni",k,all(g[q]==f[q] for q in f))
-        for ty,se,ic in(("gorsel","appScreenshotSets","appScreenshots"),("video","appPreviewSets","appPreviews")): print("  tasinan",k,ty,[len(call("GET",f"/v1/{se}/{z['id']}/{ic}")["data"]) for z in call("GET",f"/v1/appStoreVersionLocalizations/{locs[k]['id']}/{se}")["data"]])
-    q=call("GET",f"/v1/appStoreVersions/{ver}/appStoreReviewDetail")["data"]; patch("appStoreReviewDetails",q["id"],{"notes":M["review"]}); print("inceleme notu yazildi, iletisim",bool(q["attributes"].get("contactEmail")),"ek",len(call("GET",f"/v1/appStoreReviewDetails/{q['id']}/appStoreReviewAttachments")["data"]))
-for t in todo:
-    if t.startswith("derleme="):
-        n=t.split("=")[1]; bl=call("GET","/v1/builds?"+urllib.parse.urlencode({"filter[app]":app,"filter[version]":n}))["data"]; assert len(bl)==1 and bl[0]["attributes"]["processingState"]=="VALID",bl
-        call("PATCH",f"/v1/appStoreVersions/{ver}/relationships/build",{"data":{"type":"builds","id":bl[0]["id"]}}); print("secilen derleme",call("GET",f"/v1/appStoreVersions/{ver}/build")["data"]["attributes"]["version"])
 if todo==["GONDER-1.0-30.11"]: # yalniz Erol Can'in acik onayiyla (25 Aralik 2026)
     v=call("GET",f"/v1/appStoreVersions/{ver2}")["data"]["attributes"]; bd=call("GET",f"/v1/appStoreVersions/{ver2}/build")["data"]["attributes"]["version"]
     d=call("GET",f"/v1/appStoreVersions/{ver2}/appStoreReviewDetail")["data"]["id"]; ek=[x["attributes"]["assetDeliveryState"]["state"] for x in call("GET",f"/v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]]
