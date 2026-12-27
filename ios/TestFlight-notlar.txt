@@ -1,4 +1,2 @@
-1.1 · İngilizce dil seçeneği
-• Oyun artık Türkçe ve İngilizce. İlk açılışta telefonun diline göre açılır.
-• Dili ana ekranda, logonun altındaki TR | EN düğmesinden değiştirebilirsin.
-• Bakılacaklar: bölüm sonları, geçiş yazıları ve orangutan dövüşünü İngilizce oyna; taşan ya da garip duran yazı varsa ekran görüntüsü at. İlerlemen yerinde kalmalı.
+1.1 · İngilizce sayaç düzeltmesi
+• İngilizcede hayvan sayacı artık doğru yazıyor: 1 FOX, 4 FOXES. Türkçede değişiklik yok.
