@@ -1,0 +1,58 @@
+name: Rushpaca Android
+on:
+  push:
+    branches: [android/play-console, main]
+    paths: ['android/**', 'index.html', '.github/workflows/rushpaca-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - run: node build.mjs && npm test
+      - run: gradle -p android assembleDebug bundleRelease --stacktrace
+      - name: Verify offline game and package
+        run: |
+          cp android/build/outputs/apk/debug/*.apk Rushpaca-test.apk
+          cp android/build/outputs/bundle/release/*.aab unsigned.aab
+          unzip -p Rushpaca-test.apk assets/index.html | cmp - android/build/game/assets/index.html
+          unzip -p unsigned.aab base/assets/index.html | cmp - android/build/game/assets/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rushpaca-APK-${{ github.run_number }}
+          path: Rushpaca-test.apk
+          if-no-files-found: error
+      - name: Sign Play bundle when upload key is configured
+        env:
+          KEY_DATA: ${{ secrets.RUSHPACA_UPLOAD_BASE64 }}
+          STORE_PASS: ${{ secrets.RUSHPACA_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.RUSHPACA_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RUSHPACA_KEY_ALIAS }}
+        run: |
+          if [[ -z "$KEY_DATA" ]]; then
+            echo "::warning::Upload key missing. APK only."
+            exit 0
+          fi
+          umask 077
+          store="$RUNNER_TEMP/rushpaca.jks"
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "$KEY_DATA" | base64 -d > "$store"
+          jarsigner -keystore "$store" -storepass:env STORE_PASS -keypass:env KEY_PASS -signedjar Rushpaca.aab unsigned.aab "$KEY_ALIAS"
+          jarsigner -verify Rushpaca.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rushpaca-Play-${{ github.run_number }}
+          path: Rushpaca.aab
+          if-no-files-found: ignore
