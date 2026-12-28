@@ -59,3 +59,4 @@ for b in get("/v1/builds?"+urllib.parse.urlencode({"filter[app]":_A["id"],"sort"
 # --- inceleme durumu (salt okuma)
 for _s in get(f"/v1/reviewSubmissions?filter[app]={_A['id']}&limit=5")["data"]: print("## simdi inceleme",_s["attributes"].get("state"),_s["attributes"].get("submittedDate"))
 _v=get(f"/v1/apps/{_A['id']}/appStoreVersions?limit=1")["data"][0]["attributes"]; print("## simdi surum",_v["versionString"],_v["appVersionState"],_v["releaseType"])
+# durum 1798495063
