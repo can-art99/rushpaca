@@ -34,25 +34,51 @@ jobs:
           name: Rushpaca-APK-${{ github.run_number }}
           path: Rushpaca-test.apk
           if-no-files-found: error
-      - name: Sign Play bundle when upload key is configured
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rushpaca-intermediate-${{ github.run_id }}
+          overwrite: true
+          path: unsigned.aab
+          retention-days: 1
+          if-no-files-found: error
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/android/play-console' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rushpaca-intermediate-${{ github.run_id }}
+      - name: Sign and verify Rushpaca Play bundle
         env:
-          KEY_DATA: ${{ secrets.RUSHPACA_UPLOAD_BASE64 }}
-          STORE_PASS: ${{ secrets.RUSHPACA_STORE_PASSWORD }}
-          KEY_PASS: ${{ secrets.RUSHPACA_KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.RUSHPACA_KEY_ALIAS }}
+          UPLOAD_PEM: ${{ secrets.RUSHPACA_UPLOAD_PEM_B64 }}
         run: |
-          if [[ -z "$KEY_DATA" ]]; then
-            echo "::warning::Upload key missing. APK only."
-            exit 0
-          fi
+          set -euo pipefail
           umask 077
-          store="$RUNNER_TEMP/rushpaca.jks"
-          trap 'rm -f "$store"' EXIT
-          printf '%s' "$KEY_DATA" | base64 -d > "$store"
-          jarsigner -keystore "$store" -storepass:env STORE_PASS -keypass:env KEY_PASS -signedjar Rushpaca.aab unsigned.aab "$KEY_ALIAS"
-          jarsigner -verify Rushpaca.aab
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf %s "${UPLOAD_PEM:?Missing Rushpaca upload secret}" | base64 -d > "$dir/key.pem"
+          unset UPLOAD_PEM
+          expected=154cca9155f3ec76b0d61f2769170073c067906818811e486e68c13dc7f36d04
+          openssl x509 -in "$dir/key.pem" -out rushpaca-upload.crt
+          test "$(openssl x509 -in rushpaca-upload.crt -outform DER | sha256sum | cut -d' ' -f1)" = "$expected"
+          export PASS="$(openssl rand -hex 32)"
+          openssl pkcs12 -export -in rushpaca-upload.crt -inkey "$dir/key.pem" -name rushpaca -out "$dir/upload.p12" -passout env:PASS
+          jarsigner -keystore "$dir/upload.p12" -storetype PKCS12 -storepass:env PASS -signedjar Rushpaca.aab unsigned.aab rushpaca
+          jarsigner -verify -strict -keystore "$dir/upload.p12" -storetype PKCS12 -storepass:env PASS Rushpaca.aab rushpaca
+          keytool -printcert -jarfile Rushpaca.aab -rfc | openssl x509 -outform DER > "$dir/signer.der"
+          test "$(sha256sum "$dir/signer.der" | cut -d' ' -f1)" = "$expected"
+          sha256sum Rushpaca.aab > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: Rushpaca-Play-${{ github.run_number }}
-          path: Rushpaca.aab
-          if-no-files-found: ignore
+          path: |
+            Rushpaca.aab
+            rushpaca-upload.crt
+            SHA256SUMS
+          if-no-files-found: error
