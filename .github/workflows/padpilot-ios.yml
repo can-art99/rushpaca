@@ -2,6 +2,11 @@ name: PadPilot TestFlight
 on:
   workflow_dispatch:
     inputs:
+      runner:
+        description: macOS runner
+        type: choice
+        options: [macos-26, macos-15, macos-15-intel, macos-26-intel]
+        default: macos-26
       revision:
         description: Reviewed PadPilot commit SHA
         required: true
@@ -10,7 +15,7 @@ permissions: {}
 jobs:
   upload:
     if: github.repository == 'can-art99/rushpaca' && github.ref == 'refs/heads/main' && github.actor == 'can-art99'
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     steps:
       - name: Temporary read-only checkout key
