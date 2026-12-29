@@ -1,0 +1,77 @@
+name: PadPilot TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed PadPilot commit SHA
+        required: true
+        type: string
+permissions: {}
+jobs:
+  upload:
+    if: github.repository == 'can-art99/rushpaca' && github.ref == 'refs/heads/main' && github.actor == 'can-art99'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Temporary read-only checkout key
+        env:
+          REV: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          [[ "$REV" =~ ^[0-9a-f]{40}$ ]]
+          cd "$RUNNER_TEMP"
+          umask 077
+          ssh-keygen -q -t ed25519 -N '' -C "PadPilot-$GITHUB_RUN_ID" -f reader
+          cat reader.pub
+          curl -fsSL https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > hosts
+      - name: Wait for read-only access then verify revision
+        env:
+          REV: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          trap 'rm -f reader' EXIT
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/reader -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hosts"
+          git init -q source
+          for i in {1..80}; do
+            if git -C source fetch --quiet --depth 1 git@github.com:can-art99/padpilot-ios.git "$REV" 2>/dev/null; then break; fi
+            sleep 12
+          done
+          test "$(git -C source rev-parse FETCH_HEAD)" = "$REV"
+          git -C source checkout -q --detach FETCH_HEAD 2>/dev/null
+      - name: Compile and archive PadPilot
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/source"
+          export DEVELOPER_DIR="$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)/Contents/Developer"
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          xcodebuild -version
+          trap 'grep -hE "error: " "$RUNNER_TEMP"/{build,archive}.log 2>/dev/null | head -5 || true' ERR
+          bash build.sh >"$RUNNER_TEMP/build.log" 2>&1
+          xcodebuild -quiet -project PadPilot.xcodeproj -scheme PadPilot -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/PadPilot.xcarchive" DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive >"$RUNNER_TEMP/archive.log" 2>&1
+          test "$(plutil -extract ApplicationProperties.CFBundleIdentifier raw "$RUNNER_TEMP/PadPilot.xcarchive/Info.plist")" = com.canart99.padpilot
+      - name: Sign and send only to TestFlight
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          file="$RUNNER_TEMP/AuthKey_$KEY.p8"
+          trap 'rm -f "$file"' EXIT
+          printf '%s\n' "$P8" > "$file"
+          unset P8
+          opts="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$opts"
+          plutil -insert method -string app-store-connect "$opts"
+          plutil -insert destination -string upload "$opts"
+          plutil -insert signingStyle -string automatic "$opts"
+          plutil -insert teamID -string "$TEAM" "$opts"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$opts"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/PadPilot.xcarchive" -exportOptionsPlist "$opts" -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates -authenticationKeyPath "$file" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/reader"
