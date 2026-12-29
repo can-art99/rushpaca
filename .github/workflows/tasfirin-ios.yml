@@ -14,6 +14,11 @@ on:
         description: 'yukle hangi daldan derlesin. main: asıl oyun. testflight-deneme: asıl oyuna girmemiş deneme'
         options: [main, testflight-deneme]
         default: main
+      mac:
+        type: choice
+        description: 'yukle hangi Mac ile derlensin. Sırada kalırsa başka birini seç; Intel olanların sırası ayrıdır'
+        options: [macos-26, macos-15, macos-26-intel, macos-15-intel]
+        default: macos-15-intel
 permissions:
   contents: read
 concurrency:
@@ -71,7 +76,7 @@ jobs:
           "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_satis.py
   yukle:
     if: inputs.islem == 'yukle' && github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -79,10 +84,33 @@ jobs:
           repository: can-art99/tasfirin
           ref: ${{ inputs.dal }}
           persist-credentials: false
-      - name: Projeyi oluştur
+      - name: Xcode 26 seç
         run: |
-          command -v xcodegen || brew install xcodegen
-          cd ios && xcodegen generate
+          set -euo pipefail
+          # App Store Connect iOS 26 SDK ister. macos-15'te varsayılan Xcode daha eski.
+          # Çıktı önce değişkene alınır: "| grep -q" boruyu erken kapatıp adımı düşürüyordu.
+          surum=$(xcodebuild -version)
+          if ! grep -qE '^Xcode (2[6-9]|[3-9][0-9])' <<<"$surum"; then
+            x=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)
+            sudo xcode-select -s "$x"
+          fi
+          surum=$(xcodebuild -version); echo "$surum"
+          grep -qE '^Xcode (2[6-9]|[3-9][0-9])' <<<"$surum"
+      # Intel'de xcodegen kurulumu 7 dakika sürüyor, bir kez kurulup saklanır
+      - uses: actions/cache@v4
+        with:
+          path: ~/xg
+          key: xcodegen-${{ inputs.mac }}
+      - name: Projeyi oluştur
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          set -euo pipefail
+          if ! ~/xg/bin/xcodegen --version; then
+            command -v xcodegen || brew install xcodegen
+            rm -rf ~/xg && cp -RL "$(brew --prefix xcodegen)" ~/xg
+          fi
+          cd ios && ~/xg/bin/xcodegen generate
       - name: İmzala ve TestFlight'a yükle
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
