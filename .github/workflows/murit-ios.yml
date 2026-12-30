@@ -6,8 +6,8 @@ on:
     inputs:
       islem:
         type: choice
-        description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder. durum: mağaza sayfasını oku. magaza: mağaza sayfasını doldur (incelemeye göndermez). satis: satılan görünüşleri kur. gonder: sürümü incelemeye gönder'
-        options: [hazirla, yukle, durum, magaza, satis, gonder]
+        description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder. durum: mağaza sayfasını oku. magaza: mağaza sayfasını doldur (incelemeye göndermez). satis: satılan görünüşleri kur. gonder: sürümü incelemeye gönder. link: herkese açık test bağlantısı'
+        options: [hazirla, yukle, durum, magaza, satis, gonder, link]
         default: hazirla
       mac:
         type: choice
@@ -46,7 +46,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
           "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_hazirla.py
   magaza:
-    if: (inputs.islem == 'durum' || inputs.islem == 'magaza' || inputs.islem == 'satis' || inputs.islem == 'gonder') && github.ref == 'refs/heads/main'
+    if: (inputs.islem == 'durum' || inputs.islem == 'magaza' || inputs.islem == 'satis' || inputs.islem == 'gonder' || inputs.islem == 'link') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
