@@ -1,0 +1,80 @@
+name: PadPilot TestFlight notları
+# Yüklenmiş bir PadPilot derlemesine test notu yazar ve dahili test grubuna açık olduğunu doğrular.
+# Yalnızca elle başlar. Mağaza incelemesine hiçbir şey göndermez.
+on:
+  workflow_dispatch:
+    inputs:
+      derleme:
+        description: 'Derleme numarası (ör. 20)'
+        required: true
+        type: string
+      surum:
+        description: 'Beklenen sürüm (ör. 0.8.0)'
+        required: true
+        type: string
+      notlar:
+        description: 'Yalnızca bu sürümde yeni olanlar'
+        required: true
+        type: string
+permissions: {}
+jobs:
+  notlar:
+    if: github.ref == 'refs/heads/main' && github.actor == 'can-art99'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Notları yaz ve doğrula
+        env:
+          BUILD: ${{ inputs.derleme }}
+          VERSION: ${{ inputs.surum }}
+          NOTES: ${{ inputs.notlar }}
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^[0-9]+(\.[0-9]+)?$ && "$VERSION" =~ ^[0-9.]+$ ]]
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/asc/bin/python" - <<'PY'
+          import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+          import jwt
+          E = os.environ
+          def call(method, path, body=None):
+              now = int(time.time())
+              tok = jwt.encode({"iss": E["ISSUER"], "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"}, E["P8"], algorithm="ES256", headers={"kid": E["KEY"]})
+              r = urllib.request.Request("https://api.appstoreconnect.apple.com/v1" + path, method=method, data=json.dumps(body).encode() if body else None,
+                                         headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(r) as x:
+                      raw = x.read()
+                      return json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  print(method, path.split("?")[0], e.code, e.read().decode()[:400]); raise
+          app = call("GET", "/apps?" + urllib.parse.urlencode({"filter[bundleId]": "com.canart99.padpilot"}))["data"][0]
+          q = urllib.parse.urlencode({"filter[app]": app["id"], "filter[version]": E["BUILD"], "filter[preReleaseVersion.version]": E["VERSION"]})
+          for _ in range(60):
+              found = call("GET", "/builds?" + q)["data"]
+              state = found[0]["attributes"]["processingState"] if found else "henüz görünmüyor"
+              print("derleme", E["VERSION"], E["BUILD"], state, flush=True)
+              if state == "VALID": break
+              if state in ("FAILED", "INVALID"): sys.exit("Apple derlemeyi reddetti")
+              time.sleep(30)
+          else:
+              sys.exit("Derleme zamanında işlenmedi")
+          bid, notes = found[0]["id"], E["NOTES"].strip()[:4000]
+          locs = call("GET", f"/builds/{bid}/betaBuildLocalizations")["data"]
+          for l in locs:
+              print("önceki not", l["attributes"]["locale"], "dolu" if l["attributes"].get("whatsNew") else "boş")
+              call("PATCH", "/betaBuildLocalizations/" + l["id"], {"data": {"type": "betaBuildLocalizations", "id": l["id"], "attributes": {"whatsNew": notes}}})
+          if not locs:
+              call("POST", "/betaBuildLocalizations", {"data": {"type": "betaBuildLocalizations", "attributes": {"locale": app["attributes"]["primaryLocale"], "whatsNew": notes},
+                   "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
+          back = call("GET", f"/builds/{bid}/betaBuildLocalizations")["data"]
+          if not back or any((l["attributes"].get("whatsNew") or "").strip() != notes for l in back): sys.exit("Not doğrulanamadı")
+          print("not yazıldı ve doğrulandı:", [l["attributes"]["locale"] for l in back])
+          if found[0]["attributes"].get("usesNonExemptEncryption") is None: print("UYARI: şifreleme sorusu yanıtsız")
+          for g in call("GET", f"/apps/{app['id']}/betaGroups?limit=50")["data"]:
+              a = g["attributes"]
+              if a.get("isInternalGroup"): print("dahili grup, tüm derlemelere erişim:", a.get("hasAccessToAllBuilds"))
+          print("dahili durum:", call("GET", f"/builds/{bid}/buildBetaDetail")["data"]["attributes"].get("internalBuildState"))
+          PY
