@@ -1,5 +1,5 @@
 name: PadPilot TestFlight notları
-# Yüklenmiş bir PadPilot derlemesine test notu yazar ve dahili test grubuna açık olduğunu doğrular.
+# Yüklenmiş bir PadPilot derlemesine test notu yazar ve derlemeyi dahili test grubuna ekler.
 # Yalnızca elle başlar. Mağaza incelemesine hiçbir şey göndermez.
 on:
   workflow_dispatch:
@@ -75,6 +75,12 @@ jobs:
           if found[0]["attributes"].get("usesNonExemptEncryption") is None: print("UYARI: şifreleme sorusu yanıtsız")
           for g in call("GET", f"/apps/{app['id']}/betaGroups?limit=50")["data"]:
               a = g["attributes"]
-              if a.get("isInternalGroup"): print("dahili grup, tüm derlemelere erişim:", a.get("hasAccessToAllBuilds"))
+              if not a.get("isInternalGroup") or a.get("hasAccessToAllBuilds"): continue
+              path = f"/betaGroups/{g['id']}/relationships/builds"
+              for n in range(6):
+                  if any(b["id"] == bid for b in call("GET", path + "?limit=200")["data"]): print("dahili gruba açık"); break
+                  try: call("POST", path, {"data": [{"type": "builds", "id": bid}]})
+                  except urllib.error.HTTPError: time.sleep(20)
+              else: sys.exit("Dahili gruba eklenemedi")
           print("dahili durum:", call("GET", f"/builds/{bid}/buildBetaDetail")["data"]["attributes"].get("internalBuildState"))
           PY
