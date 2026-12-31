@@ -129,6 +129,10 @@ jobs:
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$file" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER")
           archive="$RUNNER_TEMP/Murit.xcarchive"
           xcodebuild -quiet -project ios/Murit.xcodeproj -scheme Murit -configuration Release -destination 'generic/platform=iOS' -archivePath "$archive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD_NO" archive
+          # Google kütüphaneleri kendi imzasıyla gelir; aktarma bizim imzamızla yeniden imzalasın diye önce hepsi geçici imzalanır
+          uyg="$archive/Products/Applications/Murit.app"
+          for f in "$uyg"/Frameworks/*.framework; do [ -d "$f" ] && codesign --force --sign - "$f"; done
+          codesign --force --sign - "$uyg"; codesign --verify --deep --strict "$uyg"
           opts="$RUNNER_TEMP/ExportOptions.plist"
           plutil -create xml1 "$opts"
           plutil -insert method -string app-store-connect "$opts"
