@@ -98,6 +98,17 @@ jobs:
           auth=(-allowProvisioningUpdates -authenticationKeyPath "$file" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER")
           archive="$RUNNER_TEMP/Cepken.xcarchive"
           xcodebuild -quiet -project ios/Cepken.xcodeproj -scheme Cepken -configuration Release -destination 'generic/platform=iOS' -archivePath "$archive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD_NO" archive
+          # Uygulama ile widget ortak anahtar zincirini kullanır. İmzasız arşivde bu izin kaybolmasın diye geçici imzayla yazılır
+          app="$archive/Products/Applications/Cepken.app"; grup="$TEAM.$BUNDLE_ID.ortak"
+          for yol in "$app/PlugIns/CepkenWidget.appex" "$app"; do
+            kimlik=$(plutil -extract CFBundleIdentifier raw "$yol/Info.plist")
+            [ "$(plutil -extract KasaGrubu raw "$yol/Info.plist")" = "$grup" ]
+            ent="$RUNNER_TEMP/ent.plist"; rm -f "$ent"; plutil -create xml1 "$ent"
+            plutil -insert application-identifier -string "$TEAM.$kimlik" "$ent"
+            plutil -insert keychain-access-groups -array "$ent"
+            plutil -insert keychain-access-groups.0 -string "$grup" "$ent"
+            codesign -f -s - --entitlements "$ent" "$yol"
+          done
           opts="$RUNNER_TEMP/ExportOptions.plist"
           plutil -create xml1 "$opts"
           plutil -insert method -string app-store-connect "$opts"
@@ -105,6 +116,15 @@ jobs:
           plutil -insert signingStyle -string automatic "$opts"
           plutil -insert teamID -string "$TEAM" "$opts"
           plutil -insert manageAppVersionAndBuildNumber -bool NO "$opts"
+          # Yüklemeden önce izinlerin imzada durduğunu denetler
+          deneme="$RUNNER_TEMP/deneme.plist"; cp "$opts" "$deneme"; plutil -replace destination -string export "$deneme"
+          xcodebuild -quiet -exportArchive -archivePath "$archive" -exportOptionsPlist "$deneme" -exportPath "$RUNNER_TEMP/deneme" "${auth[@]}"
+          unzip -q "$RUNNER_TEMP"/deneme/*.ipa -d "$RUNNER_TEMP/ipa"
+          for yol in "$RUNNER_TEMP/ipa/Payload/Cepken.app" "$RUNNER_TEMP/ipa/Payload/Cepken.app/PlugIns/CepkenWidget.appex"; do
+            codesign -d --entitlements - --xml "$yol" 2>/dev/null > "$RUNNER_TEMP/son.plist"
+            grep -q "$grup" "$RUNNER_TEMP/son.plist" || { echo "HATA: ortak izin imzada yok"; exit 1; }
+          done
+          echo "SONUC izin: uygulama ve widget ortak"
           xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
           # Notları yazar ve dahili test grubuna ekler. Mağaza incelemesine göndermez.
           P8_PATH="$file" BUILD_VERSION="$BUILD_NO" "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_testflight.py
