@@ -6,8 +6,8 @@ on:
     inputs:
       islem:
         type: choice
-        description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder. satis: satılan görünüşleri kur (incelemeye göndermez). magaza: App Store sayfasını doldur (incelemeye göndermez). yayin: kategori, yaş, ülke, fiyat (incelemeye göndermez). incele: sürümü ürünlerle Apple incelemesine GÖNDERİR. disaritest: TestFlight davet linki ve beta kontrolü. kod: hediye kodları'
-        options: [hazirla, yukle, satis, magaza, yayin, incele, disaritest, kod]
+        description: 'hazirla: kimlik ve test grubu. yukle: TestFlight’a sürüm gönder. satis: satılan görünüşleri kur (incelemeye göndermez). magaza: App Store sayfasını doldur (incelemeye göndermez). yayin: kategori, yaş, ülke, fiyat (incelemeye göndermez). incele: sürümü ürünlerle Apple incelemesine GÖNDERİR. disaritest: TestFlight davet linki ve beta kontrolü. kod: hediye kodları. guncelle: yeni sürümü Apple incelemesine GÖNDERİR'
+        options: [hazirla, yukle, satis, magaza, yayin, incele, disaritest, kod, guncelle]
         default: hazirla
       dal:
         type: choice
@@ -190,6 +190,29 @@ jobs:
           unset P8
           python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
           "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_kod.py
+  guncelle:
+    if: inputs.islem == 'guncelle' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: can-art99/tasfirin
+          ref: main
+          persist-credentials: false
+      - name: Güncellemeyi gönder
+        env:
+          KEY: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export P8_PATH="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$P8_PATH"' EXIT
+          printf '%s\n' "$P8" > "$P8_PATH"
+          unset P8
+          python3 -m venv "$RUNNER_TEMP/asc" && "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]"
+          "$RUNNER_TEMP/asc/bin/python" .github/scripts/asc_guncelle.py
   yukle:
     if: inputs.islem == 'yukle' && github.ref == 'refs/heads/main'
     runs-on: ${{ inputs.mac }}
