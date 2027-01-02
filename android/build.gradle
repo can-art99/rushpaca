@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' version '8.13.2' }
+
+android {
+    namespace 'com.canart99.rushpaca'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.canart99.rushpaca'
+        minSdk 26
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName '1.1.0'
+    }
+    sourceSets.main.assets.srcDir 'build/game/assets'
+    sourceSets.main.res.srcDir 'build/game/res'
+}
+
+tasks.register('prepareGame', Exec) {
+    workingDir rootDir
+    commandLine 'node', 'prepare.mjs'
+}
+preBuild.dependsOn prepareGame

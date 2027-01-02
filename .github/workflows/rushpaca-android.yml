@@ -1,0 +1,84 @@
+name: Rushpaca Android
+on:
+  push:
+    branches: [android/play-console, main]
+    paths: ['android/**', 'index.html', '.github/workflows/rushpaca-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - run: node build.mjs && npm test
+      - run: gradle -p android assembleDebug bundleRelease --stacktrace
+      - name: Verify offline game and package
+        run: |
+          cp android/build/outputs/apk/debug/*.apk Rushpaca-test.apk
+          cp android/build/outputs/bundle/release/*.aab unsigned.aab
+          unzip -p Rushpaca-test.apk assets/index.html | cmp - android/build/game/assets/index.html
+          unzip -p unsigned.aab base/assets/index.html | cmp - android/build/game/assets/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rushpaca-APK-${{ github.run_number }}
+          path: Rushpaca-test.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rushpaca-intermediate-${{ github.run_id }}
+          overwrite: true
+          path: unsigned.aab
+          retention-days: 1
+          if-no-files-found: error
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/android/play-console' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rushpaca-intermediate-${{ github.run_id }}
+      - name: Sign and verify Rushpaca Play bundle
+        env:
+          UPLOAD_PEM: ${{ secrets.RUSHPACA_UPLOAD_PEM_B64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf %s "${UPLOAD_PEM:?Missing Rushpaca upload secret}" | base64 -d > "$dir/key.pem"
+          unset UPLOAD_PEM
+          expected=154cca9155f3ec76b0d61f2769170073c067906818811e486e68c13dc7f36d04
+          openssl x509 -in "$dir/key.pem" -out rushpaca-upload.crt
+          test "$(openssl x509 -in rushpaca-upload.crt -outform DER | sha256sum | cut -d' ' -f1)" = "$expected"
+          export PASS="$(openssl rand -hex 32)"
+          openssl pkcs12 -export -in rushpaca-upload.crt -inkey "$dir/key.pem" -name rushpaca -out "$dir/upload.p12" -passout env:PASS
+          jarsigner -keystore "$dir/upload.p12" -storetype PKCS12 -storepass:env PASS -signedjar Rushpaca.aab unsigned.aab rushpaca
+          jarsigner -verify -strict -keystore "$dir/upload.p12" -storetype PKCS12 -storepass:env PASS Rushpaca.aab rushpaca
+          keytool -printcert -jarfile Rushpaca.aab -rfc | openssl x509 -outform DER > "$dir/signer.der"
+          test "$(sha256sum "$dir/signer.der" | cut -d' ' -f1)" = "$expected"
+          sha256sum Rushpaca.aab > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rushpaca-Play-${{ github.run_number }}
+          path: |
+            Rushpaca.aab
+            rushpaca-upload.crt
+            SHA256SUMS
+          if-no-files-found: error
